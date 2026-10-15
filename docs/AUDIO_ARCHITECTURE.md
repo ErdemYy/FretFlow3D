@@ -14,7 +14,7 @@ No commercial or downloaded samples are included. `scripts/generate-practice-aud
 - electric profile: gently saturated harmonic synthesis;
 - high/low synthesized metronome clicks.
 
-Files live under `assets/audio/practice/` and are statically registered, so playback works offline. This is intentionally a temporary synthesized sound solution, not a claim of sampled-guitar realism.
+Files live under `assets/audio/practice/` and are statically registered, so playback works offline. Phase 4 expands the deterministic acoustic/electric bank to MIDI 40, 43, 45, 47, 48, 50, 52, 55–57, 59–62, and 64–67, covering every chord and authored lesson pitch. This is intentionally a temporary synthesized sound solution, not a claim of sampled-guitar realism.
 
 ## Scheduling limitations
 

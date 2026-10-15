@@ -32,16 +32,15 @@ Physical-device Android and iOS rendering remains a release validation gate and 
 
 Physical Android/iOS validation remains required for audio latency, gesture feel, GPU performance, thermal behavior, and orientation transitions.
 
-## Phase 4 — not started
+## Phase 4 — implemented
 
-Phase 4 is **Interactive Guitar Learning, Chord Library, and Structured Lessons**. Its approved scope is:
+- one validated source of truth for 10 beginner chords, including pitches, six-string states, finger numbers, Turkish teaching copy, mistakes, tips, and original local previews;
+- chord markers, open/muted indicators, and finger digits mapped onto both production guitars through `mapFretboardPosition` with left-handed mirroring;
+- five learning paths and 17 original interactive lessons with real exercises;
+- four guided chord transitions (Em→Am, Am→C, C→G, G→D) with computed—not guessed—stationary fingers;
+- lesson player with 3D, TAB, and split modes, previous/next steps, seeking, looping, playback, chord inspection, and self-reported completion;
+- timeline-synchronized six-string TAB with chords, simultaneous notes, upcoming states, horizontal scrolling, and tap-to-seek;
+- 50/60/75/90/100% tempo ladder with persisted selected and completed tiers;
+- versioned Zustand/AsyncStorage progress, safe migration, empty-state UX, and real-data Home/Profile integrations.
 
-- a beginner chord library with validated chord definitions and standard string numbering;
-- accurate finger placement mapped through the existing shared fretboard coordinate system;
-- chord visualization on the existing real acoustic and electric 3D guitars;
-- interactive lessons and structured learning paths;
-- guided chord-transition exercises driven by `PracticeTimeline`;
-- persisted lesson, chord, and learning-path progress;
-- improved TAB integration for lesson steps, chord changes, and guided transitions.
-
-Phase 4 completion state represents completion of guided lesson steps and scheduled practice, not verified playing accuracy. Microphone pitch detection, automatic real-performance scoring, and latency-calibrated input analysis are explicitly out of scope. Advanced notation, analytics, and production guitar sample licensing also remain deferred unless separately approved.
+Physical Android/iOS validation remains required for 3D marker legibility, audio latency, gesture feel, GPU performance, memory, thermal behavior, and orientation changes. Completion records guided/self-reported activity only; microphone scoring and automatic playing-accuracy claims remain out of scope.

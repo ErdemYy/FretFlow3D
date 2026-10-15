@@ -56,6 +56,14 @@ Docs: https://docs.expo.dev/eas/index.md
 - Local audio belongs under `assets/audio/practice/`. Preserve licensing documentation and never add unlicensed commercial samples.
 - Run `npm run test:phase3` after timeline, note animation, audio registration, TAB, or calibration changes.
 
+## Learning engine conventions
+
+- `src/features/learning/chords.ts` is the only chord-data authority. A chord stores strings in standard order `1..6`; `null` means muted, `0` means open, and fretted strings require finger `1..4`.
+- Curriculum content lives in `src/features/learning/curriculum.ts`. Every lesson needs a validated `PracticeExercise` and at least one meaningful `practice` interaction.
+- Guided completion is self-reported and must never be described as measured playing accuracy.
+- Persisted learning state uses the versioned migration in `src/store/progressSchema.ts`; preserve existing guitar/audio/settings preferences when changing its schema.
+- Run `npm run test:phase4` after chord, curriculum, lesson, progress, transition, tempo, or advanced TAB changes.
+
 ## Graphify
 
 - Before broad architecture searches or large changes, check that `graphify-out/graph.json` is current, then use `graphify query`, `graphify explain`, or `graphify path` to locate the relevant source.

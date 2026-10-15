@@ -9,6 +9,8 @@ import { getCameraPreset } from './cameraPresets';
 import { NoteHighway } from '@/features/practice/three/NoteHighway';
 import type { NoteEvent } from '@/features/practice/types';
 import type { GraphicsQuality, GuitarModelDefinition, SelectedNote, StudioMode } from './types';
+import type { Chord } from '@/types';
+import { ChordMarkers } from './ChordMarkers';
 
 interface GuitarSceneProps {
   calibration: GuitarModelDefinition;
@@ -21,6 +23,7 @@ interface GuitarSceneProps {
   practiceNotes?: NoteEvent[];
   getMusicalTime?: () => number;
   leftHanded?: boolean;
+  chord?: Chord;
   onReady: () => void;
   onError: (error: Error) => void;
 }
@@ -75,7 +78,7 @@ function NoteTarget({ note }: { note: SelectedNote }) {
   </group>;
 }
 
-function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, getMusicalTime, leftHanded, onReady }: Pick<GuitarSceneProps, 'calibration' | 'rotation' | 'note' | 'showTarget' | 'practiceNotes' | 'getMusicalTime' | 'leftHanded' | 'onReady'>) {
+function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, getMusicalTime, leftHanded, chord, onReady }: Pick<GuitarSceneProps, 'calibration' | 'rotation' | 'note' | 'showTarget' | 'practiceNotes' | 'getMusicalTime' | 'leftHanded' | 'chord' | 'onReady'>) {
   const gltf = useLoader(GLTFLoader, calibration.asset as unknown as string) as GLTF;
   const transform = useMemo(() => createModelTransform(calibration), [calibration]);
   const clonedScene = useMemo(() => {
@@ -105,6 +108,7 @@ function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, g
       <primitive object={clonedScene} position={center} />
     </group>
     {showTarget ? <NoteTarget note={note} /> : null}
+    {chord ? <ChordMarkers calibration={calibration} chord={chord} leftHanded={leftHanded} /> : null}
     {practiceNotes && getMusicalTime ? <NoteHighway calibration={calibration} notes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} /> : null}
   </group>;
 }

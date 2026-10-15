@@ -9,6 +9,7 @@ dist/
 dist-smoke/
 dist-phase2/
 dist-phase3/
+dist-phase4/
 web-build/
 expo-env.d.ts
 

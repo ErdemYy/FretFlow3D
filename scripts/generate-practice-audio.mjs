@@ -15,7 +15,8 @@ function wav(name, duration, sample) {
   writeFileSync(resolve(output, name), buffer);
 }
 
-for (const midi of [59, 61, 64, 66, 67]) {
+// Covers every sounding pitch in the Phase 4 open-chord library and lesson exercises.
+for (const midi of [40, 43, 45, 47, 48, 50, 52, 55, 56, 57, 59, 60, 61, 62, 64, 65, 66, 67]) {
   const frequency = 440 * 2 ** ((midi - 69) / 12);
   wav(`acoustic-${midi}.wav`, 0.82, (time) => {
     const attack = Math.min(1, time / 0.008); const decay = Math.exp(-time * 4.5);

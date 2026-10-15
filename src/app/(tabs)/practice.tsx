@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Gauge, Pause, Play, Repeat2, RotateCcw, SkipBack, SkipForward, Volume2 } from 'lucide-react-native';
 import { Pressable, StyleSheet, Switch, useWindowDimensions, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -11,11 +11,13 @@ import { usePracticeAudio } from '@/features/practice/audio/usePracticeAudio';
 import { TabStrip } from '@/features/practice/components/TabStrip';
 import { usePracticeTimeline } from '@/features/practice/engine/usePracticeTimeline';
 import { practiceExercises } from '@/features/practice/exercises';
-import type { PlaybackSpeed, PracticeExercise } from '@/features/practice/types';
+import type { PracticeExercise } from '@/features/practice/types';
+import type { TempoTier } from '@/store/useAppStore';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radii, spacing } from '@/theme/tokens';
 
-const speeds: PlaybackSpeed[] = [0.5, 0.75, 1, 1.25, 1.5];
+const speeds: TempoTier[] = [0.5, 0.6, 0.75, 0.9, 1];
+type ViewMode = '3D Gitar' | 'TAB' | 'Bölünmüş';
 const formatTime = (milliseconds: number) => `${Math.floor(Math.max(0, milliseconds) / 60000)}:${Math.floor((Math.max(0, milliseconds) % 60000) / 1000).toString().padStart(2, '0')}`;
 
 function TimelineScrubber({ currentMs, durationMs, onSeek }: { currentMs: number; durationMs: number; onSeek: (milliseconds: number) => void }) {
@@ -27,7 +29,7 @@ function TimelineScrubber({ currentMs, durationMs, onSeek }: { currentMs: number
   </Pressable>;
 }
 
-function PracticeSession({ exercise }: { exercise: PracticeExercise }) {
+function PracticeSession({ exercise, viewMode }: { exercise: PracticeExercise; viewMode: ViewMode }) {
   const { width, height } = useWindowDimensions(); const landscape = width > height;
   const quality = useAppStore((state) => state.graphicsQuality);
   const leftHanded = useAppStore((state) => state.leftHanded);
@@ -36,15 +38,24 @@ function PracticeSession({ exercise }: { exercise: PracticeExercise }) {
   const metronome = useAppStore((state) => state.metronome);
   const toggleMetronome = useAppStore((state) => state.toggleMetronome);
   const setGuitarType = useAppStore((state) => state.setGuitarType);
+  const selectedTempoTier = useAppStore((state) => state.selectedTempoTier);
+  const setTempoTier = useAppStore((state) => state.setTempoTier);
+  const completeTempoTier = useAppStore((state) => state.completeTempoTier);
+  const completedTempoTiers = useAppStore((state) => state.completedTempoTiers);
+  const addPracticeDuration = useAppStore((state) => state.addPracticeDuration);
+  const completionRecorded = useRef(false);
   const [loopAnchor, setLoopAnchor] = useState<number | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
   const { playNote, playMetronome } = usePracticeAudio(exercise.guitar, volume);
   const onNotes = useCallback((notes: PracticeExercise['notes']) => notes.forEach((note) => playNote(note.midi, note.velocity)), [playNote]);
   const timeline = usePracticeTimeline({ exercise, metronome, onNotes, onBeat: playMetronome });
   const { snapshot } = timeline;
+  const setTimelineSpeed = timeline.setSpeed;
   const calibration = getGuitarCalibration(exercise.guitar);
 
   useEffect(() => setGuitarType(exercise.guitar), [exercise.guitar, setGuitarType]);
+  useEffect(() => { setTimelineSpeed(selectedTempoTier); }, [selectedTempoTier, setTimelineSpeed]);
+  useEffect(() => { if (snapshot.status === 'completed' && !completionRecorded.current) { completionRecorded.current = true; completeTempoTier(selectedTempoTier); addPracticeDuration(Math.round(exercise.durationMs / 1000 / selectedTempoTier)); } }, [addPracticeDuration, completeTempoTier, exercise.durationMs, selectedTempoTier, snapshot.status]);
   const focusEvent = useMemo(() => [...exercise.notes].reverse().find((note) => note.startMs <= Math.max(0, snapshot.positionMs)) ?? exercise.notes[0], [exercise.notes, snapshot.positionMs]);
   const selectedNote = useMemo(() => mapFretboardPosition(calibration, focusEvent.string, focusEvent.fret, leftHanded), [calibration, focusEvent, leftHanded]);
   const upcoming = exercise.notes.filter((note) => note.startMs >= snapshot.positionMs).slice(0, 3);
@@ -60,31 +71,32 @@ function PracticeSession({ exercise }: { exercise: PracticeExercise }) {
 
   return <>
     <View style={[styles.session, landscape && styles.sessionLandscape]}>
-      <View style={[styles.viewer, landscape && styles.viewerLandscape]}>
+      {viewMode !== 'TAB' ? <View style={[styles.viewer, landscape && styles.viewerLandscape]}>
         <GuitarViewport key={resetSignal} type={exercise.guitar} mode="Pratik" note={selectedNote} quality={quality} showTarget={false} practiceNotes={exercise.notes} getMusicalTime={timeline.getMusicalTime} leftHanded={leftHanded} />
         <Pressable style={styles.reset} onPress={() => setResetSignal((value) => value + 1)}><RotateCcw size={17} color={colors.text} /><AppText variant="caption">Kamera</AppText></Pressable>
         <View pointerEvents="none" style={styles.upcoming}><AppText variant="caption">Sıradaki</AppText>{upcoming.length ? upcoming.map((note) => <AppText key={note.id} variant="label" style={note.startMs === upcoming[0].startMs ? styles.nextActive : undefined}>{midiToTurkishNoteName(note.midi)} · T{note.string}/P{note.fret}</AppText>) : <AppText variant="label">Tamamlandı</AppText>}</View>
         {snapshot.countdownValue ? <View pointerEvents="none" style={styles.countdown}><AppText variant="display">{snapshot.countdownValue}</AppText><AppText variant="caption">Hazır ol</AppText></View> : null}
         {snapshot.status === 'completed' ? <View pointerEvents="none" style={styles.complete}><AppText variant="h2">Egzersiz tamamlandı</AppText><AppText variant="caption">Tekrar oynatabilir veya başka bir çalışma seçebilirsin.</AppText></View> : null}
-      </View>
+      </View> : null}
       <View style={[styles.sidePanel, landscape && styles.sidePanelLandscape]}>
         <View><AppText variant="h2">{exercise.title}</AppText><AppText variant="caption">{exercise.subtitle} · {exercise.bpm} BPM · {exercise.guitar}</AppText></View>
         <TimelineScrubber currentMs={snapshot.positionMs} durationMs={snapshot.durationMs} onSeek={timeline.seek} />
         <View style={styles.times}><AppText variant="caption">{formatTime(snapshot.positionMs)}</AppText><AppText variant="caption">{formatTime(snapshot.durationMs)}</AppText></View>
         <View style={styles.playback}><Pressable accessibilityLabel="Geri sar" onPress={() => timeline.seek(snapshot.positionMs - 750)} style={styles.round}><SkipBack color={colors.text} /></Pressable><Pressable accessibilityLabel={isPlaying ? 'Duraklat' : 'Oynat'} onPress={timeline.playPause} style={styles.playButton}>{isPlaying ? <Pause color={colors.white} fill={colors.white} size={28} /> : <Play color={colors.white} fill={colors.white} size={28} />}</Pressable><Pressable accessibilityLabel="İleri sar" onPress={() => timeline.seek(snapshot.positionMs + 750)} style={styles.round}><SkipForward color={colors.text} /></Pressable><Pressable accessibilityLabel="Yeniden başlat" onPress={timeline.restart} style={styles.round}><RotateCcw color={colors.textMuted} /></Pressable></View>
-        <View style={styles.speedRow}>{speeds.map((speed) => <Chip key={speed} label={`${speed.toFixed(speed === 1 ? 1 : 2).replace(/0$/, '')}x`} selected={snapshot.speed === speed} onPress={() => timeline.setSpeed(speed)} />)}</View>
+        <View style={styles.speedRow}>{speeds.map((speed) => <Chip key={speed} label={`${completedTempoTiers.includes(speed) ? '✓ ' : ''}%${speed * 100}`} selected={selectedTempoTier === speed} onPress={() => { setTempoTier(speed); timeline.setSpeed(speed); }} />)}</View>
         <View style={styles.toolRow}><Pressable onPress={handleLoop} style={[styles.tool, (snapshot.loop || loopAnchor !== null) && styles.toolActive]}><Repeat2 size={19} color={snapshot.loop || loopAnchor !== null ? colors.violetBright : colors.textMuted} /><AppText variant="caption">{snapshot.loop ? `A–B ${formatTime(snapshot.loop.startMs)}–${formatTime(snapshot.loop.endMs)}` : loopAnchor !== null ? 'B noktasını seç' : 'A–B döngü'}</AppText></Pressable><View style={styles.tool}><Gauge size={19} color={metronome ? colors.teal : colors.textMuted} /><AppText variant="caption">Metronom</AppText><Switch value={metronome} onValueChange={toggleMetronome} trackColor={{ true: colors.teal, false: colors.surfaceBright }} /></View><Pressable onPress={cycleAudioVolume} style={styles.tool}><Volume2 size={19} color={volume ? colors.cyan : colors.textMuted} /><AppText variant="caption">%{Math.round(volume * 100)}</AppText></Pressable></View>
         <View style={styles.eventStatus}><AppText variant="caption">Aktif nota</AppText><AppText variant="label">{active.map((note) => `${midiToTurkishNoteName(note.midi)} · ${note.string}. tel / ${note.fret}. perde`).join(' + ') || '—'}</AppText></View>
       </View>
     </View>
-    <TabStrip notes={exercise.notes} currentMs={snapshot.positionMs} durationMs={snapshot.durationMs} />
+    {viewMode !== '3D Gitar' ? <TabStrip notes={exercise.notes} currentMs={snapshot.positionMs} durationMs={snapshot.durationMs} onSeek={timeline.seek} /> : null}
   </>;
 }
 
 export default function PracticeScreen() {
   const [exerciseId, setExerciseId] = useState(practiceExercises[0].id);
+  const [viewMode, setViewMode] = useState<ViewMode>('Bölünmüş');
   const exercise = practiceExercises.find((item) => item.id === exerciseId) ?? practiceExercises[0];
-  return <Screen><View><AppText variant="h1">Pratik</AppText><AppText variant="body" style={styles.muted}>3D nota akışıyla zamanlamayı ve klavye konumlarını çalış.</AppText></View><View style={styles.exerciseRow}>{practiceExercises.map((item) => <Chip key={item.id} label={item.title} selected={item.id === exercise.id} accent={item.guitar === 'Akustik' ? colors.gold : colors.cyan} onPress={() => setExerciseId(item.id)} />)}</View><PracticeSession key={exercise.id} exercise={exercise} /></Screen>;
+  return <Screen><View><AppText variant="h1">Pratik</AppText><AppText variant="body" style={styles.muted}>Tek zaman çizgisine bağlı 3D, TAB ve bölünmüş görünüm.</AppText></View><View style={styles.exerciseRow}>{practiceExercises.map((item) => <Chip key={item.id} label={item.title} selected={item.id === exercise.id} accent={item.guitar === 'Akustik' ? colors.gold : colors.cyan} onPress={() => setExerciseId(item.id)} />)}</View><View style={styles.exerciseRow}>{(['3D Gitar', 'TAB', 'Bölünmüş'] as ViewMode[]).map((mode) => <Chip key={mode} label={mode} selected={viewMode === mode} onPress={() => setViewMode(mode)} />)}</View><PracticeSession key={`${exercise.id}-${viewMode}`} exercise={exercise} viewMode={viewMode} /></Screen>;
 }
 
 const styles = StyleSheet.create({

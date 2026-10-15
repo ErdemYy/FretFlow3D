@@ -19,6 +19,8 @@ export function usePracticeTimeline({ exercise, metronome, onNotes, onBeat }: Op
   useEffect(() => { callbacksRef.current = { onNotes, onBeat }; }, [onBeat, onNotes]);
 
   useEffect(() => {
+    engine.setDuration(exercise.durationMs, exercise.notes);
+    previousPosition.current = -COUNTDOWN_MS;
     let frame = 0;
     const animate = (now: number) => {
       const result = engine.tick();
@@ -32,7 +34,7 @@ export function usePracticeTimeline({ exercise, metronome, onNotes, onBeat }: Op
     frame = requestAnimationFrame(animate);
     const subscription = AppState.addEventListener('change', (state) => { if (state !== 'active') engine.pause(); });
     return () => { cancelAnimationFrame(frame); subscription.remove(); engine.stop(); };
-  }, [engine, exercise.bpm]);
+  }, [engine, exercise.bpm, exercise.durationMs, exercise.id, exercise.notes]);
 
   const act = useCallback((action: (engine: PracticeTimeline) => void) => {
     action(engine); previousPosition.current = engine.getSnapshot().positionMs; setSnapshot(engine.getSnapshot());
