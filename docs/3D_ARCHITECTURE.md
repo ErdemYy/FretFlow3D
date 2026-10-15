@@ -17,11 +17,12 @@ The loading overlay remains visible until the cloned scene is ready. A load/rend
 - One finger rotates the model. Practice mode intentionally limits vertical rotation more tightly.
 - Two fingers change camera zoom between guarded limits.
 - Reset restores rotation and zoom.
-- Low/medium/high quality selects pixel ratio, antialiasing, and shadows. It is configurable in Settings.
-- Lighting uses one ambient, one directional, one spotlight, one fill point light, and a small target light.
+- Low/medium/high quality selects pixel ratio (`1.0`/`1.35`/`1.75`), antialiasing, and shadows. It is configurable in Settings.
+- Acoustic/electric studio presets use a hemisphere fill, one key directional light, one rim spotlight, and one restrained fill point light. Only High renders a 1024² shadow map.
+- The renderer uses sRGB output and ACES filmic tone mapping. Target/highway materials use restrained emissive highlights without per-marker point lights.
 
 The current models contain multiple material groups, so draw calls are primarily asset-defined. Texture files are embedded in the GLB. Any future asset optimization should preserve visual quality, calibration, and attribution.
 
 ## Validation boundary
 
-TypeScript, lint, geometry tests, asset parsing, and Android JavaScript export can be automated here. Those checks do not prove a native GPU frame was presented. Expo GL behavior, gesture feel, thermals, memory, and frame rate must be measured on physical Android and iOS devices; no 60 FPS claim is made.
+TypeScript, lint, geometry tests, asset parsing, and Android JavaScript export can be automated here. An accepted export must contain application routes, both production GLBs, and the offline audio bank; the OneDrive Files On-Demand checkout can otherwise produce a misleading empty-router bundle. These checks do not prove a native GPU frame was presented. Expo GL behavior, gesture feel, thermals, memory, and frame rate must be measured on physical Android and iOS devices; no 60 FPS claim is made.

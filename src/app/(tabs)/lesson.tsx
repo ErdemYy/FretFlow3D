@@ -14,6 +14,7 @@ import { mapFretboardPosition } from '@/features/guitar3d/fretboardMapping';
 import { usePracticeAudio } from '@/features/practice/audio/usePracticeAudio';
 import { TabStrip } from '@/features/practice/components/TabStrip';
 import { usePracticeTimeline } from '@/features/practice/engine/usePracticeTimeline';
+import { getCurrentNoteEvent } from '@/features/practice/engine/noteAnimation';
 import type { NoteEvent } from '@/features/practice/types';
 import { getLesson, getPath } from '@/features/learning/curriculum';
 import { getChord } from '@/features/learning/chords';
@@ -39,7 +40,7 @@ export default function LessonScreen() {
   const stepIndex = Math.min(storedStep, lesson.steps.length - 1); const step = lesson.steps[stepIndex];
   const transition = lesson.transitionId ? getTransition(lesson.transitionId) : undefined;
   const chord = lesson.chordId ? getChord(transition ? (transitionSide === 'before' ? transition.fromId : transition.toId) : lesson.chordId) : undefined;
-  const event = lesson.exercise.notes.find((note) => note.startMs <= Math.max(0, snapshot.positionMs)) ?? lesson.exercise.notes[0];
+  const event = getCurrentNoteEvent(lesson.exercise.notes, snapshot.positionMs);
   const calibration = getGuitarCalibration(lesson.exercise.guitar);
   const selectedNote = useMemo(() => mapFretboardPosition(calibration, step.note?.string ?? event.string, step.note?.fret ?? event.fret, leftHanded), [calibration, event.fret, event.string, leftHanded, step.note?.fret, step.note?.string]);
   const isPlaying = snapshot.status === 'playing' || snapshot.status === 'countdown'; const isComplete = completedLessons.includes(lesson.id);

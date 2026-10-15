@@ -19,12 +19,20 @@ export function getNotePhase(note: NoteEvent, musicalTimeMs: number, previewMs =
   return 'release';
 }
 
-export function getNoteAnimation(note: NoteEvent, target: Vector3Tuple, musicalTimeMs: number, previewMs = DEFAULT_PREVIEW_MS): NoteAnimationState {
+export function getCurrentNoteEvent(notes: NoteEvent[], musicalTimeMs: number) {
+  const visibleTime = Math.max(0, musicalTimeMs);
+  for (let index = notes.length - 1; index >= 0; index -= 1) {
+    if (notes[index].startMs <= visibleTime) return notes[index];
+  }
+  return notes[0];
+}
+
+export function getNoteAnimation(note: NoteEvent, target: Vector3Tuple, musicalTimeMs: number, previewMs = DEFAULT_PREVIEW_MS, leftHanded = false): NoteAnimationState {
   const phase = getNotePhase(note, musicalTimeMs, previewMs);
   if (phase === 'hidden') return { phase, progress: 0, opacity: 0, scale: 0.75, position: target };
   if (phase === 'approach') {
     const progress = easeOutCubic(clamp01((musicalTimeMs - (note.startMs - previewMs)) / previewMs));
-    const lane = (note.string - 3.5) * 0.025;
+    const lane = (note.string - 3.5) * 0.025 * (leftHanded ? -1 : 1);
     return { phase, progress, opacity: clamp01(progress * 1.4), scale: 0.78 + progress * 0.22, position: [target[0] + lane * (1 - progress), target[1] + 0.42 * (1 - progress), target[2] + 1.25 * (1 - progress)] };
   }
   if (phase === 'target') {

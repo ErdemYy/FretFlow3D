@@ -29,14 +29,15 @@ function touchDistance(touches: readonly { pageX: number; pageY: number }[]) {
 
 export function GuitarViewport({ type, mode, note, quality, showTarget, practiceNotes, getMusicalTime, leftHanded, chord }: GuitarViewportProps) {
   const calibration = getGuitarCalibration(type);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [readyType, setReadyType] = useState<GuitarType | null>(null);
+  const [sceneError, setSceneError] = useState<{ type: GuitarType; message: string } | null>(null);
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const gestureStart = useRef({ rotationX: 0, rotationY: 0, zoom: 1, distance: 0 });
 
-  const onReady = useCallback(() => setStatus('ready'), []);
-  const onError = useCallback((error: Error) => { setErrorMessage(error.message); setStatus('error'); }, []);
+  const onReady = useCallback(() => { setReadyType(type); setSceneError(null); }, [type]);
+  const onError = useCallback((error: Error) => setSceneError({ type, message: error.message }), [type]);
+  const status = sceneError?.type === type ? 'error' : readyType === type ? 'ready' : 'loading';
 
   const responder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -63,7 +64,7 @@ export function GuitarViewport({ type, mode, note, quality, showTarget, practice
   return <View style={styles.root} {...responder.panHandlers}>
     <GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} chord={chord} onReady={onReady} onError={onError} />
     {status === 'loading' ? <View pointerEvents="none" style={styles.state}><ActivityIndicator color={colors.violetBright} size="large" /><AppText variant="label">3D gitar yükleniyor…</AppText></View> : null}
-    {status === 'error' ? <View pointerEvents="none" style={styles.state}><AlertTriangle color={colors.gold} size={28} /><AppText variant="h3">3D model açılamadı</AppText><AppText variant="caption" style={styles.error}>3D görünüm devre dışı. {errorMessage}</AppText></View> : null}
+    {status === 'error' ? <View pointerEvents="none" style={styles.state}><AlertTriangle color={colors.gold} size={28} /><AppText variant="h3">3D model açılamadı</AppText><AppText variant="caption" style={styles.error}>3D görünüm devre dışı. {sceneError?.message}</AppText></View> : null}
     {status === 'ready' ? <View pointerEvents="none" style={styles.badge}><Box size={14} color={colors.cyan} /><AppText variant="caption" style={{ color: colors.cyan }}>CANLI 3D</AppText></View> : null}
   </View>;
 }

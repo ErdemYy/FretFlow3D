@@ -2,7 +2,7 @@
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber/native';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { Color, Group, Mesh, Vector3 } from 'three';
+import { ACESFilmicToneMapping, Color, Group, Mesh, SRGBColorSpace, Vector3 } from 'three';
 import { colors } from '@/theme/tokens';
 import { createModelTransform } from './fretboardMapping';
 import { getCameraPreset } from './cameraPresets';
@@ -72,9 +72,8 @@ function NoteTarget({ note }: { note: SelectedNote }) {
   return <group ref={group} position={note.position}>
     <mesh>
       <sphereGeometry args={[0.055, 20, 20]} />
-      <meshStandardMaterial color={colors.cyan} emissive={colors.violet} emissiveIntensity={2.4} roughness={0.22} metalness={0.1} />
+      <meshStandardMaterial color={colors.cyan} emissive={colors.violet} emissiveIntensity={1.5} roughness={0.32} metalness={0.08} />
     </mesh>
-    <pointLight color={colors.cyan} intensity={1.5} distance={0.7} />
   </group>;
 }
 
@@ -114,21 +113,25 @@ function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, g
 }
 
 function SceneContent(props: GuitarSceneProps) {
-  const keyLight = props.mode === 'Pratik' ? '#9A6BFF' : '#FFD39A';
+  const acoustic = props.calibration.type === 'Akustik';
+  const practice = props.mode === 'Pratik';
+  const keyLight = acoustic ? '#FFD2A6' : '#B7C8FF';
+  const rimLight = acoustic ? '#8EBFFF' : '#32C7FF';
+  const fillLight = practice ? '#9A72FF' : acoustic ? '#C49BFF' : '#7C5CFF';
   return <>
     <color attach="background" args={['#030812']} />
     <fog attach="fog" args={['#030812', 7, 13]} />
-    <ambientLight intensity={0.72} color="#B9C9FF" />
-    <directionalLight position={[3, 5, 5]} intensity={3.1} color={keyLight} castShadow={props.quality === 'Yüksek'} />
-    <spotLight position={[-4, 2, 4]} intensity={4.2} angle={0.5} penumbra={0.8} color="#26BFFF" />
-    <pointLight position={[2, -1, 2]} intensity={2} color="#7C3FFF" />
+    <hemisphereLight args={['#AFC8FF', '#12091E', 0.62]} />
+    <directionalLight position={[3.2, 4.8, 4.5]} intensity={2.35} color={keyLight} castShadow={props.quality === 'Yüksek'} shadow-bias={-0.0002} shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+    <spotLight position={[-3.5, 1.8, 4]} intensity={2.7} angle={0.48} penumbra={0.9} color={rimLight} />
+    <pointLight position={[2, -0.8, 2.5]} intensity={practice ? 1.25 : 0.95} distance={7} color={fillLight} />
     <Suspense fallback={null}><GuitarModel {...props} /></Suspense>
     <CameraRig calibration={props.calibration} mode={props.mode} zoom={props.zoom} />
   </>;
 }
 
 export function GuitarScene(props: GuitarSceneProps) {
-  const dpr = props.quality === 'Yüksek' ? 2 : props.quality === 'Orta' ? 1.5 : 1;
+  const dpr = props.quality === 'Yüksek' ? 1.75 : props.quality === 'Orta' ? 1.35 : 1;
   return <SceneErrorBoundary resetKey={props.calibration.type} onError={props.onError}>
     <Canvas
       camera={{ fov: 38, position: [0.4, 0, 6], near: 0.02, far: 100 }}
@@ -137,6 +140,9 @@ export function GuitarScene(props: GuitarSceneProps) {
       onCreated={({ gl }) => {
         gl.setPixelRatio(dpr);
         gl.setClearColor(new Color('#030812'), 1);
+        gl.outputColorSpace = SRGBColorSpace;
+        gl.toneMapping = ACESFilmicToneMapping;
+        gl.toneMappingExposure = props.calibration.type === 'Akustik' ? 1.05 : 1;
       }}
     >
       <SceneContent {...props} />

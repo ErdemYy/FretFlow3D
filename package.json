@@ -9,17 +9,18 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-three/fiber": "^9.8.1",
     "@types/three": "^0.186.0",
-    "expo": "~57.0.29",
+    "expo": "~57.0.30",
     "expo-asset": "~57.0.20",
     "expo-audio": "~57.0.5",
     "expo-blur": "~57.0.3",
     "expo-constants": "~57.0.22",
+    "expo-dev-client": "~57.0.20",
     "expo-font": "~57.0.4",
     "expo-gl": "~57.0.2",
     "expo-haptics": "~57.0.3",
     "expo-linear-gradient": "~57.0.2",
     "expo-linking": "~57.0.13",
-    "expo-router": "~57.0.27",
+    "expo-router": "~57.0.28",
     "expo-status-bar": "~57.0.1",
     "lucide-react-native": "^1.57.0",
     "react": "19.2.3",
@@ -53,7 +54,8 @@
     "test:learning": "tsx src/features/learning/learningEngine.test.ts",
     "test:phase2": "npm run typecheck && npm run lint && npm run test:fretboard && npm run validate:assets",
     "test:phase3": "npm run typecheck && npm run lint && npm run test:fretboard && npm run test:practice && npm run validate:assets",
-    "test:phase4": "npm run test:phase3 && npm run test:learning"
+    "test:phase4": "npm run test:phase3 && npm run test:learning",
+    "test:phase5": "npm run test:phase4 && npm run doctor"
   },
   "private": true
 }

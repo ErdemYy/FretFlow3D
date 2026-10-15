@@ -2,6 +2,11 @@ import type { NoteEvent, PlaybackSpeed, TimelineSnapshot, TimelineStatus } from 
 
 export const COUNTDOWN_MS = 3000;
 
+export function createLoopRange(anchorMs: number, currentMs: number, durationMs: number, minimumMs = 500) {
+  const startMs = Math.min(Math.max(0, anchorMs), Math.max(0, durationMs - minimumMs));
+  return { startMs, endMs: Math.min(durationMs, Math.max(startMs + minimumMs, currentMs)) };
+}
+
 export class PracticeTimeline {
   private positionMs = 0;
   private status: TimelineStatus = 'idle';
@@ -52,6 +57,8 @@ export class PracticeTimeline {
     return { positionMs: this.positionMs, durationMs: this.durationMs, speed: this.speed, status: this.status, countdownValue: this.positionMs < 0 ? Math.max(1, Math.ceil(-this.positionMs / 1000)) : null, loop: this.loop, cycle: this.cycle };
   }
 
+  getPositionMs() { return this.positionMs; }
+
   private advance(nowMs: number) {
     if (this.status !== 'playing' && this.status !== 'countdown') return;
     let next = this.anchorPositionMs + (nowMs - this.anchorNowMs) * this.speed;
@@ -67,7 +74,7 @@ export class PracticeTimeline {
   private collectDue(before: number, after: number, looped: boolean) {
     if (this.status === 'paused' || this.status === 'idle') return [];
     const crossed = looped && this.loop
-      ? this.events.filter((event) => (event.startMs > before && event.startMs <= this.loop!.endMs) || (event.startMs >= this.loop!.startMs && event.startMs <= after))
+      ? this.events.filter((event) => (event.startMs > before && event.startMs < this.loop!.endMs) || (event.startMs >= this.loop!.startMs && event.startMs <= after))
       : this.events.filter((event) => event.startMs > before && event.startMs <= after);
     return crossed.filter((event) => { if (this.triggered.has(event.id)) return false; this.triggered.add(event.id); return true; });
   }

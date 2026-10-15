@@ -12,6 +12,8 @@ The two original exercises live in `src/features/practice/exercises.ts`. “İlk
 
 3D animation reads the timeline directly through `getMusicalTime`. React Native controls and TAB receive throttled snapshots of the same clock. Audio events are returned only when the timeline crosses their timestamp. A triggered-ID set prevents duplicates; seek, restart, and loop boundaries increment the timeline cycle and clear stale trigger state.
 
+The frame path reads only the scalar musical position, avoiding a snapshot allocation for every animated note. A–B ranges are bounded to exercise duration, use an inclusive start and exclusive end, and split note/metronome crossing checks across the wrap. Left-handed mode mirrors both the calibrated target and the note approach lane. Practice and Lesson focus use the most recent event at or before musical time.
+
 Moving the app out of the active state pauses the timeline. Audio is also deactivated through Expo Audio until the application becomes active again. Resuming playback remains an explicit learner action.
 
 ## UI behavior

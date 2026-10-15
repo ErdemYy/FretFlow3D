@@ -10,6 +10,8 @@ import { getGuitarCalibration } from '@/features/guitar3d/modelRegistry';
 import { usePracticeAudio } from '@/features/practice/audio/usePracticeAudio';
 import { TabStrip } from '@/features/practice/components/TabStrip';
 import { usePracticeTimeline } from '@/features/practice/engine/usePracticeTimeline';
+import { createLoopRange } from '@/features/practice/engine/PracticeTimeline';
+import { getCurrentNoteEvent } from '@/features/practice/engine/noteAnimation';
 import { practiceExercises } from '@/features/practice/exercises';
 import type { PracticeExercise } from '@/features/practice/types';
 import type { TempoTier } from '@/store/useAppStore';
@@ -56,7 +58,7 @@ function PracticeSession({ exercise, viewMode }: { exercise: PracticeExercise; v
   useEffect(() => setGuitarType(exercise.guitar), [exercise.guitar, setGuitarType]);
   useEffect(() => { setTimelineSpeed(selectedTempoTier); }, [selectedTempoTier, setTimelineSpeed]);
   useEffect(() => { if (snapshot.status === 'completed' && !completionRecorded.current) { completionRecorded.current = true; completeTempoTier(selectedTempoTier); addPracticeDuration(Math.round(exercise.durationMs / 1000 / selectedTempoTier)); } }, [addPracticeDuration, completeTempoTier, exercise.durationMs, selectedTempoTier, snapshot.status]);
-  const focusEvent = useMemo(() => [...exercise.notes].reverse().find((note) => note.startMs <= Math.max(0, snapshot.positionMs)) ?? exercise.notes[0], [exercise.notes, snapshot.positionMs]);
+  const focusEvent = useMemo(() => getCurrentNoteEvent(exercise.notes, snapshot.positionMs), [exercise.notes, snapshot.positionMs]);
   const selectedNote = useMemo(() => mapFretboardPosition(calibration, focusEvent.string, focusEvent.fret, leftHanded), [calibration, focusEvent, leftHanded]);
   const upcoming = exercise.notes.filter((note) => note.startMs >= snapshot.positionMs).slice(0, 3);
   const active = exercise.notes.filter((note) => snapshot.positionMs >= note.startMs && snapshot.positionMs < note.startMs + 150);
@@ -65,8 +67,7 @@ function PracticeSession({ exercise, viewMode }: { exercise: PracticeExercise; v
   const handleLoop = () => {
     if (snapshot.loop) { timeline.setLoop(null); setLoopAnchor(null); return; }
     if (loopAnchor === null) { setLoopAnchor(Math.max(0, snapshot.positionMs)); return; }
-    const endMs = Math.max(loopAnchor + 500, Math.min(exercise.durationMs, snapshot.positionMs));
-    timeline.setLoop({ startMs: loopAnchor, endMs }); setLoopAnchor(null);
+    timeline.setLoop(createLoopRange(loopAnchor, snapshot.positionMs, exercise.durationMs)); setLoopAnchor(null);
   };
 
   return <>

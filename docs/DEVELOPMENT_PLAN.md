@@ -44,3 +44,15 @@ Physical Android/iOS validation remains required for audio latency, gesture feel
 - versioned Zustand/AsyncStorage progress, safe migration, empty-state UX, and real-data Home/Profile integrations.
 
 Physical Android/iOS validation remains required for 3D marker legibility, audio latency, gesture feel, GPU performance, memory, thermal behavior, and orientation changes. Completion records guided/self-reported activity only; microphone scoring and automatic playing-accuracy claims remain out of scope.
+
+## Phase 5 — source-level readiness implemented; device gate pending
+
+- SDK 57 development client and internal APK EAS profile
+- Android package, permission, orientation, audio-plugin, Metro GLB, and embedded-asset audit
+- model-aware mobile studio lighting, sRGB/ACES output, restrained marker glow, and balanced DPR tiers
+- fixed lesson current-note focus, left-handed note trajectory, loop-boundary notes/metronome, bounded loop creation, model loading state, and stale async audio playback
+- allocation-free musical-time reads for frame-driven 3D notes
+- Android device setup, installation, Metro, logcat, profiling, soak, and functional-screen checklist
+- Phase 5 QA report with performed versus pending evidence
+
+A native Android build was not produced on the Phase 5 workstation: Java, Android SDK, and ADB were absent, and EAS CLI was not authenticated. The project must be tested from a non-OneDrive checkout because Files On-Demand reparse placeholders caused Metro to omit application routes and runtime assets. Physical-device rendering, audio, gestures, frame pacing, memory, and thermal behavior remain release gates.

@@ -1,9 +1,9 @@
 import { guitarCalibrations } from '@/features/guitar3d/modelCalibration';
 import { mapFretboardPosition } from '@/features/guitar3d/fretboardMapping';
 import { practiceExercises } from '../exercises';
-import { getNoteAnimation, getNotePhase } from './noteAnimation';
-import { PracticeTimeline } from './PracticeTimeline';
-import { getMetronomeBeatsCrossed } from './metronome';
+import { getCurrentNoteEvent, getNoteAnimation, getNotePhase } from './noteAnimation';
+import { createLoopRange, PracticeTimeline } from './PracticeTimeline';
+import { getMetronomeBeatsCrossed, getMetronomeBeatsForTimelineStep } from './metronome';
 import { getTabState } from './tabModel';
 import { validateExercise } from './validation';
 
@@ -47,9 +47,24 @@ assert.equal(getNotePhase(note, note.startMs + 300), 'release');
 assert.equal(getNotePhase(note, note.startMs + 1000), 'hidden');
 const approaching = getNoteAnimation(note, target, note.startMs - 1000);
 assert.ok(approaching.position[2] > target[2], 'Yaklaşım yörüngesi hedefin önünden gelmeli');
+const leftApproaching = getNoteAnimation(note, target, note.startMs - 1000, undefined, true);
+assert.ok((approaching.position[0] - target[0]) === -(leftApproaching.position[0] - target[0]), 'Solak yaklaşım şeridi yatay olarak aynalanmalı');
 const released = getNoteAnimation(note, target, note.startMs + 500);
 assert.ok(released.position[1] > target[1] && released.opacity < 1, 'Bırakma animasyonu yükselip solmalı');
 
 assert.equal(getMetronomeBeatsCrossed(-10, 0, 120)[0], 0, 'İlk metronom vuruşu sıfırda olmalı');
 assert.equal(getMetronomeBeatsCrossed(0, 1000, 120).length, 2, 'Metronom müzikal zamanı izlemeli');
+const loopSnapshot = { ...timeline.getSnapshot(), positionMs: 600, loop: { startMs: 500, endMs: 1500 }, cycle: 2 };
+assert.equal(getMetronomeBeatsForTimelineStep(1400, 1, loopSnapshot, 120).length, 1, 'Metronom döngü sınırından sonraki vuruşu kaçırmamalı');
+assert.equal(createLoopRange(1950, 100, 2000).endMs, 2000, 'Sona yakın döngü aralığı egzersiz süresini aşmamalı');
+assert.equal(getCurrentNoteEvent(exercise.notes, 1200).startMs, 1200, 'Görsel odak geçerli zamandaki son nota olayını seçmeli');
+
+let loopNow = 0;
+const loopTimeline = new PracticeTimeline(2000, [
+  { id: 'loop-start', midi: 64, string: 1, fret: 0, startMs: 500, durationMs: 100, velocity: 1 },
+  { id: 'loop-end', midi: 65, string: 1, fret: 1, startMs: 1500, durationMs: 100, velocity: 1 },
+], () => loopNow);
+loopTimeline.play(); loopTimeline.seek(1400); loopTimeline.setLoop({ startMs: 500, endMs: 1500 }); loopNow = 200;
+const loopDue = loopTimeline.tick().due.map((event) => event.id);
+assert.ok(loopDue.includes('loop-start') && !loopDue.includes('loop-end'), 'Döngü sonu dışlayıcı, başlangıcı kapsayıcı olmalı');
 console.log('Practice engine tests passed.');
