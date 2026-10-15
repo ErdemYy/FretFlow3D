@@ -1,0 +1,12 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Clock3, Gauge, ChevronRight, Music2, Heart } from 'lucide-react-native';
+import { AppText } from './Typography';
+import type { Song } from '@/types';
+import { colors, radii, spacing } from '@/theme/tokens';
+
+const accents = { violet: colors.violet, cyan: colors.cyan, gold: colors.gold };
+export function SongCard({ song, onPress }: { song: Song; onPress?: () => void }) {
+  const accent = accents[song.accent];
+  return <Pressable onPress={onPress} style={styles.root}><View style={[styles.art, { backgroundColor: `${accent}1F`, borderColor: `${accent}66` }]}><Music2 color={accent} size={25} /><View style={[styles.play, { backgroundColor: accent }]} /></View><View style={styles.copy}><View style={styles.titleRow}><View style={{ flex: 1 }}><AppText variant="h3">{song.title}</AppText><AppText variant="caption">{song.collection}</AppText></View><View style={[styles.badge, { borderColor: `${accent}99` }]}><AppText variant="caption" style={{ color: accent }}>{song.difficulty}</AppText></View></View><View style={styles.meta}><Gauge size={14} color={colors.textMuted} /><AppText variant="caption">{song.bpm} BPM</AppText><Clock3 size={14} color={colors.textMuted} /><AppText variant="caption">{song.duration}</AppText>{song.tags.slice(0, 1).map((tag) => <View key={tag} style={styles.tag}><AppText variant="caption" style={{ color: colors.violetBright }}>{tag}</AppText></View>)}</View></View><View style={styles.actions}><Heart size={18} color={colors.textMuted} /><ChevronRight size={20} color={colors.text} /></View></Pressable>;
+}
+const styles = StyleSheet.create({ root: { minHeight: 108, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(8,18,32,.9)', borderRadius: radii.lg }, art: { width: 76, height: 76, borderRadius: radii.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }, play: { width: 7, height: 7, borderRadius: 4, position: 'absolute', bottom: 11, right: 11 }, copy: { flex: 1, gap: spacing.sm }, titleRow: { flexDirection: 'row', gap: spacing.sm }, badge: { borderWidth: 1, borderRadius: radii.pill, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' }, meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 5 }, tag: { backgroundColor: `${colors.violet}18`, borderRadius: radii.sm, paddingHorizontal: 7, paddingVertical: 2, marginLeft: 4 }, actions: { height: 72, alignItems: 'center', justifyContent: 'space-between' } });

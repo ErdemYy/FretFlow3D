@@ -1,0 +1,86 @@
+# FretFlow 3D — Codex Handoff
+
+## Project Identity
+
+FretFlow 3D is a premium Android/iOS guitar learning application built with Expo, React Native, and TypeScript.
+
+## Product Vision
+
+The product combines realistic acoustic and electric 3D guitars, hybrid Explore/Practice cameras, cinematic animated notes, guided musical practice, and a premium Turkish mobile interface.
+
+## Completed Phases
+
+### Phase 1 — complete
+
+Professional React Native frontend and screens, including the tabbed mobile shell, reusable UI components, theme tokens, settings, and responsive layouts.
+
+### Phase 2 — implemented
+
+Premium typography, real acoustic/electric GLB integration, native 3D guitar rendering, hybrid Explore/Practice camera behavior, model calibration, and shared fretboard coordinate mapping.
+
+### Phase 3 — implemented
+
+A shared musical timeline, cinematic animated note highway, original offline audio bank, metronome, playback controls, synchronized six-string TAB, and two validated demo exercises.
+
+## Current Architecture
+
+- Routing: Expo Router screens live in `src/app/`; `src/app/_layout.tsx` is the root layout and `src/app/(tabs)/_layout.tsx` defines the tab shell. `src/components/navigation/BottomNav.tsx` renders the custom bottom navigation.
+- UI and design system: reusable controls live in `src/components/ui/`; typography, colors, spacing, radii, gradients, and shadows are centralized in `src/theme/tokens.ts`.
+- Application state: `src/store/useAppStore.ts` exposes the Zustand `useAppStore` for guitar selection, handedness, graphics quality, audio volume, and related preferences.
+- 3D layer: `src/features/guitar3d/GuitarViewport.tsx` owns native gestures and loading/error UI. `src/features/guitar3d/GuitarScene.tsx` owns the React Three Fiber canvas, GLTF scene, lights, camera interpolation, model lifecycle, and note target. `modelRegistry.ts`, `modelCalibration.ts`, `cameraPresets.ts`, and `types.ts` hold model metadata and scene configuration.
+- Fretboard mapping: `src/features/guitar3d/fretboardMapping.ts` is the shared authority for string/fret positions, standard-tuning MIDI, frequency, model transforms, handedness, and fretboard anchors. Both Studio and Practice consumers must reuse `mapFretboardPosition`.
+- Practice model: `src/features/practice/types.ts` defines `NoteEvent`, `PracticeExercise`, timeline status, and snapshots; `src/features/practice/exercises.ts` contains the validated demo exercises.
+- Timeline and event engine: `src/features/practice/engine/PracticeTimeline.ts` is the sole musical clock. `usePracticeTimeline.ts` bridges it to React, while `validation.ts`, `noteAnimation.ts`, `metronome.ts`, and `tabModel.ts` provide deterministic validation and time-derived views.
+- Practice presentation: `src/app/(tabs)/practice.tsx` composes the session. `src/features/practice/three/NoteHighway.tsx` renders stable 3D notes, and `src/features/practice/components/TabStrip.tsx` renders synchronized TAB.
+- Audio: `src/features/practice/audio/audioAssets.ts` statically registers the original sound bank; `usePracticeAudio.ts` manages Expo Audio players, overlapping retriggers, volume, and metronome playback.
+- Key runtime dependencies: Expo SDK 57, React Native 0.86, React 19, Expo Router, `@react-three/fiber/native`, Three.js, `expo-gl`, `expo-asset`, `expo-audio`, and Zustand.
+
+## Verified Functionality
+
+The repository includes automated checks for strict TypeScript compilation, Expo ESLint rules, fretboard/calibration math, practice timeline and synchronization behavior, and GLB asset integrity. Phase 3 tests cover transport, speed, seeking, looping, note due-event behavior, simultaneous notes, animation phases, TAB state, and regression of the shared fretboard mapping. Expo Doctor validates the installed Expo dependency set. A successful bundle or export proves JavaScript/asset integration only, not native GPU or audio behavior.
+
+## Pending Device Testing
+
+Physical Android and iOS rendering and audio validation are not yet complete. Before a release claim, validate GL rendering, real-device audio latency and routing, touch gestures, frame pacing, memory use, thermal behavior, and portrait/landscape transitions on representative devices.
+
+## Known Technical Risks
+
+- Native GPU compatibility
+- Audio latency
+- 3D performance
+- Memory and thermal behavior
+- Gesture responsiveness
+- App orientation transitions
+
+## Next Planned Phase
+
+Phase 4 is planned but has **not started**. The approved direction is **Interactive Guitar Learning, Chord Library, and Structured Lessons**:
+
+- beginner chord library with validated chord definitions;
+- accurate finger placement using the existing shared fretboard mapping;
+- chord visualization on the real acoustic and electric 3D guitars;
+- interactive lessons and structured learning paths;
+- guided chord transitions driven by the shared musical timeline;
+- persisted lesson, chord, and learning-path progress;
+- improved TAB integration for lesson steps and chord transitions.
+
+Microphone pitch detection, automatic real-performance scoring, and latency-calibrated input analysis are explicitly outside Phase 4. Guided exercise or lesson completion records completion of scheduled steps only; it must never be presented as verified playing accuracy. Advanced notation, analytics, and production sample licensing remain deferred unless separately approved.
+
+## Development Rules
+
+- Preserve the approved premium frontend design and Turkish product language.
+- Keep the real acoustic/electric GLB guitars and their attribution; do not replace them with static images.
+- Keep `PracticeTimeline` as the only musical clock. Audio, 3D notes, metronome, and TAB must derive from its musical milliseconds.
+- Reuse `mapFretboardPosition`; do not duplicate fret-coordinate calculations.
+- Keep Graphify development-only. Do not add it to `package.json` or the React Native runtime.
+- Update architecture documentation and tests whenever their corresponding behavior changes.
+
+## How to Continue
+
+1. Open the repository root and read `AGENTS.md`, this handoff, and `git status --short` before changing files. Preserve all existing user changes.
+2. Confirm Graphify is available with `graphify --version`. The project integration is in `.codex/skills/graphify/`, and generated navigation data is in `graphify-out/`.
+3. Check for a pending semantic refresh with `graphify check-update .`. For a codebase question, start with `graphify query "<question>"`; use `graphify explain "<symbol>"` for a focused view and `graphify path "<A>" "<B>"` for a relationship. Verify conclusions in the actual source files.
+4. If indexed source or docs change, run `graphify update .`. Rebuild/export only when the report or interactive visualization needs regeneration.
+5. Before handoff, run `npm run typecheck`, `npm run lint`, `npm run test:phase3`, and `npm run doctor`. Changes to 3D assets/calibration also require the asset and fretboard checks already included in `test:phase3`.
+6. Treat physical-device Android/iOS validation as a separate release gate. Do not claim native rendering, performance, gesture, thermal, or audio-latency success from bundling alone.
+7. Phase 4 may be planned from the scope above, but implementation must begin only when explicitly requested.

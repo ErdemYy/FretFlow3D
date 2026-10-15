@@ -1,0 +1,21 @@
+# Practice Engine
+
+## Event format
+
+Every `NoteEvent` contains a stable `id`, MIDI pitch, string number (1 = high E, 6 = low E), fret, `startMs`, `durationMs`, and normalized velocity. `validation.ts` checks string/fret bounds, timing, velocity, unique IDs, exercise duration, and exact standard-tuning MIDI correspondence.
+
+The two original exercises live in `src/features/practice/exercises.ts`. “İlk Melodi” is the specified 80 BPM five-note high-E exercise. “İki Tel Çalışması” uses strings one and two and includes two events at the same timestamp.
+
+## Authoritative timeline
+
+`PracticeTimeline` is the sole musical clock. It uses `performance.now()` by default and converts elapsed monotonic time into musical milliseconds using the selected playback speed. It implements play, pause, resume, stop, restart, seek, speed, 3-second countdown, A–B loop, completion, and current position.
+
+3D animation reads the timeline directly through `getMusicalTime`. React Native controls and TAB receive throttled snapshots of the same clock. Audio events are returned only when the timeline crosses their timestamp. A triggered-ID set prevents duplicates; seek, restart, and loop boundaries increment the timeline cycle and clear stale trigger state.
+
+Moving the app out of the active state pauses the timeline. Audio is also deactivated through Expo Audio until the application becomes active again. Resuming playback remains an explicit learner action.
+
+## UI behavior
+
+Selecting an exercise remounts an isolated session, loads its guitar profile, focuses the existing Practice camera, and starts the countdown. The scrubber supports tap and drag seeking. Playback, restart, ±750 ms seek, all five speed values, metronome, volume, camera reset, and A–B loop controls are functional.
+
+The practice layout switches to a side-by-side composition when width exceeds height and remains vertically scrollable in portrait.

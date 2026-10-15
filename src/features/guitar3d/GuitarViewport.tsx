@@ -1,0 +1,77 @@
+/* eslint-disable react-hooks/refs */
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, PanResponder, StyleSheet, View } from 'react-native';
+import { AlertTriangle, Box } from 'lucide-react-native';
+import { AppText } from '@/components/ui/Typography';
+import { colors, radii, spacing } from '@/theme/tokens';
+import { getGuitarCalibration } from './modelRegistry';
+import { GuitarScene } from './GuitarScene';
+import type { GraphicsQuality, SelectedNote, StudioMode } from './types';
+import type { GuitarType } from '@/types';
+import type { NoteEvent } from '@/features/practice/types';
+
+interface GuitarViewportProps {
+  type: GuitarType;
+  mode: StudioMode;
+  note: SelectedNote;
+  quality: GraphicsQuality;
+  showTarget: boolean;
+  practiceNotes?: NoteEvent[];
+  getMusicalTime?: () => number;
+  leftHanded?: boolean;
+}
+
+function touchDistance(touches: readonly { pageX: number; pageY: number }[]) {
+  if (touches.length < 2) return 0;
+  return Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY);
+}
+
+export function GuitarViewport({ type, mode, note, quality, showTarget, practiceNotes, getMusicalTime, leftHanded }: GuitarViewportProps) {
+  const calibration = getGuitarCalibration(type);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [rotation, setRotation] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const gestureStart = useRef({ rotationX: 0, rotationY: 0, zoom: 1, distance: 0 });
+
+  const onReady = useCallback(() => setStatus('ready'), []);
+  const onError = useCallback((error: Error) => { setErrorMessage(error.message); setStatus('error'); }, []);
+
+  const responder = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (event) => {
+      const touches = event.nativeEvent.touches;
+      gestureStart.current = { rotationX: rotation.x, rotationY: rotation.y, zoom, distance: touchDistance(touches) };
+    },
+    onPanResponderMove: (event, gesture) => {
+      const touches = event.nativeEvent.touches;
+      if (touches.length >= 2) {
+        const distance = touchDistance(touches);
+        if (gestureStart.current.distance > 0) setZoom(Math.min(1.8, Math.max(0.72, gestureStart.current.zoom * distance / gestureStart.current.distance)));
+        return;
+      }
+      const verticalLimit = mode === 'Pratik' ? 0.22 : 0.55;
+      setRotation({
+        x: MathUtilsClamp(gestureStart.current.rotationX + gesture.dy * 0.004, -verticalLimit, verticalLimit),
+        y: gestureStart.current.rotationY + gesture.dx * 0.006,
+      });
+    },
+  }), [mode, rotation.x, rotation.y, zoom]);
+
+  return <View style={styles.root} {...responder.panHandlers}>
+    <GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} onReady={onReady} onError={onError} />
+    {status === 'loading' ? <View pointerEvents="none" style={styles.state}><ActivityIndicator color={colors.violetBright} size="large" /><AppText variant="label">3D gitar yükleniyor…</AppText></View> : null}
+    {status === 'error' ? <View pointerEvents="none" style={styles.state}><AlertTriangle color={colors.gold} size={28} /><AppText variant="h3">3D model açılamadı</AppText><AppText variant="caption" style={styles.error}>3D görünüm devre dışı. {errorMessage}</AppText></View> : null}
+    {status === 'ready' ? <View pointerEvents="none" style={styles.badge}><Box size={14} color={colors.cyan} /><AppText variant="caption" style={{ color: colors.cyan }}>CANLI 3D</AppText></View> : null}
+  </View>;
+}
+
+function MathUtilsClamp(value: number, min: number, max: number) { return Math.min(max, Math.max(min, value)); }
+
+const styles = StyleSheet.create({
+  root: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.background },
+  state: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.xl, backgroundColor: 'rgba(3,8,18,.72)' },
+  error: { textAlign: 'center' },
+  badge: { position: 'absolute', top: spacing.md, right: spacing.md, flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: radii.pill, borderWidth: 1, borderColor: `${colors.cyan}55`, backgroundColor: 'rgba(3,8,18,.78)', paddingHorizontal: spacing.sm, paddingVertical: 5 },
+});

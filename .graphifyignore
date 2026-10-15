@@ -1,0 +1,27 @@
+# Dependencies, generated output, caches, and repository internals
+node_modules/
+.git/
+.expo/
+.codex/
+.claude/
+graphify-out/
+dist*/
+build/
+android/
+ios/
+coverage/
+package-lock.json
+
+# Runtime binary/media assets are documented in source and docs, not parsed directly
+assets/models/
+assets/audio/
+assets/images/
+*.glb
+*.gltf
+*.bin
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.webp
