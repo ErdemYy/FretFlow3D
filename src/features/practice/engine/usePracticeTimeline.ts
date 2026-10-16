@@ -45,6 +45,7 @@ export function usePracticeTimeline({ exercise, metronome, onNotes, onBeat }: Op
   return {
     snapshot,
     getMusicalTime: useCallback(() => engine.getPositionMs(), [engine]),
+    getTimelineSnapshot: useCallback(() => engine.getSnapshot(), [engine]),
     playPause: useCallback(() => act((engine) => { const status = engine.getSnapshot().status; if (status === 'paused') engine.resume(); else if (status === 'playing' || status === 'countdown') engine.pause(); else engine.play(); }), [act]),
     restart: useCallback(() => act((engine) => engine.restart()), [act]),
     stop: useCallback(() => act((engine) => engine.stop()), [act]),

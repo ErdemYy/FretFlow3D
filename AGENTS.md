@@ -64,6 +64,14 @@ Docs: https://docs.expo.dev/eas/index.md
 - Persisted learning state uses the versioned migration in `src/store/progressSchema.ts`; preserve existing guitar/audio/settings preferences when changing its schema.
 - Run `npm run test:phase4` after chord, curriculum, lesson, progress, transition, tempo, or advanced TAB changes.
 
+## Listening engine conventions
+
+- Live listening is optional, foreground-only, off by default, and experimental until validated on physical Android/iOS hardware.
+- Raw PCM must remain local and ephemeral; never record, persist, upload, or place it in React/Zustand state.
+- `PracticeTimeline` remains the only musical clock. Apply measured/manual capture latency to its musical milliseconds and reset matching after every timeline discontinuity.
+- Reject low-confidence or low-energy observations rather than scoring them. Never treat recognition as polyphonic chord detection or overwrite self-reported lesson completion.
+- Run `npm run test:phase6` after microphone, pitch, onset, tuner, calibration, listening feedback, or matching changes.
+
 ## Graphify
 
 - Before broad architecture searches or large changes, check that `graphify-out/graph.json` is current, then use `graphify query`, `graphify explain`, or `graphify path` to locate the relevant source.

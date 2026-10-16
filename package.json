@@ -52,10 +52,12 @@
     "validate:assets": "node scripts/inspect-guitar-assets.mjs",
     "test:practice": "tsx src/features/practice/engine/practiceEngine.test.ts",
     "test:learning": "tsx src/features/learning/learningEngine.test.ts",
+    "test:listening": "tsx src/features/listening/listeningEngine.test.ts",
     "test:phase2": "npm run typecheck && npm run lint && npm run test:fretboard && npm run validate:assets",
     "test:phase3": "npm run typecheck && npm run lint && npm run test:fretboard && npm run test:practice && npm run validate:assets",
     "test:phase4": "npm run test:phase3 && npm run test:learning",
-    "test:phase5": "npm run test:phase4 && npm run doctor"
+    "test:phase5": "npm run test:phase4 && npm run doctor",
+    "test:phase6": "npm run test:phase5 && npm run test:listening"
   },
   "private": true
 }

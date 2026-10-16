@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { GuitarType } from '@/types';
 import type { GraphicsQuality } from '@/features/guitar3d/types';
+import { DEFAULT_CALIBRATION, type CalibrationSettings } from '@/features/listening/types';
 import { migrateAppState, STORAGE_VERSION, type GuidedPracticeRecord, type TempoTier } from './progressSchema';
 export type { TempoTier } from './progressSchema';
 
@@ -10,14 +11,17 @@ export interface AppState {
   guitarType: GuitarType; selectedChordId: string; leftHanded: boolean; graphicsQuality: GraphicsQuality; audioVolume: number; metronome: boolean; notifications: boolean;
   favorites: string[]; startedLessons: string[]; completedLessons: string[]; lessonSteps: Record<string, number>; lastOpenedLessonId: string | null; practiceDurationSeconds: number;
   selectedTempoTier: TempoTier; completedTempoTiers: TempoTier[]; recentGuidedPractice: GuidedPracticeRecord[]; hasHydrated: boolean; hydrationError: string | null;
+  listeningCalibration: CalibrationSettings;
   setGuitarType: (guitarType: GuitarType) => void; selectChord: (id: string) => void; toggleLeftHanded: () => void; cycleGraphicsQuality: () => void; cycleAudioVolume: () => void;
   toggleMetronome: () => void; toggleNotifications: () => void; toggleFavorite: (id: string) => void; openLesson: (id: string) => void; setLessonStep: (id: string, step: number) => void;
   completeLesson: (id: string, durationSeconds: number) => void; addPracticeDuration: (seconds: number, lessonId?: string) => void; setTempoTier: (tier: TempoTier) => void; completeTempoTier: (tier: TempoTier) => void; finishHydration: (error?: unknown) => void;
+  updateListeningCalibration: (calibration: Partial<CalibrationSettings>) => void;
 }
 
 export const useAppStore = create<AppState>()(persist((set) => ({
   guitarType: 'Akustik', selectedChordId: 'c', leftHanded: false, graphicsQuality: 'Yüksek', audioVolume: 0.7, metronome: true, notifications: true,
   favorites: [], startedLessons: [], completedLessons: [], lessonSteps: {}, lastOpenedLessonId: null, practiceDurationSeconds: 0, selectedTempoTier: 0.5, completedTempoTiers: [], recentGuidedPractice: [], hasHydrated: false, hydrationError: null,
+  listeningCalibration: DEFAULT_CALIBRATION,
   setGuitarType: (guitarType) => set({ guitarType }), selectChord: (selectedChordId) => set({ selectedChordId }), toggleLeftHanded: () => set((state) => ({ leftHanded: !state.leftHanded })),
   cycleGraphicsQuality: () => set((state) => ({ graphicsQuality: state.graphicsQuality === 'Yüksek' ? 'Orta' : state.graphicsQuality === 'Orta' ? 'Düşük' : 'Yüksek' })),
   cycleAudioVolume: () => set((state) => ({ audioVolume: state.audioVolume >= 1 ? 0 : Math.round((state.audioVolume + 0.25) * 100) / 100 })),
@@ -28,6 +32,7 @@ export const useAppStore = create<AppState>()(persist((set) => ({
   completeLesson: (id, durationSeconds) => set((state) => ({ completedLessons: state.completedLessons.includes(id) ? state.completedLessons : [...state.completedLessons, id], practiceDurationSeconds: state.practiceDurationSeconds + Math.max(0, Math.round(durationSeconds)), recentGuidedPractice: [{ id: `${id}-${Date.now()}`, lessonId: id, completedAt: new Date().toISOString(), durationSeconds: Math.max(0, Math.round(durationSeconds)) }, ...state.recentGuidedPractice].slice(0, 8) })),
   addPracticeDuration: (seconds, lessonId) => set((state) => ({ practiceDurationSeconds: state.practiceDurationSeconds + Math.max(0, Math.round(seconds)), recentGuidedPractice: lessonId ? [{ id: `${lessonId}-${Date.now()}`, lessonId, completedAt: new Date().toISOString(), durationSeconds: Math.max(0, Math.round(seconds)) }, ...state.recentGuidedPractice].slice(0, 8) : state.recentGuidedPractice })),
   setTempoTier: (selectedTempoTier) => set({ selectedTempoTier }), completeTempoTier: (tier) => set((state) => ({ completedTempoTiers: state.completedTempoTiers.includes(tier) ? state.completedTempoTiers : [...state.completedTempoTiers, tier] })),
+  updateListeningCalibration: (calibration) => set((state) => ({ listeningCalibration: { ...state.listeningCalibration, ...calibration } })),
   finishHydration: (error) => set({ hasHydrated: true, hydrationError: error instanceof Error ? error.message : error ? 'Kayıtlı ilerleme okunamadı.' : null }),
 }), {
   name: 'fretflow-app-state', version: STORAGE_VERSION, storage: createJSONStorage(() => AsyncStorage), migrate: (persistedState) => migrateAppState(persistedState),

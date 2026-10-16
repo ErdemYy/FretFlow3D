@@ -4,7 +4,7 @@
 
 Phase 3 uses `expo-audio` rather than deprecated `expo-av`. Players are created for the selected acoustic/electric profile and removed on unmount or profile replacement. A two-player pool per MIDI pitch allows overlapping retriggers. Metronome accents use separate high/low players. Phase 5 adds a pool-generation guard so an asynchronous seek cannot start a player after its owning pool was disposed.
 
-The session plays in silent mode, does not continue in the background, and mixes with other audio. App backgrounding deactivates Expo Audio and pauses the musical timeline. The config plugin explicitly disables microphone permissions, recording services, and background playback because Phase 3 is playback-only.
+The session plays in silent mode, does not continue in the background, and mixes with other audio. App backgrounding deactivates Expo Audio and pauses the musical timeline. Phase 6 enables foreground microphone permission for the explicitly activated live-listening feature while keeping background recording, recording services, and background playback disabled. See `MICROPHONE_ARCHITECTURE.md` for the separate PCM input path; microphone samples are never routed through the playback pool.
 
 ## Original offline sound bank
 

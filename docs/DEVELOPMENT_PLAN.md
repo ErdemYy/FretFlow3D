@@ -56,3 +56,17 @@ Physical Android/iOS validation remains required for 3D marker legibility, audio
 - Phase 5 QA report with performed versus pending evidence
 
 A native Android build was not produced on the Phase 5 workstation: Java, Android SDK, and ADB were absent, and EAS CLI was not authenticated. The project must be tested from a non-OneDrive checkout because Files On-Demand reparse placeholders caused Metro to omit application routes and runtime assets. Physical-device rendering, audio, gestures, frame pacing, memory, and thermal behavior remain release gates.
+
+## Phase 6 — source implementation complete; microphone device gate pending
+
+- optional **Canlı Gitar Dinleme**, off by default with just-in-time microphone permission;
+- SDK 57 `useAudioStream` adapter, local-only PCM normalization, bounded processing, and lifecycle cleanup;
+- YIN monophonic guitar pitch detection with confidence/RMS rejection and Turkish note output;
+- energy/stability/retrigger-based onset detection;
+- standard EADGBE tuner integrated into Studio;
+- experimental Practice listening mode synchronized only to `PracticeTimeline`, including latency/speed/tolerance handling and discontinuity resets;
+- separate guided-audio and metronome controls plus headphone guidance;
+- versioned, non-sensitive local calibration settings;
+- deterministic harmonic PCM, onset, matcher, permission, cleanup, and conversion tests.
+
+Physical-device microphone delivery, pitch accuracy, cents accuracy, latency, echo behavior, CPU cost, and Android/iOS compatibility remain unverified. Recognition does not replace or modify self-reported learning completion.

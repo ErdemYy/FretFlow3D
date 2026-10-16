@@ -14,8 +14,8 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false,
-          "recordAudioAndroid": false,
+          "microphonePermission": "FretFlow 3D, yalnızca sen Canlı Gitar Dinleme'yi başlattığında gitar notalarını cihazında analiz etmek için mikrofona erişir. Ses kaydedilmez veya yüklenmez.",
+          "recordAudioAndroid": true,
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
         }

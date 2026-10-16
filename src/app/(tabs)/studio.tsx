@@ -13,14 +13,20 @@ import type { StudioMode } from '@/features/guitar3d/types';
 import { colors, radii, spacing } from '@/theme/tokens';
 import { useAppStore } from '@/store/useAppStore';
 import type { GuitarType } from '@/types';
+import { ListeningCard } from '@/features/listening/components/ListeningCard';
+import { useListeningSession } from '@/features/listening/useListeningSession';
 
 const actions = [{ label: 'Nota Keşfet', detail: 'Perdeleri tanı', icon: Sparkles, color: colors.gold }, { label: 'Akorlar', detail: 'Akor kütüphanesi', icon: Grid3X3, color: colors.violet }, { label: 'Gamlar', detail: 'Gamları görselleştir', icon: Music2, color: colors.cyan }, { label: 'Metronom', detail: 'Ritmini geliştir', icon: Gauge, color: colors.teal }];
+const standardTuningMidi = [64, 59, 55, 50, 45, 40] as const;
 
 export default function StudioScreen() {
   const type = useAppStore((s) => s.guitarType);
   const setType = useAppStore((s) => s.setGuitarType);
   const leftHanded = useAppStore((s) => s.leftHanded);
   const graphicsQuality = useAppStore((s) => s.graphicsQuality);
+  const listeningCalibration = useAppStore((s) => s.listeningCalibration);
+  const updateListeningCalibration = useAppStore((s) => s.updateListeningCalibration);
+  const listening = useListeningSession(listeningCalibration);
   const [mode, setMode] = useState<StudioMode>('Keşfet');
   const [showNotes, setShowNotes] = useState(true);
   const [showFrets, setShowFrets] = useState(true);
@@ -50,6 +56,7 @@ export default function StudioScreen() {
       </View>
       <View style={styles.toggles}><View style={styles.toggle}><AppText variant="caption">Nota hedefi</AppText><Switch value={showNotes} onValueChange={setShowNotes} trackColor={{ true: colors.violet, false: colors.surfaceBright }} /></View><View style={styles.toggle}><AppText variant="caption">Perdeler</AppText><Switch value={showFrets} onValueChange={setShowFrets} trackColor={{ true: colors.violet, false: colors.surfaceBright }} /></View></View>
     </View>
+    <ListeningCard session={listening} calibration={listeningCalibration} onCalibrationChange={updateListeningCalibration} targetMidi={standardTuningMidi[selectedString - 1]} targetLabel={`${selectedString}. tel · standart akort`} />
     <View style={styles.actionGrid}>{actions.map(({ label, detail, icon: Icon, color }) => <Pressable key={label} style={styles.action}><Icon size={27} color={color} /><AppText variant="label">{label}</AppText><AppText variant="caption" style={styles.center}>{detail}</AppText></Pressable>)}</View>
   </Screen>;
 }

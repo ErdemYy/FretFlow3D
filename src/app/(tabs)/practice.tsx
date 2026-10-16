@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Gauge, Pause, Play, Repeat2, RotateCcw, SkipBack, SkipForward, Volume2 } from 'lucide-react-native';
+import { Gauge, Headphones, Pause, Play, Repeat2, RotateCcw, SkipBack, SkipForward, Volume2 } from 'lucide-react-native';
 import { Pressable, StyleSheet, Switch, useWindowDimensions, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Typography';
@@ -12,6 +12,10 @@ import { TabStrip } from '@/features/practice/components/TabStrip';
 import { usePracticeTimeline } from '@/features/practice/engine/usePracticeTimeline';
 import { createLoopRange } from '@/features/practice/engine/PracticeTimeline';
 import { getCurrentNoteEvent } from '@/features/practice/engine/noteAnimation';
+import { ListeningCard } from '@/features/listening/components/ListeningCard';
+import { ListeningPracticeMatcher } from '@/features/listening/practiceMatching';
+import { useListeningSession } from '@/features/listening/useListeningSession';
+import type { PracticeFeedback } from '@/features/listening/types';
 import { practiceExercises } from '@/features/practice/exercises';
 import type { PracticeExercise } from '@/features/practice/types';
 import type { TempoTier } from '@/store/useAppStore';
@@ -20,6 +24,7 @@ import { colors, radii, spacing } from '@/theme/tokens';
 
 const speeds: TempoTier[] = [0.5, 0.6, 0.75, 0.9, 1];
 type ViewMode = '3D Gitar' | 'TAB' | 'Bölünmüş';
+type PracticeMode = 'Rehberli Pratik' | 'Gitarımı Dinle (Beta)';
 const formatTime = (milliseconds: number) => `${Math.floor(Math.max(0, milliseconds) / 60000)}:${Math.floor((Math.max(0, milliseconds) % 60000) / 1000).toString().padStart(2, '0')}`;
 
 function TimelineScrubber({ currentMs, durationMs, onSeek }: { currentMs: number; durationMs: number; onSeek: (milliseconds: number) => void }) {
@@ -31,7 +36,7 @@ function TimelineScrubber({ currentMs, durationMs, onSeek }: { currentMs: number
   </Pressable>;
 }
 
-function PracticeSession({ exercise, viewMode }: { exercise: PracticeExercise; viewMode: ViewMode }) {
+function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: PracticeExercise; viewMode: ViewMode; practiceMode: PracticeMode }) {
   const { width, height } = useWindowDimensions(); const landscape = width > height;
   const quality = useAppStore((state) => state.graphicsQuality);
   const leftHanded = useAppStore((state) => state.leftHanded);
@@ -45,18 +50,32 @@ function PracticeSession({ exercise, viewMode }: { exercise: PracticeExercise; v
   const completeTempoTier = useAppStore((state) => state.completeTempoTier);
   const completedTempoTiers = useAppStore((state) => state.completedTempoTiers);
   const addPracticeDuration = useAppStore((state) => state.addPracticeDuration);
+  const listeningCalibration = useAppStore((state) => state.listeningCalibration);
+  const updateListeningCalibration = useAppStore((state) => state.updateListeningCalibration);
   const completionRecorded = useRef(false);
   const [loopAnchor, setLoopAnchor] = useState<number | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
+  const [guidedAudio, setGuidedAudio] = useState(true);
+  const [feedbackState, setFeedbackState] = useState<{ cycle: number; value: PracticeFeedback } | null>(null);
+  const matcher = useRef(new ListeningPracticeMatcher());
+  const matcherCycle = useRef(0);
+  const listening = useListeningSession(listeningCalibration);
   const { playNote, playMetronome } = usePracticeAudio(exercise.guitar, volume);
-  const onNotes = useCallback((notes: PracticeExercise['notes']) => notes.forEach((note) => playNote(note.midi, note.velocity)), [playNote]);
+  const onNotes = useCallback((notes: PracticeExercise['notes']) => { if (guidedAudio) notes.forEach((note) => playNote(note.midi, note.velocity)); }, [guidedAudio, playNote]);
   const timeline = usePracticeTimeline({ exercise, metronome, onNotes, onBeat: playMetronome });
-  const { snapshot } = timeline;
+  const { snapshot, getTimelineSnapshot } = timeline;
   const setTimelineSpeed = timeline.setSpeed;
   const calibration = getGuitarCalibration(exercise.guitar);
 
   useEffect(() => setGuitarType(exercise.guitar), [exercise.guitar, setGuitarType]);
   useEffect(() => { setTimelineSpeed(selectedTempoTier); }, [selectedTempoTier, setTimelineSpeed]);
+  useEffect(() => { matcher.current.reset(); matcherCycle.current = snapshot.cycle; }, [exercise.id, snapshot.cycle]);
+  useEffect(() => {
+    if (practiceMode !== 'Gitarımı Dinle (Beta)' || !listening.onset) return;
+    const liveSnapshot = getTimelineSnapshot();
+    if (matcherCycle.current !== liveSnapshot.cycle) { matcher.current.reset(); matcherCycle.current = liveSnapshot.cycle; }
+    setFeedbackState({ cycle: liveSnapshot.cycle, value: matcher.current.match(listening.onset, { notes: exercise.notes, musicalTimeMs: liveSnapshot.positionMs, speed: liveSnapshot.speed, calibration: listeningCalibration }) });
+  }, [exercise.notes, getTimelineSnapshot, listening.onset, listening.onsetSequence, listeningCalibration, practiceMode]);
   useEffect(() => { if (snapshot.status === 'completed' && !completionRecorded.current) { completionRecorded.current = true; completeTempoTier(selectedTempoTier); addPracticeDuration(Math.round(exercise.durationMs / 1000 / selectedTempoTier)); } }, [addPracticeDuration, completeTempoTier, exercise.durationMs, selectedTempoTier, snapshot.status]);
   const focusEvent = useMemo(() => getCurrentNoteEvent(exercise.notes, snapshot.positionMs), [exercise.notes, snapshot.positionMs]);
   const selectedNote = useMemo(() => mapFretboardPosition(calibration, focusEvent.string, focusEvent.fret, leftHanded), [calibration, focusEvent, leftHanded]);
@@ -86,9 +105,11 @@ function PracticeSession({ exercise, viewMode }: { exercise: PracticeExercise; v
         <View style={styles.playback}><Pressable accessibilityLabel="Geri sar" onPress={() => timeline.seek(snapshot.positionMs - 750)} style={styles.round}><SkipBack color={colors.text} /></Pressable><Pressable accessibilityLabel={isPlaying ? 'Duraklat' : 'Oynat'} onPress={timeline.playPause} style={styles.playButton}>{isPlaying ? <Pause color={colors.white} fill={colors.white} size={28} /> : <Play color={colors.white} fill={colors.white} size={28} />}</Pressable><Pressable accessibilityLabel="İleri sar" onPress={() => timeline.seek(snapshot.positionMs + 750)} style={styles.round}><SkipForward color={colors.text} /></Pressable><Pressable accessibilityLabel="Yeniden başlat" onPress={timeline.restart} style={styles.round}><RotateCcw color={colors.textMuted} /></Pressable></View>
         <View style={styles.speedRow}>{speeds.map((speed) => <Chip key={speed} label={`${completedTempoTiers.includes(speed) ? '✓ ' : ''}%${speed * 100}`} selected={selectedTempoTier === speed} onPress={() => { setTempoTier(speed); timeline.setSpeed(speed); }} />)}</View>
         <View style={styles.toolRow}><Pressable onPress={handleLoop} style={[styles.tool, (snapshot.loop || loopAnchor !== null) && styles.toolActive]}><Repeat2 size={19} color={snapshot.loop || loopAnchor !== null ? colors.violetBright : colors.textMuted} /><AppText variant="caption">{snapshot.loop ? `A–B ${formatTime(snapshot.loop.startMs)}–${formatTime(snapshot.loop.endMs)}` : loopAnchor !== null ? 'B noktasını seç' : 'A–B döngü'}</AppText></Pressable><View style={styles.tool}><Gauge size={19} color={metronome ? colors.teal : colors.textMuted} /><AppText variant="caption">Metronom</AppText><Switch value={metronome} onValueChange={toggleMetronome} trackColor={{ true: colors.teal, false: colors.surfaceBright }} /></View><Pressable onPress={cycleAudioVolume} style={styles.tool}><Volume2 size={19} color={volume ? colors.cyan : colors.textMuted} /><AppText variant="caption">%{Math.round(volume * 100)}</AppText></Pressable></View>
+        {practiceMode === 'Gitarımı Dinle (Beta)' ? <View style={styles.tool}><Headphones size={19} color={guidedAudio ? colors.cyan : colors.textMuted} /><AppText variant="caption" style={styles.flexText}>Rehber gitar sesi</AppText><Switch value={guidedAudio} onValueChange={setGuidedAudio} trackColor={{ true: colors.cyan, false: colors.surfaceBright }} /></View> : null}
         <View style={styles.eventStatus}><AppText variant="caption">Aktif nota</AppText><AppText variant="label">{active.map((note) => `${midiToTurkishNoteName(note.midi)} · ${note.string}. tel / ${note.fret}. perde`).join(' + ') || '—'}</AppText></View>
       </View>
     </View>
+    {practiceMode === 'Gitarımı Dinle (Beta)' ? <ListeningCard session={listening} calibration={listeningCalibration} onCalibrationChange={updateListeningCalibration} feedback={feedbackState?.cycle === snapshot.cycle ? feedbackState.value : listening.status === 'listening' && !listening.observation ? { kind: 'no-signal', label: 'Ses algılanamadı' } : null} /> : null}
     {viewMode !== '3D Gitar' ? <TabStrip notes={exercise.notes} currentMs={snapshot.positionMs} durationMs={snapshot.durationMs} onSeek={timeline.seek} /> : null}
   </>;
 }
@@ -96,8 +117,9 @@ function PracticeSession({ exercise, viewMode }: { exercise: PracticeExercise; v
 export default function PracticeScreen() {
   const [exerciseId, setExerciseId] = useState(practiceExercises[0].id);
   const [viewMode, setViewMode] = useState<ViewMode>('Bölünmüş');
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>('Rehberli Pratik');
   const exercise = practiceExercises.find((item) => item.id === exerciseId) ?? practiceExercises[0];
-  return <Screen><View><AppText variant="h1">Pratik</AppText><AppText variant="body" style={styles.muted}>Tek zaman çizgisine bağlı 3D, TAB ve bölünmüş görünüm.</AppText></View><View style={styles.exerciseRow}>{practiceExercises.map((item) => <Chip key={item.id} label={item.title} selected={item.id === exercise.id} accent={item.guitar === 'Akustik' ? colors.gold : colors.cyan} onPress={() => setExerciseId(item.id)} />)}</View><View style={styles.exerciseRow}>{(['3D Gitar', 'TAB', 'Bölünmüş'] as ViewMode[]).map((mode) => <Chip key={mode} label={mode} selected={viewMode === mode} onPress={() => setViewMode(mode)} />)}</View><PracticeSession key={`${exercise.id}-${viewMode}`} exercise={exercise} viewMode={viewMode} /></Screen>;
+  return <Screen><View><AppText variant="h1">Pratik</AppText><AppText variant="body" style={styles.muted}>Tek zaman çizgisine bağlı 3D, TAB ve bölünmüş görünüm.</AppText></View><View style={styles.exerciseRow}>{(['Rehberli Pratik', 'Gitarımı Dinle (Beta)'] as PracticeMode[]).map((mode) => <Chip key={mode} label={mode} selected={practiceMode === mode} accent={mode === 'Gitarımı Dinle (Beta)' ? colors.cyan : colors.violet} onPress={() => setPracticeMode(mode)} />)}</View><View style={styles.exerciseRow}>{practiceExercises.map((item) => <Chip key={item.id} label={item.title} selected={item.id === exercise.id} accent={item.guitar === 'Akustik' ? colors.gold : colors.cyan} onPress={() => setExerciseId(item.id)} />)}</View><View style={styles.exerciseRow}>{(['3D Gitar', 'TAB', 'Bölünmüş'] as ViewMode[]).map((mode) => <Chip key={mode} label={mode} selected={viewMode === mode} onPress={() => setViewMode(mode)} />)}</View><PracticeSession key={`${exercise.id}-${viewMode}-${practiceMode}`} exercise={exercise} viewMode={viewMode} practiceMode={practiceMode} /></Screen>;
 }
 
 const styles = StyleSheet.create({
@@ -105,5 +127,5 @@ const styles = StyleSheet.create({
   reset: { position: 'absolute', left: spacing.md, top: spacing.md, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: 'rgba(3,8,18,.86)', paddingHorizontal: spacing.md, paddingVertical: spacing.sm }, upcoming: { position: 'absolute', right: spacing.md, top: spacing.xl, minWidth: 126, gap: 2, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(3,8,18,.84)', padding: spacing.md }, nextActive: { color: colors.cyan },
   countdown: { position: 'absolute', alignSelf: 'center', top: '38%', width: 112, height: 112, borderRadius: 56, borderWidth: 2, borderColor: colors.violetBright, backgroundColor: 'rgba(3,8,18,.9)', alignItems: 'center', justifyContent: 'center', shadowColor: colors.violet, shadowOpacity: 0.9, shadowRadius: 20 }, complete: { position: 'absolute', left: spacing.xl, right: spacing.xl, bottom: spacing.xl, alignItems: 'center', gap: 4, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.gold, backgroundColor: 'rgba(3,8,18,.9)', padding: spacing.lg },
   scrubber: { height: 22, borderRadius: 11, justifyContent: 'center', backgroundColor: colors.surfaceBright, overflow: 'visible' }, progressFill: { height: 6, borderRadius: 3, backgroundColor: colors.violetBright }, progressThumb: { position: 'absolute', width: 18, height: 18, marginLeft: -9, borderRadius: 9, backgroundColor: colors.cyan, borderWidth: 2, borderColor: colors.white }, times: { flexDirection: 'row', justifyContent: 'space-between' }, playback: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md }, round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface }, playButton: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.violetBright, backgroundColor: `${colors.violet}80`, shadowColor: colors.violet, shadowOpacity: 0.8, shadowRadius: 14 },
-  speedRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }, toolRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, tool: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: spacing.md }, toolActive: { borderColor: colors.violet, backgroundColor: `${colors.violet}18` }, eventStatus: { gap: 2, minHeight: 44 },
+  speedRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }, toolRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, tool: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: spacing.md }, toolActive: { borderColor: colors.violet, backgroundColor: `${colors.violet}18` }, eventStatus: { gap: 2, minHeight: 44 }, flexText: { flex: 1 },
 });
