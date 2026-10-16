@@ -5,7 +5,7 @@ import { createAudioPlayer, setAudioModeAsync, setIsAudioActiveAsync, type Audio
 import type { GuitarType } from '@/types';
 import { metronomeSources } from './audioAssets';
 import { PlayerPool } from './PlayerPool';
-import { resolveGuitarSample, sampleBank } from './sampleBank';
+import { gainDbToLinear, resolveGuitarSample, sampleBank } from './sampleBank';
 
 export function usePracticeAudio(profile: GuitarType, volume: number) {
   const notePlayers = useRef<PlayerPool<AudioPlayer> | null>(null);
@@ -17,8 +17,8 @@ export function usePracticeAudio(profile: GuitarType, volume: number) {
   useEffect(() => {
     const currentGeneration = ++generation.current;
     void setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: false, interruptionMode: 'mixWithOthers' });
-    const sources = [...new Set(sampleBank.filter((sample) => sample.guitar === profile).map((sample) => sample.source))];
-    notePlayers.current = new PlayerPool(sources.map((source) => ({ key: String(source), create: () => createAudioPlayer(source), voices: 2 })));
+    const sources = [...new Map(sampleBank.filter((sample) => sample.guitar === profile && sample.productionEligible).map((sample) => [sample.assetId, sample.source])).entries()];
+    notePlayers.current = new PlayerPool(sources.map(([key, source]) => ({ key, create: () => createAudioPlayer(source), voices: 2 })), { maximumActiveVoices: 12, minimumRetriggerMs: 28 });
     clickPlayers.current = { high: createAudioPlayer(metronomeSources.high), low: createAudioPlayer(metronomeSources.low) };
     return () => {
       if (generation.current === currentGeneration) generation.current += 1;
@@ -29,15 +29,18 @@ export function usePracticeAudio(profile: GuitarType, volume: number) {
   }, [profile]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => { void setIsAudioActiveAsync(state === 'active'); });
+    const subscription = AppState.addEventListener('change', (state) => { if (state !== 'active') notePlayers.current?.resetActivity(); void setIsAudioActiveAsync(state === 'active'); });
     return () => subscription.remove();
   }, []);
 
   const playNote = useCallback((midi: number, velocity: number) => {
     const sample = resolveGuitarSample(profile, midi, velocity); if (!sample) return;
-    const now = performance.now(); const player = notePlayers.current?.acquire(String(sample.source), now, Math.max(120, sample.attackMs + sample.releaseMs)); if (!player) return;
+    const now = performance.now(); const holdMs = Math.min(sample.naturalDurationMs, sample.attackMs + sample.sustainMs + sample.releaseMs) / sample.playbackRate;
+    const player = notePlayers.current?.acquire(sample.assetId, now, holdMs); if (!player) return;
     const currentGeneration = generation.current;
-    player.volume = Math.min(1, Math.max(0, volumeRef.current * velocity));
+    player.shouldCorrectPitch = false;
+    player.playbackRate = sample.playbackRate;
+    player.volume = Math.min(1, Math.max(0, volumeRef.current * velocity * gainDbToLinear(sample.gainDb)));
     void player.seekTo(0).then(() => { if (generation.current === currentGeneration) player.play(); }).catch((error: unknown) => console.warn('Nota sesi oynatılamadı.', error));
   }, [profile]);
 

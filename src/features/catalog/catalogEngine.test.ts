@@ -36,7 +36,8 @@ assert.equal(resolveSampleDescriptor('Akustik', 90, 0.8), null, 'Banka dışınd
 let removed = 0;
 const pool = new PlayerPool([{ key: 'sample', voices: 3, create: () => ({ remove: () => { removed += 1; } }) }]);
 assert.ok(pool.acquire('sample', 0, 100));
-assert.ok(pool.acquire('sample', 0, 100));
+assert.equal(pool.acquire('sample', 10, 100), null, 'Çok hızlı aynı nota tetiklemesi engellenmeli.');
+assert.ok(pool.acquire('sample', 30, 100));
 pool.dispose(); pool.dispose();
 assert.equal(removed, 3, 'Her oynatıcı tam bir kez serbest bırakılmalı.');
 assert.equal(pool.acquire('sample', 200, 100), null, 'Kapatılan havuz tekrar kullanılamamalı.');

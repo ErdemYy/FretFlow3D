@@ -1,9 +1,12 @@
 import { guitarCalibrations } from '@/features/guitar3d/modelCalibration';
 import { chordEvents, createNoteExercise } from '@/features/learning/exerciseFactory';
-import { getChord } from '@/features/learning/chords';
+import { chords, getChord } from '@/features/learning/chords';
+import { lessons } from '@/features/learning/curriculum';
 import { validateExercise } from '@/features/practice/engine/validation';
+import { SYNTH_MIDI_MAX, SYNTH_MIDI_MIN } from '@/features/practice/audio/sampleBankModel';
 import type { PracticeExercise } from '@/features/practice/types';
 import type { CatalogFilters, CatalogItem, StrumEvent } from './types';
+import { hasChronologicalEvents, staggerStrumNotes } from './performance';
 
 const beat = (bpm: number) => 60000 / bpm;
 
@@ -12,8 +15,7 @@ function strumExercise(id: string, title: string, guitar: PracticeExercise['guit
   const strums = sequence.map((item, index) => ({ startMs: Math.round(index * beatMs), direction: item.direction, chordId: item.chord }));
   const notes = strums.flatMap((strum, strumIndex) => {
     const events = chordEvents(getChord(strum.chordId), strum.startMs, `${id}-${strumIndex}`, Math.round(beatMs * 0.8));
-    const ordered = strum.direction === 'aşağı' ? [...events].reverse() : events;
-    return ordered.map((event, noteIndex) => ({ ...event, startMs: event.startMs + noteIndex * 18, velocity: Math.max(0.56, 0.9 - noteIndex * 0.045) }));
+    return staggerStrumNotes(events, strum.direction, strum.startMs).map((event, noteIndex) => ({ ...event, velocity: Math.max(0.56, 0.9 - noteIndex * 0.045) }));
   });
   return { exercise: { id, title, subtitle: 'Aşağı/yukarı vuruş · eşzamanlı akor altyapısı', bpm, guitar, durationMs: Math.ceil(sequence.length * beatMs + 500), notes }, strums };
 }
@@ -52,11 +54,24 @@ const normalize = (value: string) => value.toLocaleLowerCase('tr-TR').normalize(
 
 export function validateCatalog(items: CatalogItem[] = catalogItems) {
   const ids = new Set<string>();
+  const exerciseIds = new Set<string>();
+  const lessonIds = new Set(lessons.map((lesson) => lesson.id));
+  const chordIds = new Set(chords.map((chord) => chord.id));
+  const validDifficulties = new Set(['Başlangıç', 'Orta', 'İleri']);
+  const validSpeeds = new Set([0.5, 0.6, 0.75, 0.9, 1]);
   for (const item of items) {
-    if (!item.id || ids.has(item.id)) throw new Error(`${item.id || 'boş'}: katalog kimliği benzersiz olmalı.`);
-    ids.add(item.id);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id) || ids.has(item.id)) throw new Error(`${item.id || 'boş'}: katalog kimliği sabit ve benzersiz bir slug olmalı.`);
+    if (exerciseIds.has(item.exercise.id)) throw new Error(`${item.exercise.id}: egzersiz kimliği benzersiz olmalı.`);
+    ids.add(item.id); exerciseIds.add(item.exercise.id);
     if (!item.title || !item.description || !item.musicalKey || !item.tags.length || !item.compatibleGuitars.length) throw new Error(`${item.id}: zorunlu katalog alanı eksik.`);
+    if (!validDifficulties.has(item.difficulty) || item.bpm < 40 || item.bpm > 220 || !validSpeeds.has(item.suggestedSpeed)) throw new Error(`${item.id}: zorluk, BPM veya önerilen hız geçersiz.`);
     if (item.durationMs !== item.exercise.durationMs || item.bpm !== item.exercise.bpm) throw new Error(`${item.id}: katalog ve egzersiz zaman bilgisi eşleşmiyor.`);
+    if (!item.compatibleGuitars.includes(item.exercise.guitar)) throw new Error(`${item.id}: egzersiz gitarı uyumluluk listesinde değil.`);
+    if (!hasChronologicalEvents(item.exercise.notes)) throw new Error(`${item.id}: nota olayları kronolojik değil.`);
+    if (item.exercise.notes.some((note) => note.midi < SYNTH_MIDI_MIN || note.midi > SYNTH_MIDI_MAX)) throw new Error(`${item.id}: çevrimdışı ses bankasının dışında nota var.`);
+    if (item.lessonId && !lessonIds.has(item.lessonId)) throw new Error(`${item.id}: bilinmeyen ders bağlantısı ${item.lessonId}.`);
+    if (item.chordIds?.some((id) => !chordIds.has(id))) throw new Error(`${item.id}: bilinmeyen akor bağlantısı.`);
+    if (item.strums?.some((strum) => strum.startMs < 0 || strum.startMs >= item.durationMs || !item.chordIds?.includes(strum.chordId))) throw new Error(`${item.id}: vuruş metadata'sı egzersizle eşleşmiyor.`);
     validateExercise(item.exercise, guitarCalibrations[item.exercise.guitar]);
   }
   return true;

@@ -83,3 +83,15 @@ Physical-device microphone delivery, pitch accuracy, cents accuracy, latency, ec
 - explicit licensing and SQLite/offline-storage decisions.
 
 No real recorded sample library was added. Physical-device timbre, latency, polyphony, interruption, memory, and performance validation remains required.
+
+## Phase 8A — source implementation complete; recording/device gates pending
+
+- source-of-truth provenance manifest and production license eligibility gate for all 58 packaged WAV assets;
+- recorded-sample-ready root notes, pitch zones, three velocity layers, ±2-semitone limit, envelope metadata, and gain normalization;
+- safe exact-pitch synthesized fallback with no invented recordings or distant-note substitution;
+- lazy resource caching, 12-active-voice ceiling, 28 ms repeated-note guard, background activity reset, and idempotent disposal;
+- natural 18 ms down/up strum ordering and chronological arpeggio validation on the shared `PracticeTimeline`;
+- expanded validation of all eight original catalog entries and Phase 6 listening/lesson/persistence regression coverage;
+- licensing/attribution policy and a source-level Phase 8A QA report.
+
+No recorded or third-party assets were added. Physical Android/iOS audio quality, timing, routing, memory, microphone coexistence, and performance remain explicit release gates. Phase 8B and Phase 9 have not started.
