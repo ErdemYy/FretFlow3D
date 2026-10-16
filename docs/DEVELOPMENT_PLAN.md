@@ -104,4 +104,19 @@ No recorded or third-party assets were added in Phase 8A. Physical Android/iOS a
 - static Metro registration through the Phase 8A bank, recorded-first zone choice, exact-pitch synthesized fallback, and same-note retrigger protection across dynamic layers;
 - automated recording metadata, licensing, zone, fallback, and cross-phase regression checks.
 
-The recorded derivatives are source-verified and packaged, but no human listening or physical-device audio test was performed. Pitch purity, perceived timbre, sample-rate playback, polyphony, output latency, memory, thermal behavior, and microphone coexistence require a later device QA phase. Phase 9 has not started.
+The recorded derivatives are source-verified and packaged, but no human listening or physical-device audio test was performed. Pitch purity, perceived timbre, sample-rate playback, polyphony, output latency, memory, thermal behavior, and microphone coexistence require a later device QA phase.
+
+## Phase 9 — personalized learning and progress implemented
+
+- explicit prerequisite graph across all 17 lessons;
+- deterministic, explainable Turkish next-lesson ranking from completion, goals, practiced chords, repeated exercises, explicit review choices, and recent activity;
+- `PracticeTimeline` active wall-clock accounting that excludes countdown, pause, background, idle, and completion while remaining independent of playback speed;
+- bounded persisted practice history, 90-day summaries, daily goals, learning goals, and real-event statistics;
+- completed-session summary with exercise, actual active duration, speed, covered strings, optional confident experimental listening aggregate, and next lesson;
+- transparent review signals for prerequisites, repeated incomplete sessions, long gaps, explicit repetition, and sufficiently confident experimental listening observations;
+- one-time achievements for real lesson/session/day/path events;
+- schema v5 migration preserving guitar/audio/settings/favorites/catalog/calibration and all earlier progress;
+- upgraded Home/Profile experiences with premium dark styling and honest loading/error/empty semantics;
+- deterministic Phase 9 tests plus the complete Phase 2–8B regression chain.
+
+Physical-device lifecycle timing, layout, accessibility, performance, and native persistence remain postponed with the existing iOS/Android device gates. Phase 10 has not started.

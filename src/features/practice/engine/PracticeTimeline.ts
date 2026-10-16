@@ -13,6 +13,8 @@ export class PracticeTimeline {
   private speed: PlaybackSpeed = 1;
   private anchorNowMs = 0;
   private anchorPositionMs = 0;
+  private lastAdvanceNowMs = 0;
+  private activeElapsedMs = 0;
   private loop: { startMs: number; endMs: number } | null = null;
   private cycle = 0;
   private triggered = new Set<string>();
@@ -20,15 +22,15 @@ export class PracticeTimeline {
   constructor(private durationMs: number, private events: NoteEvent[], private now: () => number = () => performance.now()) {}
 
   play() {
-    if (this.status === 'completed' || this.status === 'idle') this.positionMs = -COUNTDOWN_MS;
+    if (this.status === 'completed' || this.status === 'idle') { this.positionMs = -COUNTDOWN_MS; this.activeElapsedMs = 0; }
     this.anchor(this.now());
     this.status = this.positionMs < 0 ? 'countdown' : 'playing';
   }
 
   pause() { if (this.status === 'playing' || this.status === 'countdown') { this.advance(this.now()); this.status = 'paused'; } }
   resume() { if (this.status === 'paused') { this.anchor(this.now()); this.status = this.positionMs < 0 ? 'countdown' : 'playing'; } }
-  stop() { this.positionMs = 0; this.status = 'idle'; this.discontinuity(); }
-  restart() { this.positionMs = -COUNTDOWN_MS; this.discontinuity(); this.anchor(this.now()); this.status = 'countdown'; }
+  stop() { this.positionMs = 0; this.activeElapsedMs = 0; this.status = 'idle'; this.discontinuity(); }
+  restart() { this.positionMs = -COUNTDOWN_MS; this.activeElapsedMs = 0; this.discontinuity(); this.anchor(this.now()); this.status = 'countdown'; }
 
   seek(positionMs: number) {
     this.positionMs = Math.min(this.durationMs, Math.max(0, positionMs));
@@ -54,13 +56,14 @@ export class PracticeTimeline {
   }
 
   getSnapshot(): TimelineSnapshot {
-    return { positionMs: this.positionMs, durationMs: this.durationMs, speed: this.speed, status: this.status, countdownValue: this.positionMs < 0 ? Math.max(1, Math.ceil(-this.positionMs / 1000)) : null, loop: this.loop, cycle: this.cycle };
+    return { positionMs: this.positionMs, durationMs: this.durationMs, activeElapsedMs: this.activeElapsedMs, speed: this.speed, status: this.status, countdownValue: this.positionMs < 0 ? Math.max(1, Math.ceil(-this.positionMs / 1000)) : null, loop: this.loop, cycle: this.cycle };
   }
 
   getPositionMs() { return this.positionMs; }
 
   private advance(nowMs: number) {
     if (this.status !== 'playing' && this.status !== 'countdown') return;
+    if (this.status === 'playing') this.activeElapsedMs += Math.max(0, nowMs - this.lastAdvanceNowMs);
     let next = this.anchorPositionMs + (nowMs - this.anchorNowMs) * this.speed;
     if (next >= 0 && this.status === 'countdown') this.status = 'playing';
     if (this.loop && next >= this.loop.endMs) {
@@ -69,6 +72,7 @@ export class PracticeTimeline {
       this.anchorNowMs = nowMs; this.anchorPositionMs = next;
     } else if (next >= this.durationMs) { next = this.durationMs; this.status = 'completed'; }
     this.positionMs = next;
+    this.lastAdvanceNowMs = nowMs;
   }
 
   private collectDue(before: number, after: number, looped: boolean) {
@@ -79,6 +83,6 @@ export class PracticeTimeline {
     return crossed.filter((event) => { if (this.triggered.has(event.id)) return false; this.triggered.add(event.id); return true; });
   }
 
-  private anchor(nowMs: number) { this.anchorNowMs = nowMs; this.anchorPositionMs = this.positionMs; }
+  private anchor(nowMs: number) { this.anchorNowMs = nowMs; this.lastAdvanceNowMs = nowMs; this.anchorPositionMs = this.positionMs; }
   private discontinuity() { this.cycle += 1; this.triggered.clear(); }
 }

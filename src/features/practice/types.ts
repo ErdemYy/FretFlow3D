@@ -26,6 +26,7 @@ export type TimelineStatus = 'idle' | 'countdown' | 'playing' | 'paused' | 'comp
 export interface TimelineSnapshot {
   positionMs: number;
   durationMs: number;
+  activeElapsedMs: number;
   speed: PlaybackSpeed;
   status: TimelineStatus;
   countdownValue: number | null;

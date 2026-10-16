@@ -28,6 +28,9 @@ assert.equal(timeline.getSnapshot().positionMs, pausedAt, 'Duraklatma zamanı do
 timeline.resume(); now += 300; timeline.tick(); assert.ok(timeline.getSnapshot().positionMs > pausedAt, 'Devam zaman çizgisini yürütmeli');
 timeline.setSpeed(1.5); const beforeSpeed = timeline.getSnapshot().positionMs; now += 200; timeline.tick();
 assert.ok(Math.abs(timeline.getSnapshot().positionMs - beforeSpeed - 300) < 1, 'Hız ölçeklemesi müzikal zamana uygulanmalı');
+const activeBeforePause = timeline.getSnapshot().activeElapsedMs;
+timeline.pause(); now += 1200; timeline.tick(); assert.equal(timeline.getSnapshot().activeElapsedMs, activeBeforePause, 'Duraklatma aktif pratik süresini artırmamalı');
+timeline.resume(); now += 400; timeline.tick(); assert.equal(timeline.getSnapshot().activeElapsedMs, activeBeforePause + 400, 'Aktif süre tempo katsayısından bağımsız duvar saatini izlemeli');
 
 timeline.seek(500); assert.equal(timeline.tick().due.length, 0, 'Seek hedefindeki nota yanlışlıkla çalmamalı');
 timeline.setLoop({ startMs: 500, endMs: 1500 }); now += 1000; timeline.tick();

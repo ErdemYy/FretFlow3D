@@ -42,13 +42,37 @@ export const learningPaths: LearningPath[] = [
   { id: 'intermediate', order: 5, title: 'Orta Seviye Temelleri', description: 'Pentatonik, fingerstyle ve legato ile ilerle.', lessonIds: ['em-pentatonic', 'fingerstyle-intro', 'legato-coordination'] },
 ];
 
+export const lessonPrerequisites: Record<string, string[]> = {
+  'guitar-anatomy': [],
+  'standard-tuning': ['guitar-anatomy'],
+  'first-fretboard-notes': ['standard-tuning'],
+  'em-chord': ['standard-tuning'],
+  'em-am-transition': ['em-chord'],
+  'am-c-chords': ['em-am-transition'],
+  'c-g-transition': ['am-c-chords'],
+  'g-d-chords': ['c-g-transition'],
+  'metronome-bpm': ['standard-tuning'],
+  'quarters-eighths': ['metronome-bpm'],
+  'four-four-strum': ['quarters-eighths', 'em-chord'],
+  'single-string-melody': ['first-fretboard-notes'],
+  'multi-string-melody': ['single-string-melody'],
+  'guided-tab': ['multi-string-melody'],
+  'em-pentatonic': ['guided-tab'],
+  'fingerstyle-intro': ['am-c-chords', 'guided-tab'],
+  'legato-coordination': ['em-pentatonic'],
+};
+
 export function getLesson(id?: string) { return lessons.find((item) => item.id === id) ?? lessons[0]; }
 export function getPath(id?: string) { return learningPaths.find((item) => item.id === id) ?? learningPaths[0]; }
 export function validateCurriculum() {
   const ids = new Set(lessons.map((item) => item.id));
   if (ids.size !== lessons.length || learningPaths.length !== 5 || lessons.length < 15) throw new Error('Müfredat kimlikleri veya minimum kapsam geçersiz.');
   for (const path of learningPaths) for (const id of path.lessonIds) if (!ids.has(id)) throw new Error(`${path.id}: bilinmeyen ders ${id}`);
-  for (const item of lessons) { if (item.steps.length < 3 || !item.steps.some((step) => step.interaction === 'practice')) throw new Error(`${item.id}: etkileşimli adım eksik.`); validateExercise(item.exercise, guitarCalibrations[item.exercise.guitar]); }
+  for (const item of lessons) {
+    if (item.steps.length < 3 || !item.steps.some((step) => step.interaction === 'practice')) throw new Error(`${item.id}: etkileşimli adım eksik.`);
+    if (!(item.id in lessonPrerequisites) || lessonPrerequisites[item.id].some((id) => !ids.has(id) || id === item.id)) throw new Error(`${item.id}: ön koşul ilişkisi geçersiz.`);
+    validateExercise(item.exercise, guitarCalibrations[item.exercise.guitar]);
+  }
   return true;
 }
 

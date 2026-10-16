@@ -19,6 +19,8 @@ import type { NoteEvent } from '@/features/practice/types';
 import { getLesson, getPath } from '@/features/learning/curriculum';
 import { getChord } from '@/features/learning/chords';
 import { getTransition } from '@/features/learning/transitions';
+import { toDateKey } from '@/features/progress/learningIntelligence';
+import { describeExerciseSections } from '@/features/progress/practiceSummary';
 import { useAppStore, type TempoTier } from '@/store/useAppStore';
 import { colors, radii, spacing } from '@/theme/tokens';
 
@@ -31,6 +33,7 @@ export default function LessonScreen() {
   const storedStep = useAppStore((state) => state.lessonSteps[lesson.id] ?? 0); const openLesson = useAppStore((state) => state.openLesson); const setLessonStep = useAppStore((state) => state.setLessonStep); const completeLesson = useAppStore((state) => state.completeLesson); const completedLessons = useAppStore((state) => state.completedLessons);
   const tempo = useAppStore((state) => state.selectedTempoTier); const setTempo = useAppStore((state) => state.setTempoTier); const completeTempo = useAppStore((state) => state.completeTempoTier);
   const completedTempoTiers = useAppStore((state) => state.completedTempoTiers);
+  const recordPracticeSession = useAppStore((state) => state.recordPracticeSession);
   const [mode, setMode] = useState<ViewMode>('Bölünmüş'); const [transitionSide, setTransitionSide] = useState<'before' | 'after'>('before');
   const { playNote, playMetronome } = usePracticeAudio(lesson.exercise.guitar, volume);
   const onNotes = useCallback((notes: NoteEvent[]) => notes.forEach((note) => playNote(note.midi, note.velocity)), [playNote]);
@@ -46,7 +49,15 @@ export default function LessonScreen() {
   const isPlaying = snapshot.status === 'playing' || snapshot.status === 'countdown'; const isComplete = completedLessons.includes(lesson.id);
   const labels = transition ? Array.from({ length: transition.repetitions * 2 }, (_, index) => ({ atMs: index * (60000 / transition.bpm) * 2, label: getChord(index % 2 === 0 ? transition.fromId : transition.toId).symbol })) : chord ? [{ atMs: 0, label: chord.symbol }] : [];
   const move = (delta: number) => { const next = Math.max(0, Math.min(lesson.steps.length - 1, stepIndex + delta)); setLessonStep(lesson.id, next); timeline.seek(0); };
-  const finishStep = () => { if (stepIndex < lesson.steps.length - 1) { move(1); return; } if (!isComplete) completeLesson(lesson.id, Math.max(1, Math.round(Math.max(0, snapshot.positionMs) / 1000 / tempo))); completeTempo(tempo); };
+  const finishStep = () => {
+    if (stepIndex < lesson.steps.length - 1) { move(1); return; }
+    if (!isComplete) {
+      const now = new Date(); const activeSeconds = Math.round(snapshot.activeElapsedMs / 1000);
+      completeLesson(lesson.id, 0);
+      if (activeSeconds >= 1) recordPracticeSession({ id: `lesson-${lesson.id}-${now.getTime()}`, exerciseId: lesson.exercise.id, exerciseTitle: lesson.exercise.title, lessonId: lesson.id, catalogId: null, completedAt: now.toISOString(), dateKey: toDateKey(now), activeSeconds, speed: tempo, sectionsCovered: describeExerciseSections(lesson.exercise.notes.map((note) => note.string)), chordIds: lesson.chordId ? [lesson.chordId] : [], completed: true, requestedReview: false, source: 'lesson', listeningEvidence: null });
+    }
+    completeTempo(tempo);
+  };
 
   return <Screen><View style={styles.top}><Pressable accessibilityLabel="Geri" onPress={() => router.back()} style={styles.round}><ChevronLeft color={colors.text} /></Pressable><View style={{ flex: 1 }}><AppText variant="h2">{lesson.title}</AppText><AppText style={styles.muted}>{path.title} · {lesson.durationMinutes} dk</AppText></View><Pressable accessibilityLabel="Dersi sıfırla" onPress={() => { setLessonStep(lesson.id, 0); timeline.restart(); }} style={styles.round}><RotateCcw color={colors.text} /></Pressable></View>
     <View style={styles.stepRow}>{lesson.steps.map((item, index) => <Pressable accessibilityLabel={`${item.title} adımına git`} onPress={() => setLessonStep(lesson.id, index)} key={item.id} style={styles.step}><View style={[styles.stepDot, index <= stepIndex && styles.stepActive]}>{index < stepIndex || isComplete ? <Check size={14} color={colors.white} /> : <AppText variant="caption">{index + 1}</AppText>}</View><AppText variant="caption" style={[styles.stepLabel, index === stepIndex && styles.activeLabel]}>{item.title}</AppText></Pressable>)}</View>

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Gauge, Headphones, Pause, Play, Repeat2, RotateCcw, SkipBack, SkipForward, Volume2 } from 'lucide-react-native';
 import { Pressable, StyleSheet, Switch, useWindowDimensions, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Typography';
 import { Chip } from '@/components/ui/Chip';
+import { GlassCard } from '@/components/ui/GlassCard';
 import { GuitarViewport } from '@/features/guitar3d/GuitarViewport';
 import { mapFretboardPosition, midiToTurkishNoteName } from '@/features/guitar3d/fretboardMapping';
 import { getGuitarCalibration } from '@/features/guitar3d/modelRegistry';
@@ -19,6 +20,10 @@ import { useListeningSession } from '@/features/listening/useListeningSession';
 import type { PracticeFeedback } from '@/features/listening/types';
 import { practiceExercises } from '@/features/practice/exercises';
 import { catalogItems } from '@/features/catalog';
+import { lessons } from '@/features/learning/curriculum';
+import { MIN_ABANDONED_SESSION_SECONDS, recommendLessons, toDateKey } from '@/features/progress/learningIntelligence';
+import { describeExerciseSections, formatListeningEvidence } from '@/features/progress/practiceSummary';
+import type { ListeningEvidence, PracticeSessionRecord } from '@/features/progress/types';
 import type { PracticeExercise } from '@/features/practice/types';
 import type { TempoTier } from '@/store/useAppStore';
 import { useAppStore } from '@/store/useAppStore';
@@ -52,14 +57,22 @@ function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: Pract
   const setTempoTier = useAppStore((state) => state.setTempoTier);
   const completeTempoTier = useAppStore((state) => state.completeTempoTier);
   const completedTempoTiers = useAppStore((state) => state.completedTempoTiers);
-  const addPracticeDuration = useAppStore((state) => state.addPracticeDuration);
+  const recordPracticeSession = useAppStore((state) => state.recordPracticeSession);
+  const markCatalogPracticed = useAppStore((state) => state.markCatalogPracticed);
+  const completedLessons = useAppStore((state) => state.completedLessons); const startedLessons = useAppStore((state) => state.startedLessons); const learningGoals = useAppStore((state) => state.learningGoals); const practiceSessions = useAppStore((state) => state.practiceSessions); const reviewExerciseIds = useAppStore((state) => state.reviewExerciseIds);
   const listeningCalibration = useAppStore((state) => state.listeningCalibration);
   const updateListeningCalibration = useAppStore((state) => state.updateListeningCalibration);
   const completionRecorded = useRef(false);
+  const persisted = useRef(false);
+  const sessionId = useRef('');
+  const snapshotRef = useRef({ activeElapsedMs: 0 });
+  const evidenceRef = useRef<ListeningEvidence>({ confidentObservations: 0, matchedNotes: 0, differentNotes: 0 });
+  const selectedTempoRef = useRef(selectedTempoTier);
   const [loopAnchor, setLoopAnchor] = useState<number | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
   const [guidedAudio, setGuidedAudio] = useState(true);
   const [feedbackState, setFeedbackState] = useState<{ cycle: number; value: PracticeFeedback } | null>(null);
+  const [evidenceState, setEvidenceState] = useState<ListeningEvidence>({ confidentObservations: 0, matchedNotes: 0, differentNotes: 0 });
   const matcher = useRef(new ListeningPracticeMatcher());
   const matcherCycle = useRef(0);
   const listening = useListeningSession(listeningCalibration);
@@ -71,20 +84,39 @@ function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: Pract
   const calibration = getGuitarCalibration(exercise.guitar);
 
   useEffect(() => setGuitarType(exercise.guitar), [exercise.guitar, setGuitarType]);
+  useEffect(() => { sessionId.current = `${exercise.id}-${Date.now()}`; }, [exercise.id]);
   useEffect(() => { setTimelineSpeed(selectedTempoTier); }, [selectedTempoTier, setTimelineSpeed]);
   useEffect(() => { matcher.current.reset(); matcherCycle.current = snapshot.cycle; }, [exercise.id, snapshot.cycle]);
   useEffect(() => {
     if (practiceMode !== 'Gitarımı Dinle (Beta)' || !listening.onset) return;
     const liveSnapshot = getTimelineSnapshot();
     if (matcherCycle.current !== liveSnapshot.cycle) { matcher.current.reset(); matcherCycle.current = liveSnapshot.cycle; }
-    setFeedbackState({ cycle: liveSnapshot.cycle, value: matcher.current.match(listening.onset, { notes: exercise.notes, musicalTimeMs: liveSnapshot.positionMs, speed: liveSnapshot.speed, calibration: listeningCalibration }) });
+    const value = matcher.current.match(listening.onset, { notes: exercise.notes, musicalTimeMs: liveSnapshot.positionMs, speed: liveSnapshot.speed, calibration: listeningCalibration });
+    if (value.kind === 'correct' || value.kind === 'different' || value.kind === 'timing-unverified') { evidenceRef.current.confidentObservations += 1; if (value.kind === 'correct') evidenceRef.current.matchedNotes += 1; if (value.kind === 'different') evidenceRef.current.differentNotes += 1; setEvidenceState({ ...evidenceRef.current }); }
+    setFeedbackState({ cycle: liveSnapshot.cycle, value });
   }, [exercise.notes, getTimelineSnapshot, listening.onset, listening.onsetSequence, listeningCalibration, practiceMode]);
-  useEffect(() => { if (snapshot.status === 'completed' && !completionRecorded.current) { completionRecorded.current = true; completeTempoTier(selectedTempoTier); addPracticeDuration(Math.round(exercise.durationMs / 1000 / selectedTempoTier)); } }, [addPracticeDuration, completeTempoTier, exercise.durationMs, selectedTempoTier, snapshot.status]);
+  useEffect(() => { snapshotRef.current = { activeElapsedMs: snapshot.activeElapsedMs }; }, [snapshot.activeElapsedMs]);
+  useEffect(() => { selectedTempoRef.current = selectedTempoTier; }, [selectedTempoTier]);
+  const persistSession = useCallback((completed: boolean) => {
+    if (persisted.current) return null;
+    const activeSeconds = Math.round(snapshotRef.current.activeElapsedMs / 1000);
+    if (activeSeconds < (completed ? 1 : MIN_ABANDONED_SESSION_SECONDS)) return null;
+    persisted.current = true;
+    const now = new Date(); const catalog = catalogItems.find((item) => item.exercise.id === exercise.id); const linkedLesson = lessons.find((item) => item.id === catalog?.lessonId || item.exercise.id === exercise.id);
+    const evidence = practiceMode === 'Gitarımı Dinle (Beta)' && evidenceRef.current.confidentObservations ? { ...evidenceRef.current } : null;
+    const session: PracticeSessionRecord = { id: sessionId.current || `${exercise.id}-${now.getTime()}`, exerciseId: exercise.id, exerciseTitle: exercise.title, lessonId: linkedLesson?.id ?? null, catalogId: catalog?.id ?? null, completedAt: now.toISOString(), dateKey: toDateKey(now), activeSeconds, speed: selectedTempoRef.current, sectionsCovered: describeExerciseSections(exercise.notes.map((note) => note.string)), chordIds: catalog?.chordIds ?? (linkedLesson?.chordId ? [linkedLesson.chordId] : []), completed, requestedReview: false, source: 'practice', listeningEvidence: evidence };
+    recordPracticeSession(session); if (catalog) markCatalogPracticed(catalog.id);
+    return session;
+  }, [exercise, markCatalogPracticed, practiceMode, recordPracticeSession]);
+  useEffect(() => { if (snapshot.status === 'completed' && !completionRecorded.current) { completionRecorded.current = true; completeTempoTier(selectedTempoTier); persistSession(true); } }, [completeTempoTier, persistSession, selectedTempoTier, snapshot.status]);
+  useEffect(() => () => { persistSession(false); }, [persistSession]);
   const focusEvent = useMemo(() => getCurrentNoteEvent(exercise.notes, snapshot.positionMs), [exercise.notes, snapshot.positionMs]);
   const selectedNote = useMemo(() => mapFretboardPosition(calibration, focusEvent.string, focusEvent.fret, leftHanded), [calibration, focusEvent, leftHanded]);
   const upcoming = exercise.notes.filter((note) => note.startMs >= snapshot.positionMs).slice(0, 3);
   const active = exercise.notes.filter((note) => snapshot.positionMs >= note.startMs && snapshot.positionMs < note.startMs + 150);
   const isPlaying = snapshot.status === 'playing' || snapshot.status === 'countdown';
+  const nextLesson = useMemo(() => recommendLessons({ completedLessons, startedLessons, learningGoals, practiceSessions, reviewExerciseIds }, 1)[0]?.lesson, [completedLessons, learningGoals, practiceSessions, reviewExerciseIds, startedLessons]);
+  const summary = snapshot.status === 'completed' && snapshot.activeElapsedMs >= 1000 ? { title: exercise.title, activeSeconds: Math.round(snapshot.activeElapsedMs / 1000), speedPercent: Math.round(selectedTempoTier * 100), sectionsCovered: describeExerciseSections(exercise.notes.map((note) => note.string)), nextLessonId: nextLesson?.id ?? null, nextLessonTitle: nextLesson?.title ?? null, listeningCopy: formatListeningEvidence(practiceMode === 'Gitarımı Dinle (Beta)' ? evidenceState : null) } : null;
 
   const handleLoop = () => {
     if (snapshot.loop) { timeline.setLoop(null); setLoopAnchor(null); return; }
@@ -105,6 +137,7 @@ function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: Pract
         <View><AppText variant="h2">{exercise.title}</AppText><AppText variant="caption">{exercise.subtitle} · {exercise.bpm} BPM · {exercise.guitar}</AppText></View>
         <TimelineScrubber currentMs={snapshot.positionMs} durationMs={snapshot.durationMs} onSeek={timeline.seek} />
         <View style={styles.times}><AppText variant="caption">{formatTime(snapshot.positionMs)}</AppText><AppText variant="caption">{formatTime(snapshot.durationMs)}</AppText></View>
+        <AppText variant="caption" style={styles.muted}>Aktif çalışma: {formatTime(snapshot.activeElapsedMs)} · tempo süreyi şişirmez</AppText>
         <View style={styles.playback}><Pressable accessibilityLabel="Geri sar" onPress={() => timeline.seek(snapshot.positionMs - 750)} style={styles.round}><SkipBack color={colors.text} /></Pressable><Pressable accessibilityLabel={isPlaying ? 'Duraklat' : 'Oynat'} onPress={timeline.playPause} style={styles.playButton}>{isPlaying ? <Pause color={colors.white} fill={colors.white} size={28} /> : <Play color={colors.white} fill={colors.white} size={28} />}</Pressable><Pressable accessibilityLabel="İleri sar" onPress={() => timeline.seek(snapshot.positionMs + 750)} style={styles.round}><SkipForward color={colors.text} /></Pressable><Pressable accessibilityLabel="Yeniden başlat" onPress={timeline.restart} style={styles.round}><RotateCcw color={colors.textMuted} /></Pressable></View>
         <View style={styles.speedRow}>{speeds.map((speed) => <Chip key={speed} label={`${completedTempoTiers.includes(speed) ? '✓ ' : ''}%${speed * 100}`} selected={selectedTempoTier === speed} onPress={() => { setTempoTier(speed); timeline.setSpeed(speed); }} />)}</View>
         <View style={styles.toolRow}><Pressable onPress={handleLoop} style={[styles.tool, (snapshot.loop || loopAnchor !== null) && styles.toolActive]}><Repeat2 size={19} color={snapshot.loop || loopAnchor !== null ? colors.violetBright : colors.textMuted} /><AppText variant="caption">{snapshot.loop ? `A–B ${formatTime(snapshot.loop.startMs)}–${formatTime(snapshot.loop.endMs)}` : loopAnchor !== null ? 'B noktasını seç' : 'A–B döngü'}</AppText></Pressable><View style={styles.tool}><Gauge size={19} color={metronome ? colors.teal : colors.textMuted} /><AppText variant="caption">Metronom</AppText><Switch value={metronome} onValueChange={toggleMetronome} trackColor={{ true: colors.teal, false: colors.surfaceBright }} /></View><Pressable onPress={cycleAudioVolume} style={styles.tool}><Volume2 size={19} color={volume ? colors.cyan : colors.textMuted} /><AppText variant="caption">%{Math.round(volume * 100)}</AppText></Pressable></View>
@@ -113,6 +146,7 @@ function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: Pract
       </View>
     </View>
     {practiceMode === 'Gitarımı Dinle (Beta)' ? <ListeningCard session={listening} calibration={listeningCalibration} onCalibrationChange={updateListeningCalibration} feedback={feedbackState?.cycle === snapshot.cycle ? feedbackState.value : listening.status === 'listening' && !listening.observation ? { kind: 'no-signal', label: 'Ses algılanamadı' } : null} /> : null}
+    {summary ? <GlassCard style={styles.summary}><AppText variant="label" style={styles.summaryEyebrow}>OTURUM ÖZETİ</AppText><AppText variant="h2">{summary.title}</AppText><AppText>{formatTime(summary.activeSeconds * 1000)} aktif çalışma · %{summary.speedPercent} hız</AppText><AppText variant="caption" style={styles.muted}>{summary.sectionsCovered.join(' · ')}</AppText>{summary.listeningCopy ? <AppText variant="caption" style={styles.listeningEvidence}>{summary.listeningCopy} Bu bir doğruluk yüzdesi değildir.</AppText> : null}{summary.nextLessonId ? <Pressable onPress={() => router.push({ pathname: '/lesson', params: { id: summary.nextLessonId! } })} style={styles.nextAction}><AppText variant="label">Sıradaki öneri: {summary.nextLessonTitle}</AppText><AppText variant="caption">Önerinin nedenini ders ekranında görebilirsin.</AppText></Pressable> : <AppText variant="caption">Erişilebilir tüm dersler tamamlandı.</AppText>}</GlassCard> : null}
     {viewMode !== '3D Gitar' ? <TabStrip notes={exercise.notes} currentMs={snapshot.positionMs} durationMs={snapshot.durationMs} onSeek={timeline.seek} /> : null}
   </>;
 }
@@ -123,7 +157,7 @@ export default function PracticeScreen() {
   const [viewMode, setViewMode] = useState<ViewMode>('Bölünmüş');
   const [practiceMode, setPracticeMode] = useState<PracticeMode>('Rehberli Pratik');
   const exercise = allPracticeExercises.find((item) => item.id === exerciseId) ?? allPracticeExercises[0];
-  return <Screen><View><AppText variant="h1">Pratik</AppText><AppText variant="body" style={styles.muted}>Tek zaman çizgisine bağlı 3D, TAB ve bölünmüş görünüm.</AppText></View><View style={styles.exerciseRow}>{(['Rehberli Pratik', 'Gitarımı Dinle (Beta)'] as PracticeMode[]).map((mode) => <Chip key={mode} label={mode} selected={practiceMode === mode} accent={mode === 'Gitarımı Dinle (Beta)' ? colors.cyan : colors.violet} onPress={() => setPracticeMode(mode)} />)}</View><View style={styles.exerciseRow}>{allPracticeExercises.map((item) => <Chip key={item.id} label={item.title} selected={item.id === exercise.id} accent={item.guitar === 'Akustik' ? colors.gold : colors.cyan} onPress={() => setExerciseId(item.id)} />)}</View><View style={styles.exerciseRow}>{(['3D Gitar', 'TAB', 'Bölünmüş'] as ViewMode[]).map((mode) => <Chip key={mode} label={mode} selected={viewMode === mode} onPress={() => setViewMode(mode)} />)}</View><PracticeSession key={`${exercise.id}-${viewMode}-${practiceMode}`} exercise={exercise} viewMode={viewMode} practiceMode={practiceMode} /></Screen>;
+  return <Screen><View><AppText variant="h1">Pratik</AppText><AppText variant="body" style={styles.muted}>Tek zaman çizgisine bağlı 3D, TAB ve bölünmüş görünüm.</AppText></View><View style={styles.exerciseRow}>{(['Rehberli Pratik', 'Gitarımı Dinle (Beta)'] as PracticeMode[]).map((mode) => <Chip key={mode} label={mode} selected={practiceMode === mode} accent={mode === 'Gitarımı Dinle (Beta)' ? colors.cyan : colors.violet} onPress={() => setPracticeMode(mode)} />)}</View><View style={styles.exerciseRow}>{allPracticeExercises.map((item) => <Chip key={item.id} label={item.title} selected={item.id === exercise.id} accent={item.guitar === 'Akustik' ? colors.gold : colors.cyan} onPress={() => setExerciseId(item.id)} />)}</View><View style={styles.exerciseRow}>{(['3D Gitar', 'TAB', 'Bölünmüş'] as ViewMode[]).map((mode) => <Chip key={mode} label={mode} selected={viewMode === mode} onPress={() => setViewMode(mode)} />)}</View><PracticeSession key={`${exercise.id}-${practiceMode}`} exercise={exercise} viewMode={viewMode} practiceMode={practiceMode} /></Screen>;
 }
 
 const styles = StyleSheet.create({
@@ -132,4 +166,5 @@ const styles = StyleSheet.create({
   countdown: { position: 'absolute', alignSelf: 'center', top: '38%', width: 112, height: 112, borderRadius: 56, borderWidth: 2, borderColor: colors.violetBright, backgroundColor: 'rgba(3,8,18,.9)', alignItems: 'center', justifyContent: 'center', shadowColor: colors.violet, shadowOpacity: 0.9, shadowRadius: 20 }, complete: { position: 'absolute', left: spacing.xl, right: spacing.xl, bottom: spacing.xl, alignItems: 'center', gap: 4, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.gold, backgroundColor: 'rgba(3,8,18,.9)', padding: spacing.lg },
   scrubber: { height: 22, borderRadius: 11, justifyContent: 'center', backgroundColor: colors.surfaceBright, overflow: 'visible' }, progressFill: { height: 6, borderRadius: 3, backgroundColor: colors.violetBright }, progressThumb: { position: 'absolute', width: 18, height: 18, marginLeft: -9, borderRadius: 9, backgroundColor: colors.cyan, borderWidth: 2, borderColor: colors.white }, times: { flexDirection: 'row', justifyContent: 'space-between' }, playback: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md }, round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface }, playButton: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.violetBright, backgroundColor: `${colors.violet}80`, shadowColor: colors.violet, shadowOpacity: 0.8, shadowRadius: 14 },
   speedRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }, toolRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, tool: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: spacing.md }, toolActive: { borderColor: colors.violet, backgroundColor: `${colors.violet}18` }, eventStatus: { gap: 2, minHeight: 44 }, flexText: { flex: 1 },
+  summary: { borderColor: `${colors.gold}66` }, summaryEyebrow: { color: colors.gold }, listeningEvidence: { color: colors.cyan, marginTop: spacing.sm }, nextAction: { marginTop: spacing.md, borderRadius: radii.md, borderWidth: 1, borderColor: `${colors.violet}66`, backgroundColor: `${colors.violet}18`, padding: spacing.md },
 });
