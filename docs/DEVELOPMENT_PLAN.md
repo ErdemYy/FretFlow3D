@@ -94,4 +94,14 @@ No real recorded sample library was added. Physical-device timbre, latency, poly
 - expanded validation of all eight original catalog entries and Phase 6 listening/lesson/persistence regression coverage;
 - licensing/attribution policy and a source-level Phase 8A QA report.
 
-No recorded or third-party assets were added. Physical Android/iOS audio quality, timing, routing, memory, microphone coexistence, and performance remain explicit release gates. Phase 8B and Phase 9 have not started.
+No recorded or third-party assets were added in Phase 8A. Physical Android/iOS audio quality, timing, routing, memory, microphone coexistence, and performance remain explicit release gates.
+
+## Phase 8B — recorded-source integration implemented; device listening gate pending
+
+- 42 processed CC0 guitar recordings from Meta Open Sound steel-string acoustic and Karoryfer hollowbody electric libraries, with 7 root pitches and 3 true dynamic layers per profile;
+- documented original source URLs, commercial redistribution evidence, archive SHA-256, per-file source/output SHA-256, and non-destructive processing history;
+- WAV intake tools for RIFF/PCM metadata, sample rate, root MIDI/source-label validation, ±2 pitch zones, peak/RMS, gain/trim recommendations, loop/release metadata, and velocity assignment;
+- static Metro registration through the Phase 8A bank, recorded-first zone choice, exact-pitch synthesized fallback, and same-note retrigger protection across dynamic layers;
+- automated recording metadata, licensing, zone, fallback, and cross-phase regression checks.
+
+The recorded derivatives are source-verified and packaged, but no human listening or physical-device audio test was performed. Pitch purity, perceived timbre, sample-rate playback, polyphony, output latency, memory, thermal behavior, and microphone coexistence require a later device QA phase. Phase 9 has not started.

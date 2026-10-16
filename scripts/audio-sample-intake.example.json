@@ -1,0 +1,15 @@
+{
+  "samples": [
+    {
+      "filePath": "assets/audio/practice/recorded/example.wav",
+      "rootMidi": 52,
+      "minimumMidi": 50,
+      "maximumMidi": 54,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 48000,
+      "releaseMs": 450,
+      "loopStartFrame": null,
+      "loopEndFrame": null
+    }
+  ]
+}

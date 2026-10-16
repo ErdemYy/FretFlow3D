@@ -42,6 +42,10 @@ A typed offline catalog, search/filters/favorites/recents, content details, prac
 
 A 58-entry licensing manifest, production eligibility gate, future recorded-zone contract, root-note and ±2-semitone selection, velocity layers, gain/envelope metadata, lazy cached players, 12-voice limit, 28 ms retrigger guard, natural directed strums, full eight-item catalog audit, deterministic cleanup, and cross-phase regressions are implemented. The packaged bank remains synthesized; no third-party or recorded guitar audio was added.
 
+### Phase 8B — recorded bank integrated; device listening gate pending
+
+Meta Open Sound CC0 steel-string acoustic and Karoryfer CC0 hollowbody electric sources were inspected and integrated as 42 processed WAVs: seven root notes and three recorded dynamic layers per guitar. The existing Phase 8A selector prefers the verified recordings within ±2 semitones and retains the 56 exact-pitch synthesized guitar notes as fallback. A non-destructive WAV intake/processing tool reports metadata, pitch/layer zones, peak/RMS, trim/gain recommendations, and SHA-256 provenance. The same-note retrigger guard now spans velocity layers. Native playback, microphone coexistence, and perceived quality remain untested on devices.
+
 ## Current Architecture
 
 - Routing: Expo Router screens live in `src/app/`; `src/app/_layout.tsx` is the root layout and `src/app/(tabs)/_layout.tsx` defines the tab shell. `src/components/navigation/BottomNav.tsx` renders the custom bottom navigation.
@@ -53,7 +57,7 @@ A 58-entry licensing manifest, production eligibility gate, future recorded-zone
 - Practice model: `src/features/practice/types.ts` defines `NoteEvent`, `PracticeExercise`, timeline status, and snapshots; `src/features/practice/exercises.ts` contains the validated demo exercises.
 - Timeline and event engine: `src/features/practice/engine/PracticeTimeline.ts` is the sole musical clock. `usePracticeTimeline.ts` bridges it to React, while `validation.ts`, `noteAnimation.ts`, `metronome.ts`, and `tabModel.ts` provide deterministic validation and time-derived views.
 - Practice presentation: `src/app/(tabs)/practice.tsx` composes the session. `src/features/practice/three/NoteHighway.tsx` renders stable 3D notes, and `src/features/practice/components/TabStrip.tsx` renders synchronized TAB.
-- Audio: `audioAssetManifest.ts` owns provenance/eligibility, `sampleBankModel.ts` owns platform-neutral zone selection, `audioAssets.ts` statically registers packaged WAVs, and `usePracticeAudio.ts` manages Expo Audio rate/gain, bounded overlap, lifecycle, and metronome playback.
+- Audio: `audioAssetManifest.ts` owns provenance/eligibility, `sampleBankModel.ts` owns platform-neutral zone selection, `audioAssets.ts` and `recordedAudioAssets.ts` statically register packaged WAVs, `sampleBank.ts` merges recorded zones with synthesized fallback, and `usePracticeAudio.ts` manages Expo Audio rate/gain, bounded overlap, lifecycle, and metronome playback. `scripts/audit-audio-samples.mjs` and `scripts/render-recorded-samples.mjs` handle non-destructive source intake.
 - Catalog: `src/features/catalog/` owns original offline content, validation, indexes, filters, optional chord/strum metadata, and Phase 7 tests. `docs/SONG_CATALOG.md` records schema and storage decisions.
 - Listening: `src/features/listening/` owns the microphone adapter contract, Expo PCM adapter, normalizer, YIN detector, onset detector, session controller, practice matcher, shared listening UI, and deterministic tests. It does not own a musical clock and reads Practice timing from `PracticeTimeline`.
 - Key runtime dependencies: Expo SDK 57, React Native 0.86, React 19, Expo Router, `@react-three/fiber/native`, Three.js, `expo-gl`, `expo-asset`, `expo-audio`, and Zustand.
@@ -77,7 +81,7 @@ Physical Android and iOS rendering and audio validation are not yet complete. Be
 
 ## Current validation boundary
 
-Phase 8A source work is complete, but the Android/iOS device gate and real-recording integration gate are open. Treat live listening as experimental until a development build proves permission, PCM delivery, cleanup, pitch accuracy, latency compensation, echo behavior, and sustained performance. The generated audio bank is not a real recording library. Do not reinterpret guided completion or experimental recognition as verified skill accuracy.
+Phase 8B source work integrates a real recorded bank, but Android/iOS playback and listening quality remain open device gates. Treat live listening as experimental until a development build proves permission, PCM delivery, cleanup, pitch accuracy, latency compensation, echo behavior, and sustained performance. The generated audio bank is labeled as synthesized fallback. Do not reinterpret guided completion or experimental recognition as verified skill accuracy.
 
 ## Development Rules
 
@@ -94,7 +98,7 @@ Phase 8A source work is complete, but the Android/iOS device gate and real-recor
 2. Confirm Graphify is available with `graphify --version`. The project integration is in `.codex/skills/graphify/`, and generated navigation data is in `graphify-out/`.
 3. Check for a pending semantic refresh with `graphify check-update .`. For a codebase question, start with `graphify query "<question>"`; use `graphify explain "<symbol>"` for a focused view and `graphify path "<A>" "<B>"` for a relationship. Verify conclusions in the actual source files.
 4. If indexed source or docs change, run `graphify update .`. Rebuild/export only when the report or interactive visualization needs regeneration.
-5. Before handoff, run `npm run test:phase8a`, `npm run doctor`, and an Android JavaScript export. Verify that the export lists both production GLBs and all practice WAVs; a bundle containing only Expo Router assets is invalid. Changes to 3D assets/calibration also require the asset and fretboard checks included in the phase chain.
+5. Before handoff, run `npm run test:phase8b`, `npm run doctor`, and an Android JavaScript export. Verify that the export lists both production GLBs and 100 practice WAVs; a bundle containing only Expo Router assets is invalid. Changes to 3D assets/calibration also require the asset and fretboard checks included in the phase chain.
 6. Treat physical-device Android/iOS validation as a separate release gate. Do not claim native rendering, performance, gesture, thermal, or audio-latency success from bundling alone.
 7. This checkout is under OneDrive and Metro omitted route/assets when files were reparse-point placeholders. Use a normal local clone/copy with `npm ci` for Android work.
-8. Follow `docs/LISTENING_MODE_QA.md` for microphone device validation and `docs/AUDIO_SAMPLE_BANKS.md` for sample provenance. Phase 8 must begin only when explicitly requested.
+8. Follow `docs/LISTENING_MODE_QA.md` for microphone device validation and `docs/AUDIO_SAMPLE_BANKS.md` plus `docs/PHASE8B_AUDIO_PROVENANCE.json` for sample provenance. Do not begin Phase 9 without an explicit request.

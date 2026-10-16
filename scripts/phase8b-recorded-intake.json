@@ -1,0 +1,844 @@
+{
+  "samples": [
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringLowE_Vel01_E2_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-40-soft.wav",
+      "guitar": "Akustik",
+      "rootMidi": 40,
+      "minimumMidi": 40,
+      "maximumMidi": 42,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringLowE_Vel02_E2_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-40-medium.wav",
+      "guitar": "Akustik",
+      "rootMidi": 40,
+      "minimumMidi": 40,
+      "maximumMidi": 42,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringLowE_Vel03_E2_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-40-hard.wav",
+      "guitar": "Akustik",
+      "rootMidi": 40,
+      "minimumMidi": 40,
+      "maximumMidi": 42,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringLowE_Vel01_Gs2_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-44-soft.wav",
+      "guitar": "Akustik",
+      "rootMidi": 44,
+      "minimumMidi": 42,
+      "maximumMidi": 46,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringLowE_Vel02_Gs2_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-44-medium.wav",
+      "guitar": "Akustik",
+      "rootMidi": 44,
+      "minimumMidi": 42,
+      "maximumMidi": 46,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringLowE_Vel03_Gs2_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-44-hard.wav",
+      "guitar": "Akustik",
+      "rootMidi": 44,
+      "minimumMidi": 42,
+      "maximumMidi": 46,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringA_Vel01_C3_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-48-soft.wav",
+      "guitar": "Akustik",
+      "rootMidi": 48,
+      "minimumMidi": 46,
+      "maximumMidi": 50,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringA_Vel02_C3_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-48-medium.wav",
+      "guitar": "Akustik",
+      "rootMidi": 48,
+      "minimumMidi": 46,
+      "maximumMidi": 50,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringA_Vel03_C3_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-48-hard.wav",
+      "guitar": "Akustik",
+      "rootMidi": 48,
+      "minimumMidi": 46,
+      "maximumMidi": 50,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringD_Vel01_E3_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-52-soft.wav",
+      "guitar": "Akustik",
+      "rootMidi": 52,
+      "minimumMidi": 50,
+      "maximumMidi": 54,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringD_Vel02_E3_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-52-medium.wav",
+      "guitar": "Akustik",
+      "rootMidi": 52,
+      "minimumMidi": 50,
+      "maximumMidi": 54,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringD_Vel03_E3_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-52-hard.wav",
+      "guitar": "Akustik",
+      "rootMidi": 52,
+      "minimumMidi": 50,
+      "maximumMidi": 54,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringG_Vel01_Gs3_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-56-soft.wav",
+      "guitar": "Akustik",
+      "rootMidi": 56,
+      "minimumMidi": 54,
+      "maximumMidi": 58,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringG_Vel02_Gs3_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-56-medium.wav",
+      "guitar": "Akustik",
+      "rootMidi": 56,
+      "minimumMidi": 54,
+      "maximumMidi": 58,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringG_Vel03_Gs3_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-56-hard.wav",
+      "guitar": "Akustik",
+      "rootMidi": 56,
+      "minimumMidi": 54,
+      "maximumMidi": 58,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringB_Vel01_C4_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-60-soft.wav",
+      "guitar": "Akustik",
+      "rootMidi": 60,
+      "minimumMidi": 58,
+      "maximumMidi": 62,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringB_Vel02_C4_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-60-medium.wav",
+      "guitar": "Akustik",
+      "rootMidi": 60,
+      "minimumMidi": 58,
+      "maximumMidi": 62,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringB_Vel03_C4_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-60-hard.wav",
+      "guitar": "Akustik",
+      "rootMidi": 60,
+      "minimumMidi": 58,
+      "maximumMidi": 62,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringHighE_Vel01_F4_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-65-soft.wav",
+      "guitar": "Akustik",
+      "rootMidi": 65,
+      "minimumMidi": 63,
+      "maximumMidi": 67,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringHighE_Vel02_F4_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-65-medium.wav",
+      "guitar": "Akustik",
+      "rootMidi": 65,
+      "minimumMidi": 63,
+      "maximumMidi": 67,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "meta-steel-selected/INSGuitarSteel_StringHighE_Vel03_F4_01.wav",
+      "sourceNotation": "meta-scientific",
+      "outputPath": "assets/audio/practice/recorded/acoustic-65-hard.wav",
+      "guitar": "Akustik",
+      "rootMidi": 65,
+      "minimumMidi": 63,
+      "maximumMidi": 67,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 48000,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_e3_p_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-40-soft.wav",
+      "guitar": "Elektro",
+      "rootMidi": 40,
+      "minimumMidi": 40,
+      "maximumMidi": 42,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_e3_mf_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-40-medium.wav",
+      "guitar": "Elektro",
+      "rootMidi": 40,
+      "minimumMidi": 40,
+      "maximumMidi": 42,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_e3_f_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-40-hard.wav",
+      "guitar": "Elektro",
+      "rootMidi": 40,
+      "minimumMidi": 40,
+      "maximumMidi": 42,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_ab3_p_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-44-soft.wav",
+      "guitar": "Elektro",
+      "rootMidi": 44,
+      "minimumMidi": 42,
+      "maximumMidi": 46,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_ab3_mf_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-44-medium.wav",
+      "guitar": "Elektro",
+      "rootMidi": 44,
+      "minimumMidi": 42,
+      "maximumMidi": 46,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_ab3_f_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-44-hard.wav",
+      "guitar": "Elektro",
+      "rootMidi": 44,
+      "minimumMidi": 42,
+      "maximumMidi": 46,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_c4_p_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-48-soft.wav",
+      "guitar": "Elektro",
+      "rootMidi": 48,
+      "minimumMidi": 46,
+      "maximumMidi": 50,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_c4_mf_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-48-medium.wav",
+      "guitar": "Elektro",
+      "rootMidi": 48,
+      "minimumMidi": 46,
+      "maximumMidi": 50,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_c4_f_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-48-hard.wav",
+      "guitar": "Elektro",
+      "rootMidi": 48,
+      "minimumMidi": 46,
+      "maximumMidi": 50,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_e4_p_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-52-soft.wav",
+      "guitar": "Elektro",
+      "rootMidi": 52,
+      "minimumMidi": 50,
+      "maximumMidi": 54,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_e4_mf_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-52-medium.wav",
+      "guitar": "Elektro",
+      "rootMidi": 52,
+      "minimumMidi": 50,
+      "maximumMidi": 54,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_e4_f_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-52-hard.wav",
+      "guitar": "Elektro",
+      "rootMidi": 52,
+      "minimumMidi": 50,
+      "maximumMidi": 54,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_ab4_p_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-56-soft.wav",
+      "guitar": "Elektro",
+      "rootMidi": 56,
+      "minimumMidi": 54,
+      "maximumMidi": 58,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_ab4_mf_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-56-medium.wav",
+      "guitar": "Elektro",
+      "rootMidi": 56,
+      "minimumMidi": 54,
+      "maximumMidi": 58,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_ab4_f_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-56-hard.wav",
+      "guitar": "Elektro",
+      "rootMidi": 56,
+      "minimumMidi": 54,
+      "maximumMidi": 58,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_c5_p_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-60-soft.wav",
+      "guitar": "Elektro",
+      "rootMidi": 60,
+      "minimumMidi": 58,
+      "maximumMidi": 62,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_c5_mf_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-60-medium.wav",
+      "guitar": "Elektro",
+      "rootMidi": 60,
+      "minimumMidi": 58,
+      "maximumMidi": 62,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_c5_f_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-60-hard.wav",
+      "guitar": "Elektro",
+      "rootMidi": 60,
+      "minimumMidi": 58,
+      "maximumMidi": 62,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_f5_p_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-65-soft.wav",
+      "guitar": "Elektro",
+      "rootMidi": 65,
+      "minimumMidi": 63,
+      "maximumMidi": 67,
+      "velocityLayer": "soft",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_f5_mf_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-65-medium.wav",
+      "guitar": "Elektro",
+      "rootMidi": 65,
+      "minimumMidi": 63,
+      "maximumMidi": 67,
+      "velocityLayer": "medium",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    },
+    {
+      "filePath": "karoryfer-selected/Samples/green/ord/twang_f5_f_rr1.wav",
+      "sourceNotation": "karoryfer-octave-up",
+      "outputPath": "assets/audio/practice/recorded/electric-65-hard.wav",
+      "guitar": "Elektro",
+      "rootMidi": 65,
+      "minimumMidi": 63,
+      "maximumMidi": 67,
+      "velocityLayer": "hard",
+      "expectedSampleRate": 44100,
+      "releaseMs": 180,
+      "loopStartFrame": null,
+      "loopEndFrame": null,
+      "processing": {
+        "maximumDurationMs": 2600,
+        "fadeMs": 180,
+        "targetPeakDb": -6,
+        "targetRmsDb": -24
+      }
+    }
+  ]
+}

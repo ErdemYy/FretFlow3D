@@ -17,9 +17,9 @@ export class PlayerPool<TPlayer extends RemovablePlayer> {
     this.minimumRetriggerMs = policy.minimumRetriggerMs ?? 28;
   }
 
-  acquire(key: string, now: number, holdMs: number) {
+  acquire(key: string, now: number, holdMs: number, retriggerKey = key) {
     if (this.disposed || !this.entries.has(key)) return null;
-    const lastTriggered = this.keyLastTriggered.get(key);
+    const lastTriggered = this.keyLastTriggered.get(retriggerKey);
     if (lastTriggered !== undefined && now - lastTriggered < this.minimumRetriggerMs) return null;
     const activeCount = [...this.slots.values()].flat().filter((slot) => slot.busyUntil > now).length;
     if (!this.slots.has(key) && activeCount >= this.maximumActiveVoices) return null;
@@ -29,7 +29,7 @@ export class PlayerPool<TPlayer extends RemovablePlayer> {
     const slot = free ?? candidates.reduce((oldest, candidate) => candidate.busyUntil < oldest.busyUntil ? candidate : oldest);
     slot.busyUntil = now + Math.max(0, holdMs);
     slot.lastTriggeredAt = now;
-    this.keyLastTriggered.set(key, now);
+    this.keyLastTriggered.set(retriggerKey, now);
     return slot.player;
   }
 

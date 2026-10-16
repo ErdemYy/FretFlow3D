@@ -13,8 +13,9 @@ const assert = {
 };
 
 assert.ok(validateAudioAssetManifest());
-assert.equal(audioAssetManifest.length, 58, '56 gitar notası ve 2 metronom varlığı kaydedilmeli.');
-assert.ok(audioAssetManifest.every((entry) => entry.origin === 'original' && isProductionAudioAsset(entry)));
+assert.equal(audioAssetManifest.length, 100, '58 özgün ve 42 doğrulanmış kayıt varlığı kaydedilmeli.');
+assert.equal(audioAssetManifest.filter((entry) => entry.origin === 'third-party').length, 42);
+assert.ok(audioAssetManifest.every((entry) => isProductionAudioAsset(entry)));
 assert.ok(audioAssetManifest.every((entry) => entry.filePath.endsWith('.wav')), 'Manifest yalnızca paketlenebilir WAV yolları içermeli.');
 const manifestIds = new Set(audioAssetManifest.map((entry) => entry.id));
 assert.ok(synthesizedFallbackZones.every((zone) => manifestIds.has(zone.licenseId)), 'Her fallback bölgesi lisans manifestine bağlanmalı.');
@@ -63,6 +64,11 @@ pool.resetActivity();
 assert.ok(pool.acquire('c', 120, 50));
 pool.dispose(); pool.dispose();
 assert.equal(removed, 3, 'Oluşturulan her oynatıcı yalnızca bir kez temizlenmeli.');
+
+const layerPool = new PlayerPool(['soft', 'hard'].map((key) => ({ key, voices: 1, create: () => ({ remove: () => {} }) })));
+assert.ok(layerPool.acquire('soft', 0, 100, 'midi-52'));
+assert.equal(layerPool.acquire('hard', 10, 100, 'midi-52'), null, 'Katman değişimi aynı notanın retrigger korumasını aşmamalı.');
+layerPool.dispose();
 
 const notes: NoteEvent[] = [
   { id: 's1', startMs: 0, durationMs: 200, string: 1, fret: 0, midi: 64, velocity: 0.8 },

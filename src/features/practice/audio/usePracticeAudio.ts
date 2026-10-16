@@ -36,7 +36,7 @@ export function usePracticeAudio(profile: GuitarType, volume: number) {
   const playNote = useCallback((midi: number, velocity: number) => {
     const sample = resolveGuitarSample(profile, midi, velocity); if (!sample) return;
     const now = performance.now(); const holdMs = Math.min(sample.naturalDurationMs, sample.attackMs + sample.sustainMs + sample.releaseMs) / sample.playbackRate;
-    const player = notePlayers.current?.acquire(sample.assetId, now, holdMs); if (!player) return;
+    const player = notePlayers.current?.acquire(sample.assetId, now, holdMs, `${profile}-${midi}`); if (!player) return;
     const currentGeneration = generation.current;
     player.shouldCorrectPitch = false;
     player.playbackRate = sample.playbackRate;

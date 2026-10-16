@@ -41,8 +41,32 @@ const guitarAssets = (['Akustik', 'Elektro'] as const).flatMap((guitar) => Array
   return { id: `${prefix}-${midi}`, filePath: `assets/audio/practice/${prefix}-${midi}.wav`, kind: 'guitar-note', guitar, rootMidi: midi, ...originalMetadata };
 }));
 
+export const recordedRootMidi = [40, 44, 48, 52, 56, 60, 65] as const;
+export const recordedVelocityLayers = ['soft', 'medium', 'hard'] as const;
+const recordedGuitarAssets = (['Akustik', 'Elektro'] as const).flatMap((guitar) => recordedRootMidi.flatMap((rootMidi) => recordedVelocityLayers.map((layer): AudioAssetManifestEntry => {
+  const acoustic = guitar === 'Akustik';
+  const prefix = acoustic ? 'acoustic' : 'electric';
+  return {
+    id: `recorded-${prefix}-${rootMidi}-${layer}`,
+    filePath: `assets/audio/practice/recorded/${prefix}-${rootMidi}-${layer}.wav`,
+    kind: 'guitar-note', guitar, rootMidi, origin: 'third-party',
+    originalAuthor: acoustic ? 'Meta Creative Audio team' : 'Karoryfer Samples',
+    originalSourceUrl: acoustic
+      ? 'https://github.com/facebookincubator/Meta-open-sound/releases/tag/meta-steel-guitar-v1.0.0'
+      : 'https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/releases/tag/v1.000',
+    licenseType: 'CC0 1.0 Universal',
+    licenseUrl: acoustic
+      ? 'https://github.com/facebookincubator/Meta-open-sound/blob/main/LICENSE'
+      : 'https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/main/LICENSE',
+    commercialUseEligible: true, requiredAttribution: null, allowedModifications: true,
+    restrictions: ['No additional CC0 restrictions; preserve source and processing provenance in project documentation.'],
+    verificationStatus: 'verified',
+  };
+})));
+
 export const audioAssetManifest: AudioAssetManifestEntry[] = [
   ...guitarAssets,
+  ...recordedGuitarAssets,
   { id: 'metronome-high', filePath: 'assets/audio/practice/metronome-high.wav', kind: 'metronome', ...originalMetadata },
   { id: 'metronome-low', filePath: 'assets/audio/practice/metronome-low.wav', kind: 'metronome', ...originalMetadata },
 ];

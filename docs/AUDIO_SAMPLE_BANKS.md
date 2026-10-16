@@ -1,23 +1,26 @@
 # Audio Sample Banks
 
-## Current bank and licensing
+## Phase 8B distribution
 
-FretFlow currently ships **no recorded guitar samples**. All 58 WAV files under `assets/audio/practice/` are original, deterministic waveforms produced by `scripts/generate-practice-audio.mjs`; they are part of this project and require no third-party attribution. Do not market them as studio recordings or realistic multi-samples.
+The app packages 42 recorded guitar WAVs: 21 steel-string acoustic notes derived from Meta Open Sound and 21 hollowbody electric notes derived from Karoryfer Black And Green Guitars. Each profile has seven roots (MIDI 40, 44, 48, 52, 56, 60, 65) and three separately recorded velocity layers. Adjacent roots cover E2–G4 (MIDI 40–67) with at most ±2 semitones of rate shift. The 56 original synthesized note files and two metronome clicks remain as an exact-pitch fallback. No recording is represented as project-original.
 
-The offline bank contains 28 acoustic-profile and 28 electric-profile mono PCM files covering every chromatic MIDI pitch from E2 (40) through G4 (67), plus two metronome clicks. Every file is 16-bit, 22.05 kHz, mono. The inspected total is 2,034,680 bytes. `audioAssetManifest.ts` now records provenance and production eligibility for all 58 assets; see `AUDIO_ASSET_LICENSING.md`.
+The 42 packaged derivatives occupy 15,300,768 bytes. They are PCM 16-bit at the original sample rate and channel count: Meta 48 kHz stereo; Karoryfer 44.1 kHz mono. Archive and per-file source/output SHA-256 values, pitch/layer assignments, original format, and processing gain are in `PHASE8B_AUDIO_PROVENANCE.json`. `scripts/phase8b-recorded-intake.json` is the reproducible import map.
 
-## Runtime architecture
+## Sources and rights
 
-- `audioAssets.ts` is the static Expo/Metro asset registry.
-- `sampleBankModel.ts` describes independently selectable velocity layers, root notes, pitch zones, a strict ±2-semitone ceiling, envelopes, normalization gain, source kind, and safe fallback behavior without importing native assets.
-- `sampleBank.ts` binds those descriptors to packaged sources. The present soft/medium/hard layers intentionally point at the same synthesized source; velocity still scales playback volume. Future recorded banks may provide distinct assets per layer without changing `NoteEvent`.
-- `PlayerPool.ts` lazily caches sources, owns controlled overlapping voices, applies a 12-active-voice ceiling and 28 ms same-note retrigger guard, and guarantees idempotent cleanup. The selected guitar bank is disposed on profile change/unmount.
-- A missing pitch is silent rather than being substituted with a wrong neighboring note.
+- [Meta Open Sound steel guitar](https://github.com/facebookincubator/Meta-open-sound/releases/tag/meta-steel-guitar-v1.0.0): its [repository](https://github.com/facebookincubator/Meta-open-sound) states that CC0 permits commercial redistribution. The release calls the WAV source 24-bit/48 kHz. The published SHA-256 for `meta-open-sound-meta-steel-guitar-wav.zip` matched the downloaded archive: `caaa8a9c07217f4a82d1dfd9f5657c286155464b66bf4dd27797811c2558a909`. [CC0 license](https://github.com/facebookincubator/Meta-open-sound/blob/main/LICENSE).
+- [Karoryfer Black And Green Guitars](https://shop.karoryfer.com/pages/free-black-and-green-guitars): its [free-library policy](https://shop.karoryfer.com/pages/free-samples) identifies its free libraries as CC0 and allows reuse in other libraries. The [v1.000 archive](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/releases/tag/v1.000) includes a CC0 1.0 `LICENSE`; locally measured archive SHA-256: `ba95221d32fb6386c5d0a0799b93904fd55520aca017c5f121da290075c140c0`. Only the green guitar's ordinary twang, first round robin, p/mf/f recordings are used. [CC0 license](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/main/LICENSE).
 
-Attack and release values are metadata for bank selection and voice occupancy; Expo Audio still plays the baked WAV envelope. Timing is coordinated by `PracticeTimeline`, but native playback is not sample-accurate.
+CC0 does not require public attribution; these credits remain for traceability. Other candidates are in `AUDIO_ASSET_LICENSING.md`.
 
-## Adding real samples later
+## Processing and metadata audit
 
-Only add assets with documented redistribution and commercial-use rights. Register every asset in `audioAssetManifest.ts`; unknown or incompatible licenses cannot enter production playback. Record pitch zone/root note, velocity layer, tuning, sample rate, recording date, processing history, and normalization target. Normalize filenames and statically register them; never fetch samples at runtime. Retain the generated bank as an offline fallback.
+`node scripts/audit-audio-samples.mjs --intake scripts/phase8b-recorded-intake.json --source-root <source-root>` reads WAVs without changing them and reports PCM format, rate, duration, peak/RMS, leading/trailing silence, suggested trim and gain, root MIDI, pitch zone, velocity layer, embedded WAV `smpl` loops, and sidecar loop/release metadata. `node scripts/render-recorded-samples.mjs scripts/phase8b-recorded-intake.json <source-root> .` creates derivatives from the selected files. Originals are not overwritten. The renderer retains sample rate/channels, converts to PCM 16-bit, trims leading silence with a 3 ms attack margin, caps at 2.6 seconds, fades the final 180 ms, and targets the lesser of -6 dBFS peak and -24 dBFS RMS. There is no tuning, denoising, resampling, or looping. Stage source files outside the repository under intake paths; source archives are not committed.
 
-Before release, test simultaneous chords, fast retriggers, cleanup, route changes, silent mode, interruptions, and audible latency on physical Android and iOS devices.
+Meta filename labels use scientific pitch notation. Karoryfer labels are one octave above its SFZ MIDI mapping (`twang_e3` maps to MIDI 40); the intake audit checks this mapping. This is a metadata check, not a spectral tuning measurement. Human listening quality has not been assessed.
+
+## Runtime
+
+`recordedAudioAssets.ts` statically registers the 42 files. `recordedSampleBank.ts` binds each to a verified manifest entry and pitch/layer descriptor. `sampleBank.ts` merges recordings with the Phase 8A synth fallback, preferring eligible recordings and using exact-pitch synthesis if a compatible recording is absent. `usePracticeAudio.ts` remains the only playback engine. Its 28 ms same-note retrigger guard now follows guitar/pitch across velocity layers. Directed strums and arpeggios still come from `PracticeTimeline`.
+
+The WAV's baked attack/fade is authoritative; Expo Audio does not apply zone ADSR. Rate shift changes duration and timbre. Native pitch, loudness, polyphony, latency, routing, and perceived quality require later physical-device listening tests. The synthetic fallback covers MIDI 40–67 for both guitars.

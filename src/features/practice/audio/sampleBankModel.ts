@@ -30,7 +30,11 @@ export interface ResolvedSampleDescriptor extends SampleZoneDescriptor {
   playbackRate: number;
 }
 
-export const velocityLayerFor = (velocity: number): VelocityLayer => velocity < 0.45 ? 'soft' : velocity < 0.78 ? 'medium' : 'hard';
+export const velocityLayerFor = (velocity: number, guitar?: GuitarType): VelocityLayer => {
+  const softCeiling = guitar === 'Akustik' ? 48 / 127 : guitar === 'Elektro' ? 42 / 127 : 0.45;
+  const mediumCeiling = guitar === 'Akustik' ? 96 / 127 : guitar === 'Elektro' ? 84 / 127 : 0.78;
+  return velocity <= softCeiling ? 'soft' : velocity <= mediumCeiling ? 'medium' : 'hard';
+};
 export const gainDbToLinear = (gainDb: number) => 10 ** (gainDb / 20);
 
 const layerDistance = (requested: VelocityLayer, candidate: VelocityLayer) => {
@@ -39,8 +43,8 @@ const layerDistance = (requested: VelocityLayer, candidate: VelocityLayer) => {
 };
 
 export function resolveSampleZone(zones: SampleZoneDescriptor[], guitar: GuitarType, midi: number, velocity: number): ResolvedSampleDescriptor | null {
-  if (!Number.isInteger(midi)) return null;
-  const requestedLayer = velocityLayerFor(velocity);
+  if (!Number.isInteger(midi) || !Number.isFinite(velocity) || velocity <= 0) return null;
+  const requestedLayer = velocityLayerFor(Math.min(1, velocity), guitar);
   const candidates = zones.filter((zone) => zone.productionEligible && zone.guitar === guitar && midi >= zone.minimumMidi && midi <= zone.maximumMidi)
     .map((zone) => ({ zone, shift: midi - zone.rootMidi }))
     .filter(({ zone, shift }) => Math.abs(shift) <= Math.min(MAX_PITCH_SHIFT_SEMITONES, zone.maximumPitchShiftSemitones))
