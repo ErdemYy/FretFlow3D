@@ -8,10 +8,11 @@ export interface PersistedState {
   guitarType: GuitarType; selectedChordId: string; leftHanded: boolean; graphicsQuality: GraphicsQuality; audioVolume: number; metronome: boolean; notifications: boolean;
   favorites: string[]; startedLessons: string[]; completedLessons: string[]; lessonSteps: Record<string, number>; lastOpenedLessonId: string | null; practiceDurationSeconds: number;
   selectedTempoTier: TempoTier; completedTempoTiers: TempoTier[]; recentGuidedPractice: GuidedPracticeRecord[];
+  recentCatalogIds: string[];
   listeningCalibration: CalibrationSettings;
 }
 
-export const STORAGE_VERSION = 3;
+export const STORAGE_VERSION = 4;
 const tempoTiers: TempoTier[] = [0.5, 0.6, 0.75, 0.9, 1];
 const uniqueStrings = (value: unknown) => Array.isArray(value) ? [...new Set(value.filter((item): item is string => typeof item === 'string'))] : [];
 const validTier = (value: unknown): value is TempoTier => tempoTiers.includes(value as TempoTier);
@@ -39,6 +40,7 @@ export function migrateAppState(value: unknown): PersistedState {
     lastOpenedLessonId: typeof state.lastOpenedLessonId === 'string' ? state.lastOpenedLessonId : null, practiceDurationSeconds: typeof state.practiceDurationSeconds === 'number' && state.practiceDurationSeconds >= 0 ? Math.round(state.practiceDurationSeconds) : 0,
     selectedTempoTier: validTier(state.selectedTempoTier) ? state.selectedTempoTier : 0.5, completedTempoTiers: Array.isArray(state.completedTempoTiers) ? state.completedTempoTiers.filter(validTier) : [],
     recentGuidedPractice: Array.isArray(state.recentGuidedPractice) ? state.recentGuidedPractice.filter((item): item is GuidedPracticeRecord => Boolean(item && typeof item === 'object' && typeof (item as GuidedPracticeRecord).lessonId === 'string')).slice(0, 8) : [],
+    recentCatalogIds: uniqueStrings(state.recentCatalogIds).slice(0, 8),
     listeningCalibration: migrateCalibration(state.listeningCalibration),
   };
 }

@@ -70,3 +70,16 @@ A native Android build was not produced on the Phase 5 workstation: Java, Androi
 - deterministic harmonic PCM, onset, matcher, permission, cleanup, and conversion tests.
 
 Physical-device microphone delivery, pitch accuracy, cents accuracy, latency, echo behavior, CPU cost, and Android/iOS compatibility remain unverified. Recognition does not replace or modify self-reported learning completion.
+
+## Phase 7 — source implementation complete; audio/device quality gate pending
+
+- typed, validated offline catalog with eight original Turkish exercises across songs, melodies, rhythm, scales, and structured practice;
+- search plus difficulty, guitar, category, favorite, and recent-item flows;
+- catalog detail route with local guitar illustration, metadata, chord/strum summary, TAB preview, suggested speed, and direct practice launch;
+- directed down/up strums, simultaneous chord voices, arpeggios, and metronome-compatible `NoteEvent`s on the shared timeline;
+- complete E2–G4 chromatic synthesized fallback banks for acoustic/electric profiles;
+- velocity-layer/sample provenance contract, two-voice caching, and deterministic resource cleanup tests;
+- progress schema v4 for recent catalog IDs while preserving Phase 6 calibration and all earlier preferences;
+- explicit licensing and SQLite/offline-storage decisions.
+
+No real recorded sample library was added. Physical-device timbre, latency, polyphony, interruption, memory, and performance validation remains required.

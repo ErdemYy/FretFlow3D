@@ -4,7 +4,7 @@ import { colors, radii, spacing } from '@/theme/tokens';
 
 export function Chip({ label, selected = false, accent = colors.violet, onPress }: { label: string; selected?: boolean; accent?: string; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[styles.root, selected && { borderColor: accent, backgroundColor: `${accent}22` }]}>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={label} onPress={onPress} style={[styles.root, selected && { borderColor: accent, backgroundColor: `${accent}22` }]}>
       <AppText variant="label" style={{ color: selected ? colors.text : colors.textMuted }}>{label}</AppText>
     </Pressable>
   );

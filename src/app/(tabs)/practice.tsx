@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import { Gauge, Headphones, Pause, Play, Repeat2, RotateCcw, SkipBack, SkipForward, Volume2 } from 'lucide-react-native';
 import { Pressable, StyleSheet, Switch, useWindowDimensions, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -17,12 +18,14 @@ import { ListeningPracticeMatcher } from '@/features/listening/practiceMatching'
 import { useListeningSession } from '@/features/listening/useListeningSession';
 import type { PracticeFeedback } from '@/features/listening/types';
 import { practiceExercises } from '@/features/practice/exercises';
+import { catalogItems } from '@/features/catalog';
 import type { PracticeExercise } from '@/features/practice/types';
 import type { TempoTier } from '@/store/useAppStore';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radii, spacing } from '@/theme/tokens';
 
 const speeds: TempoTier[] = [0.5, 0.6, 0.75, 0.9, 1];
+const allPracticeExercises = [...practiceExercises, ...catalogItems.map((item) => item.exercise)];
 type ViewMode = '3D Gitar' | 'TAB' | 'Bölünmüş';
 type PracticeMode = 'Rehberli Pratik' | 'Gitarımı Dinle (Beta)';
 const formatTime = (milliseconds: number) => `${Math.floor(Math.max(0, milliseconds) / 60000)}:${Math.floor((Math.max(0, milliseconds) % 60000) / 1000).toString().padStart(2, '0')}`;
@@ -115,11 +118,12 @@ function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: Pract
 }
 
 export default function PracticeScreen() {
-  const [exerciseId, setExerciseId] = useState(practiceExercises[0].id);
+  const params = useLocalSearchParams<{ exerciseId?: string }>();
+  const [exerciseId, setExerciseId] = useState(params.exerciseId ?? allPracticeExercises[0].id);
   const [viewMode, setViewMode] = useState<ViewMode>('Bölünmüş');
   const [practiceMode, setPracticeMode] = useState<PracticeMode>('Rehberli Pratik');
-  const exercise = practiceExercises.find((item) => item.id === exerciseId) ?? practiceExercises[0];
-  return <Screen><View><AppText variant="h1">Pratik</AppText><AppText variant="body" style={styles.muted}>Tek zaman çizgisine bağlı 3D, TAB ve bölünmüş görünüm.</AppText></View><View style={styles.exerciseRow}>{(['Rehberli Pratik', 'Gitarımı Dinle (Beta)'] as PracticeMode[]).map((mode) => <Chip key={mode} label={mode} selected={practiceMode === mode} accent={mode === 'Gitarımı Dinle (Beta)' ? colors.cyan : colors.violet} onPress={() => setPracticeMode(mode)} />)}</View><View style={styles.exerciseRow}>{practiceExercises.map((item) => <Chip key={item.id} label={item.title} selected={item.id === exercise.id} accent={item.guitar === 'Akustik' ? colors.gold : colors.cyan} onPress={() => setExerciseId(item.id)} />)}</View><View style={styles.exerciseRow}>{(['3D Gitar', 'TAB', 'Bölünmüş'] as ViewMode[]).map((mode) => <Chip key={mode} label={mode} selected={viewMode === mode} onPress={() => setViewMode(mode)} />)}</View><PracticeSession key={`${exercise.id}-${viewMode}-${practiceMode}`} exercise={exercise} viewMode={viewMode} practiceMode={practiceMode} /></Screen>;
+  const exercise = allPracticeExercises.find((item) => item.id === exerciseId) ?? allPracticeExercises[0];
+  return <Screen><View><AppText variant="h1">Pratik</AppText><AppText variant="body" style={styles.muted}>Tek zaman çizgisine bağlı 3D, TAB ve bölünmüş görünüm.</AppText></View><View style={styles.exerciseRow}>{(['Rehberli Pratik', 'Gitarımı Dinle (Beta)'] as PracticeMode[]).map((mode) => <Chip key={mode} label={mode} selected={practiceMode === mode} accent={mode === 'Gitarımı Dinle (Beta)' ? colors.cyan : colors.violet} onPress={() => setPracticeMode(mode)} />)}</View><View style={styles.exerciseRow}>{allPracticeExercises.map((item) => <Chip key={item.id} label={item.title} selected={item.id === exercise.id} accent={item.guitar === 'Akustik' ? colors.gold : colors.cyan} onPress={() => setExerciseId(item.id)} />)}</View><View style={styles.exerciseRow}>{(['3D Gitar', 'TAB', 'Bölünmüş'] as ViewMode[]).map((mode) => <Chip key={mode} label={mode} selected={viewMode === mode} onPress={() => setViewMode(mode)} />)}</View><PracticeSession key={`${exercise.id}-${viewMode}-${practiceMode}`} exercise={exercise} viewMode={viewMode} practiceMode={practiceMode} /></Screen>;
 }
 
 const styles = StyleSheet.create({

@@ -9,6 +9,7 @@ export default function TabsLayout() {
     <Tabs.Screen name="chords" options={{ title: 'Akorlar' }} />
     <Tabs.Screen name="profile" options={{ title: 'Profil' }} />
     <Tabs.Screen name="practice" options={{ href: null }} />
+    <Tabs.Screen name="song-detail" options={{ href: null }} />
     <Tabs.Screen name="lesson" options={{ href: null }} />
     <Tabs.Screen name="settings" options={{ href: null }} />
   </Tabs>;
