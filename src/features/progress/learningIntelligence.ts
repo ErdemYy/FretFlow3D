@@ -10,6 +10,15 @@ const goalPaths: Record<LearningGoal, string[]> = {
   melodi: ['melodies'],
   teknik: ['intermediate'],
 };
+// Phase 13 expands existing paths without revoking milestones earned against
+// their historical completion boundary.
+const legacyPathCompletions = [
+  ['guitar-anatomy', 'standard-tuning', 'first-fretboard-notes'],
+  ['em-chord', 'em-am-transition', 'am-c-chords', 'c-g-transition', 'g-d-chords'],
+  ['metronome-bpm', 'quarters-eighths', 'four-four-strum'],
+  ['single-string-melody', 'multi-string-melody', 'guided-tab'],
+  ['em-pentatonic', 'fingerstyle-intro', 'legato-coordination'],
+] as const;
 
 export const MAX_PRACTICE_SESSIONS = 120;
 export const MAX_DAILY_SUMMARIES = 90;
@@ -38,7 +47,7 @@ export function appendPracticeSession(current: PracticeSessionRecord[], daily: D
 export function deriveAchievements(completedLessons: string[], sessions: PracticeSessionRecord[], awarded: AchievementRecord[], nowIso: string): AchievementRecord[] {
   const ids = new Set<AchievementId>(awarded.map((item) => item.id));
   const distinctDays = new Set(sessions.map((item) => item.dateKey)).size;
-  const completedPath = learningPaths.some((path) => path.lessonIds.every((id) => completedLessons.includes(id)));
+  const completedPath = learningPaths.some((path) => path.lessonIds.every((id) => completedLessons.includes(id))) || legacyPathCompletions.some((path) => path.every((id) => completedLessons.includes(id)));
   const earned: AchievementId[] = [];
   if (sessions.length > 0) earned.push('first-session');
   if (completedLessons.length > 0) earned.push('first-lesson');

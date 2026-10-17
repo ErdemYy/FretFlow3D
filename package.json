@@ -76,7 +76,9 @@
     "test:phase10:all": "npm run test:phase9 && npm run validate:content && npm run test:phase10",
     "test:phase11:all": "npm run test:phase10:all && npm run test:phase11",
     "test:phase12": "tsx src/features/onboarding/onboardingExperience.test.ts && node scripts/validate-phase12.mjs",
-    "test:phase12:all": "npm run test:phase11:all && npm run test:phase12"
+    "test:phase12:all": "npm run test:phase11:all && npm run test:phase12",
+    "test:phase13": "tsx src/features/content/phase13Curriculum.test.ts",
+    "test:phase13:all": "npm run test:phase12:all && npm run test:phase13"
   },
   "private": true
 }

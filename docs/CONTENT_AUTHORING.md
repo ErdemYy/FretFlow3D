@@ -26,4 +26,8 @@ const melody = createExerciseFromPositions({
 - Structured lessons: `createStructuredLesson`
 - Catalog metadata: `createCatalogMetadata`
 
+Phase 13 uses these same helpers in `src/features/content/phase13Exercises.ts` for 36 new original exercises. Sixteen are lesson exercises and twenty are searchable catalog exercises. The file contains explicit string/fret patterns, BPM, guitar, musical context, difficulty, lesson association, and Turkish teaching copy; it is content data built into the existing contracts, not another runtime engine.
+
+When adding a collection-sized expansion, preserve every historical ID, associate catalog work with a real lesson where possible, and test exact before/after counts. Keep pitches inside the packaged playback range for catalog content. Lesson exercises must still pass model-specific fret and standard-tuning validation.
+
 The example module is not runtime catalog content. New audio must remain under `assets/audio/practice/`, be registered in the existing sample-bank/manifest architecture, and include licensing documentation. Reference PNGs are not 3D models.

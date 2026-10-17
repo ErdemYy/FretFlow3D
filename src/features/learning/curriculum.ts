@@ -2,6 +2,7 @@ import { validateExercise } from '@/features/practice/engine/validation';
 import { guitarCalibrations } from '@/features/guitar3d/modelCalibration';
 import { chordTransitions } from './transitions';
 import { createChordExercise, createNoteExercise, createTransitionExercise } from './exerciseFactory';
+import { phase13LessonExercises } from '@/features/content/phase13Exercises';
 import type { LearningPath, Lesson, LessonInteraction } from './types';
 
 const steps = (subject: string, chordId?: string, note: { string: number; fret: number } = { string: 1, fret: 0 }) => [
@@ -32,14 +33,30 @@ export const lessons: Lesson[] = [
   lesson({ id: 'em-pentatonic', pathId: 'intermediate', title: 'E Minör Pentatonik', description: 'Açık konumda özgün yükselen ve inen kalıp.', objectives: ['Beş sesli yapıyı tanı', 'İki yönde eşit çal'], durationMinutes: 11, subject: 'E Minör pentatonik', exercise: createNoteExercise('em-pentatonic-run', 'Pentatonik Kalıp', [[6, 0], [6, 3], [5, 0], [5, 2], [4, 0], [4, 2], [5, 2], [5, 0], [6, 3], [6, 0]], 65) }),
   lesson({ id: 'fingerstyle-intro', pathId: 'intermediate', title: 'Basit Fingerstyle', description: 'Başparmak ve üç parmakla özgün arpej kalıbı.', objectives: ['Bas ve tiz telleri ayır', 'Döngüyü sakin sürdür'], durationMinutes: 10, chordId: 'am', subject: 'fingerstyle kalıbı', exercise: createNoteExercise('fingerstyle-pattern', 'Am Arpej', [[5, 0], [3, 2], [2, 1], [1, 0], [2, 1], [3, 2]], 60) }),
   lesson({ id: 'legato-coordination', pathId: 'intermediate', title: 'Hammer-on, Pull-off ve Koordinasyon', description: 'Bağlı çalım hareketlerini önce yavaş, sonra kontrollü çalış.', objectives: ['Hammer-on hareketini tanı', 'Pull-off hareketini tanı', 'İki eli eşleştir'], durationMinutes: 12, subject: 'legato koordinasyonu', exercise: createNoteExercise('legato-pattern', 'Legato Hazırlığı', [[1, 0], [1, 2], [1, 0], [2, 0], [2, 1], [2, 0]], 55) }),
+  lesson({ id: 'posture-and-pick', pathId: 'fundamentals', title: 'Rahat Tutuş ve Pena', description: 'Gereksiz kasılmadan oturuşu, gitar açısını ve pena yönünü hazırla.', objectives: ['Rahat başlangıç duruşu kur', 'Açık tellerde pena yönünü izle'], durationMinutes: 7, subject: 'tutuş ve pena', exercise: phase13LessonExercises['posture-pick'] }),
+  lesson({ id: 'clean-fretting-pressure', pathId: 'fundamentals', title: 'Temiz Perde Basıncı', description: 'Perde demirinin hemen arkasında yalnız gereken basıncı kullan.', objectives: ['Cızırtı ve boğuk sesi ayırt et', 'Basıncı kontrollü bırak'], durationMinutes: 8, subject: 'perde basıncı', note: { string: 2, fret: 1 }, exercise: phase13LessonExercises['fretting-pressure'] }),
+  lesson({ id: 'chromatic-finger-walk', pathId: 'fundamentals', title: 'Kromatik Parmak Yürüyüşü', description: '1–2–3–4 sırasıyla parmak bağımsızlığı ve konum farkındalığı geliştir.', objectives: ['Dört parmağı sırayla kullan', 'Parmakları klavyeye yakın tut'], durationMinutes: 10, subject: 'kromatik parmak yürüyüşü', note: { string: 3, fret: 4 }, exercise: phase13LessonExercises['chromatic-walk'] }),
+  lesson({ id: 'a-major-chord', pathId: 'beginner-chords', title: 'A Majör Akoru', description: 'İkinci perdedeki üç parmağı sıkışmadan yerleştir.', objectives: ['A şeklini kur', '6. teli sustur'], durationMinutes: 8, chordId: 'a', subject: 'A Majör', exercise: phase13LessonExercises['a-chord-control'] }),
+  lesson({ id: 'd-a-transition', pathId: 'beginner-chords', title: 'D → A Geçişi', description: 'Üç parmaklı şekiller arasında elini küçük ve birlikte hareket ettir.', objectives: ['D ve A başlangıç tellerini koru', 'Şekli tek hareketle taşı'], durationMinutes: 9, chordId: 'd', subject: 'D ve A geçişi', exercise: phase13LessonExercises['d-a-transition'] }),
+  lesson({ id: 'e-a-transition', pathId: 'beginner-chords', title: 'E → A Geçişi', description: 'Majör şekiller arasında bilek açısını kontrollü değiştir.', objectives: ['E ve A şekillerini temiz kur', 'Basıncı geçiş anında bırak'], durationMinutes: 9, chordId: 'e', subject: 'E ve A geçişi', exercise: phase13LessonExercises['e-a-transition'] }),
+  lesson({ id: 'd-minor-chord', pathId: 'beginner-chords', title: 'D Minör Akoru', description: 'Üç tiz telde parmak kavisini ve doğru başlangıç telini çalış.', objectives: ['Dm şeklini kur', '4. telden kontrollü vur'], durationMinutes: 9, chordId: 'dm', subject: 'D Minör', exercise: phase13LessonExercises['dm-chord-control'] }),
+  lesson({ id: 'rests-and-accents', pathId: 'rhythm', title: 'Boşluklar ve Vurgular', description: 'Çalmadığın anları da sayarak güçlü ve hafif vuruşları ayır.', objectives: ['Boşlukta iç sayımı sürdür', 'Birinci vuruşu kontrollü vurgula'], durationMinutes: 9, subject: 'boşluk ve vurgu', exercise: phase13LessonExercises['rests-accents'] }),
+  lesson({ id: 'eighth-coordinate', pathId: 'rhythm', title: 'Sekizlik Tel Koordinasyonu', description: 'Sekizlik alt bölümde bas teller arasında düzenli hareket et.', objectives: ['Sekizlikleri eşit böl', 'Tel değişiminde nabzı koru'], durationMinutes: 10, subject: 'sekizlik koordinasyonu', exercise: phase13LessonExercises['eighth-coordinate'] }),
+  lesson({ id: 'sixteenth-note-intro', pathId: 'rhythm', title: 'Onaltılığa İlk Adım', description: 'Bir vuruşu dört kısa ve eşit parçaya böl.', objectives: ['Dört alt bölümü say', 'Kısa notaları gevşek çal'], durationMinutes: 11, subject: 'onaltılık hazırlığı', exercise: phase13LessonExercises['sixteenth-prep'] }),
+  lesson({ id: 'bass-treble-coordination', pathId: 'melodies', title: 'Bas–Tiz Koordinasyonu', description: 'Bas nota ile üst tel cevabını sırayla birleştir.', objectives: ['Bas ve tiz görevlerini ayır', 'Tel atlamasında zamanı koru'], durationMinutes: 10, subject: 'bas ve tiz koordinasyonu', exercise: phase13LessonExercises['bass-treble'] }),
+  lesson({ id: 'c-major-scale', pathId: 'intermediate', title: 'Do Majör Gamı', description: 'Birinci pozisyonda Do majör seslerini çıkıp inerek öğren.', objectives: ['Do majör ses sırasını izle', 'İniş ve çıkışı eşit sürdür'], durationMinutes: 12, subject: 'Do majör gamı', exercise: phase13LessonExercises['c-major-scale-full'] }),
+  lesson({ id: 'a-minor-scale', pathId: 'intermediate', title: 'La Doğal Minör Gamı', description: 'La minör seslerini açık pozisyonda iki yönde bağla.', objectives: ['Doğal minör diziyi tanı', 'Tel geçişlerini dengeli yap'], durationMinutes: 12, subject: 'La doğal minör gamı', exercise: phase13LessonExercises['a-minor-scale-full'] }),
+  lesson({ id: 'alternate-picking', pathId: 'intermediate', title: 'Alternatif Pena', description: 'Aşağı ve yukarı pena yönlerini her notada sırayla değiştir.', objectives: ['Pena yönünü sırayla değiştir', 'Tel geçişinde küçük hareket kullan'], durationMinutes: 11, subject: 'alternatif pena', exercise: phase13LessonExercises['alternate-picking'] }),
+  lesson({ id: 'triad-arpeggio', pathId: 'intermediate', title: 'Üç Sesli Arpej', description: 'Do majör akor seslerini ayrı notalar olarak duy ve bağla.', objectives: ['Kök, üçlü ve beşliyi ayrı duy', 'Arpeji iki yönde sürdür'], durationMinutes: 11, subject: 'üç sesli arpej', exercise: phase13LessonExercises['triad-arpeggio'] }),
+  lesson({ id: 'combined-performance', pathId: 'intermediate', title: 'Birleşik Performans Çalışması', description: 'Akor geçişi, iki vuruşluk süre ve düzenli nabzı tek akışta birleştir.', objectives: ['Sekiz akorlu formu takip et', 'Geçişlerde tempoyu koru', 'Tamamlamayı dürüstçe öz bildir'], durationMinutes: 14, chordId: 'c', subject: 'birleşik performans', exercise: phase13LessonExercises['combined-performance'] }),
 ];
 
 export const learningPaths: LearningPath[] = [
-  { id: 'fundamentals', order: 1, title: 'Gitar Temelleri', description: 'Enstrümanı, akordu ve ilk notaları öğren.', lessonIds: ['guitar-anatomy', 'standard-tuning', 'first-fretboard-notes'] },
-  { id: 'beginner-chords', order: 2, title: 'Başlangıç Akorları', description: 'Temel açık akorları ve geçişleri kur.', lessonIds: ['em-chord', 'em-am-transition', 'am-c-chords', 'c-g-transition', 'g-d-chords'] },
-  { id: 'rhythm', order: 3, title: 'Ritim ve Zamanlama', description: 'Metronom, BPM ve 4/4 kalıpları çalış.', lessonIds: ['metronome-bpm', 'quarters-eighths', 'four-four-strum'] },
-  { id: 'melodies', order: 4, title: 'Başlangıç Melodileri', description: 'TAB ile tek ve çok telli melodiler çal.', lessonIds: ['single-string-melody', 'multi-string-melody', 'guided-tab'] },
-  { id: 'intermediate', order: 5, title: 'Orta Seviye Temelleri', description: 'Pentatonik, fingerstyle ve legato ile ilerle.', lessonIds: ['em-pentatonic', 'fingerstyle-intro', 'legato-coordination'] },
+  { id: 'fundamentals', order: 1, title: 'Gitar Temelleri', description: 'Enstrümanı, rahat tutuşu, akordu, perde basıncını ve ilk notaları öğren.', lessonIds: ['guitar-anatomy', 'posture-and-pick', 'standard-tuning', 'clean-fretting-pressure', 'first-fretboard-notes', 'chromatic-finger-walk'] },
+  { id: 'beginner-chords', order: 2, title: 'Başlangıç Akorları', description: 'Temel majör/minör açık akorları ve giderek genişleyen geçişleri kur.', lessonIds: ['em-chord', 'em-am-transition', 'am-c-chords', 'c-g-transition', 'g-d-chords', 'a-major-chord', 'd-a-transition', 'e-a-transition', 'd-minor-chord'] },
+  { id: 'rhythm', order: 3, title: 'Ritim ve Zamanlama', description: 'Metronom, alt bölümler, boşluk, vurgu ve 4/4 kalıpları çalış.', lessonIds: ['metronome-bpm', 'quarters-eighths', 'four-four-strum', 'rests-and-accents', 'eighth-coordinate', 'sixteenth-note-intro'] },
+  { id: 'melodies', order: 4, title: 'Başlangıç Melodileri', description: 'TAB ile tek/çok telli melodiler ve bas–tiz koordinasyonu çal.', lessonIds: ['single-string-melody', 'multi-string-melody', 'guided-tab', 'bass-treble-coordination'] },
+  { id: 'intermediate', order: 5, title: 'Erken Orta Seviye', description: 'Gam, pentatonik, arpej, alternatif pena, fingerstyle ve birleşik performans geliştir.', lessonIds: ['em-pentatonic', 'c-major-scale', 'a-minor-scale', 'alternate-picking', 'fingerstyle-intro', 'triad-arpeggio', 'legato-coordination', 'combined-performance'] },
 ];
 
 export const lessonPrerequisites: Record<string, string[]> = {
@@ -60,13 +77,29 @@ export const lessonPrerequisites: Record<string, string[]> = {
   'em-pentatonic': ['guided-tab'],
   'fingerstyle-intro': ['am-c-chords', 'guided-tab'],
   'legato-coordination': ['em-pentatonic'],
+  'posture-and-pick': ['guitar-anatomy'],
+  'clean-fretting-pressure': ['standard-tuning'],
+  'chromatic-finger-walk': ['clean-fretting-pressure', 'first-fretboard-notes'],
+  'a-major-chord': ['g-d-chords'],
+  'd-a-transition': ['a-major-chord'],
+  'e-a-transition': ['d-a-transition'],
+  'd-minor-chord': ['e-a-transition'],
+  'rests-and-accents': ['four-four-strum'],
+  'eighth-coordinate': ['rests-and-accents'],
+  'sixteenth-note-intro': ['eighth-coordinate'],
+  'bass-treble-coordination': ['guided-tab'],
+  'c-major-scale': ['em-pentatonic'],
+  'a-minor-scale': ['c-major-scale'],
+  'alternate-picking': ['a-minor-scale'],
+  'triad-arpeggio': ['fingerstyle-intro', 'c-major-scale'],
+  'combined-performance': ['legato-coordination', 'triad-arpeggio', 'sixteenth-note-intro', 'd-minor-chord'],
 };
 
 export function getLesson(id?: string) { return lessons.find((item) => item.id === id) ?? lessons[0]; }
 export function getPath(id?: string) { return learningPaths.find((item) => item.id === id) ?? learningPaths[0]; }
 export function validateCurriculum() {
   const ids = new Set(lessons.map((item) => item.id));
-  if (ids.size !== lessons.length || learningPaths.length !== 5 || lessons.length < 15) throw new Error('Müfredat kimlikleri veya minimum kapsam geçersiz.');
+  if (ids.size !== lessons.length || learningPaths.length < 5 || lessons.length < 30) throw new Error('Müfredat kimlikleri veya minimum kapsam geçersiz.');
   for (const path of learningPaths) for (const id of path.lessonIds) if (!ids.has(id)) throw new Error(`${path.id}: bilinmeyen ders ${id}`);
   for (const item of lessons) {
     if (item.steps.length < 3 || !item.steps.some((step) => step.interaction === 'practice')) throw new Error(`${item.id}: etkileşimli adım eksik.`);

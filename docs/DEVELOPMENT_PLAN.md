@@ -154,3 +154,13 @@ JavaScript bundles and cloud compilation remain distinct from physical-device va
 - Phase 12 regression tests, privacy/data inventory, onboarding architecture, UX QA, and release-readiness gates.
 
 Physical Android/iOS layout, accessibility-service, persistence, GL/audio/microphone, performance, memory, thermal, and soak validation remain mandatory before release. Store submission and compliance declarations remain out of scope.
+
+## Phase 13 — comprehensive curriculum and original practice content implemented
+
+- expanded the existing five learning paths from 17 to 33 lessons with coherent beginner and early-intermediate prerequisites;
+- added 36 fully typed original exercises: 16 lesson practices and 20 searchable catalog entries;
+- covered posture, fretting pressure, finger independence, additional open chords/transitions, rhythmic subdivisions, coordination, scales, alternate picking, arpeggios, and combined performance;
+- preserved every historical lesson/catalog/exercise ID and the existing progress, recommendation, PracticeTimeline, TAB, 3D, listening, backup, and recorded-audio architecture;
+- added exact scope, musical correctness, prerequisite-cycle, catalog association, and migration compatibility tests.
+
+Physical-device teaching UX, audio quality, timing feel, accessibility, rendering, memory, and thermal behavior remain unverified. Completion is still guided self-reporting rather than measured playing accuracy.

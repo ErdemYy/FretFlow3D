@@ -7,6 +7,7 @@ import { SYNTH_MIDI_MAX, SYNTH_MIDI_MIN } from '@/features/practice/audio/sample
 import type { PracticeExercise } from '@/features/practice/types';
 import type { CatalogFilters, CatalogItem, StrumEvent } from './types';
 import { hasChronologicalEvents, staggerStrumNotes } from './performance';
+import { phase13CatalogItems } from '@/features/content/phase13Exercises';
 
 const beat = (bpm: number) => 60000 / bpm;
 
@@ -39,7 +40,7 @@ const gunbatimi = strumExercise('catalog-gunbatimi', 'Günbatımı Döngüsü', 
   { chord: 'c', direction: 'aşağı' }, { chord: 'g', direction: 'yukarı' }, { chord: 'am', direction: 'aşağı' }, { chord: 'e', direction: 'yukarı' },
 ]);
 
-export const catalogItems: CatalogItem[] = ([
+const legacyCatalogItems: CatalogItem[] = ([
   { id: 'gece-rotasi', title: 'Gece Rotası', collection: 'Özgün FretFlow çalışması', description: 'Dört açık akorla düzenli aşağı/yukarı vuruş pratiği.', difficulty: 'Başlangıç', compatibleGuitars: ['Akustik', 'Elektro'], bpm: 92, durationMs: gece.exercise.durationMs, musicalKey: 'La minör', category: 'Şarkı', tags: ['Akorlar', 'Ritim', 'Vuruş'], accent: 'gold', suggestedSpeed: 0.6, lessonId: 'four-four-strum', chordIds: ['am', 'c', 'g', 'e'], strums: gece.strums, exercise: gece.exercise },
   { id: 'mavi-saat', title: 'Mavi Saat Arpeji', collection: 'Özgün FretFlow çalışması', description: 'İki tel arasında kontrollü elektro arpej çizgisi.', difficulty: 'Orta', compatibleGuitars: ['Elektro', 'Akustik'], bpm: 108, durationMs: 0, musicalKey: 'Mi minör', category: 'Melodi', tags: ['TAB', 'Arpej', 'Alternatif pena'], accent: 'cyan', suggestedSpeed: 0.5, exercise: arpeggio('catalog-mavi-saat', 'Mavi Saat Arpeji', 'Elektro', 108, [[6, 0], [5, 2], [4, 2], [3, 0], [2, 0], [1, 0], [2, 3], [1, 3]]) },
   { id: 'sessiz-yol', title: 'Sessiz Yol', collection: 'Özgün FretFlow çalışması', description: 'Açık teller üzerinde nefes alan başlangıç melodisi.', difficulty: 'Başlangıç', compatibleGuitars: ['Akustik', 'Elektro'], bpm: 72, durationMs: 0, musicalKey: 'Do majör', category: 'Melodi', tags: ['Tek nota', 'Legato'], accent: 'violet', suggestedSpeed: 0.75, exercise: arpeggio('catalog-sessiz-yol', 'Sessiz Yol', 'Akustik', 72, [[2, 1], [2, 3], [1, 0], [1, 1], [1, 3], [1, 1], [1, 0]]) },
@@ -49,6 +50,8 @@ export const catalogItems: CatalogItem[] = ([
   { id: 'sekizlik-motor', title: 'Sekizlik Motor', collection: 'Ritim Laboratuvarı', description: 'Sabit sekizlik vuruş ve vurgu kontrolü.', difficulty: 'Başlangıç', compatibleGuitars: ['Elektro'], bpm: 112, durationMs: 0, musicalKey: 'Mi minör', category: 'Ritim', tags: ['Sekizlik', 'Metronom'], accent: 'cyan', suggestedSpeed: 0.5, exercise: scale('catalog-sekizlik-motor', 'Sekizlik Motor', 'Elektro', 112, [[6, 0], [6, 0], [6, 3], [6, 0], [5, 2], [6, 0], [6, 3], [5, 2]]) },
   { id: 'ilk-on-dakika', title: 'İlk 10 Dakika', collection: 'Yapılandırılmış Program', description: 'Isınma, iki tel koordinasyonu ve kısa melodi akışı.', difficulty: 'Başlangıç', compatibleGuitars: ['Akustik', 'Elektro'], bpm: 80, durationMs: 0, musicalKey: 'Mi minör', category: 'Program', tags: ['Isınma', 'Koordinasyon'], accent: 'violet', suggestedSpeed: 0.5, lessonId: 'first-fretboard-notes', exercise: arpeggio('catalog-ilk-on-dakika', 'İlk 10 Dakika', 'Akustik', 80, [[6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0], [1, 2], [1, 3], [1, 2], [1, 0]]) },
 ] satisfies CatalogItem[]).map((item) => ({ ...item, durationMs: item.exercise.durationMs }));
+
+export const catalogItems: CatalogItem[] = [...legacyCatalogItems, ...phase13CatalogItems];
 
 const normalize = (value: string) => value.toLocaleLowerCase('tr-TR').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 

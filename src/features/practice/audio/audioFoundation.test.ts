@@ -80,7 +80,7 @@ assert.deepEqual(orderStrumNotes(notes, 'yukarı').map((note) => note.string), [
 assert.deepEqual(staggerStrumNotes(notes, 'aşağı', 100, 18).map((note) => note.startMs), [100, 118, 136]);
 
 assert.ok(validateCatalog());
-assert.equal(catalogItems.length, 8, 'Phase 8A katalog denetimi tam sekiz içeriği kapsamalı.');
+assert.ok(catalogItems.length >= 8, 'Phase 8A katalog denetimi sekiz tarihsel içeriği ve sonraki genişletmeleri kapsamalı.');
 assert.ok(catalogItems.every((item) => hasChronologicalEvents(item.exercise.notes)));
 assert.ok(catalogItems.filter((item) => item.lessonId).every((item) => item.lessonId && item.exercise.notes.length > 0));
 assert.ok(catalogById.get('mavi-saat')?.exercise.notes.map((note) => note.startMs).every((time, index, times) => index === 0 || time >= times[index - 1]), 'Arpej sırası kronolojik kalmalı.');

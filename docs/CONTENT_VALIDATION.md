@@ -18,3 +18,5 @@ The validator checks:
 - guitar compatibility and a resolvable offline sample-bank zone for each supported guitar/note.
 
 Issues include a stable code, data path, and concrete explanation. The validator does not sort notes, clamp frets, substitute pitches, invent asset mappings, or remove cycles. Authors must correct the source. Runtime `validateExercise`, `validateCatalog`, and `validateCurriculum` remain local guards; Phase 10 adds cross-domain validation rather than replacing them.
+
+Phase 13 validates 28 catalog items, 33 lessons, and 63 total exercises. Its dedicated test also asserts exact expansion counts, global exercise-ID uniqueness, at least two objectives and a practice interaction per lesson, path membership, a cycle-free prerequisite graph, valid catalog-to-lesson links, original/project-owned collection labels, and preservation of representative historical progress IDs.
