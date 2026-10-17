@@ -142,4 +142,15 @@ Physical Android/iOS validation remains required for picker/sharing, accessibili
 - reviewed 31 audit findings without incompatible Expo/RN/R3F downgrades or force fixes;
 - added platform, Expo Go, dependency-security, native, lifecycle, accessibility, and soak QA guidance.
 
-JavaScript bundles and cloud compilation remain distinct from physical-device validation. Real Android/iPhone testing is still required for GL, audio/microphone behavior, latency, routing, gestures, accessibility services, frame pacing, memory, thermal behavior, picker/sharing, and soak stability. Phase 12 is not started.
+JavaScript bundles and cloud compilation remain distinct from physical-device validation. Real Android/iPhone testing is still required for GL, audio/microphone behavior, latency, routing, gestures, accessibility services, frame pacing, memory, thermal behavior, picker/sharing, and soak stability.
+
+## Phase 12 — premium UX polish and release readiness implemented
+
+- resumable six-step Turkish onboarding with guitar, skill, learning-goal, daily-goal, and optional microphone education;
+- protected first-launch routing, legacy-user-safe schema v7 migration, Skip/completion behavior, and Settings re-entry;
+- Settings controls for onboarding preferences plus explicit privacy copy and confirmed preference-preserving learning-data clearing;
+- shared pressed/disabled feedback and targeted semantic/accessibility improvements;
+- granular Settings store subscriptions and documented performance evidence without unmeasured device claims;
+- Phase 12 regression tests, privacy/data inventory, onboarding architecture, UX QA, and release-readiness gates.
+
+Physical Android/iOS layout, accessibility-service, persistence, GL/audio/microphone, performance, memory, thermal, and soak validation remain mandatory before release. Store submission and compliance declarations remain out of scope.

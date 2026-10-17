@@ -5,11 +5,13 @@ import type { GuitarType } from '@/types';
 import type { GraphicsQuality } from '@/features/guitar3d/types';
 import { DEFAULT_CALIBRATION, type CalibrationSettings } from '@/features/listening/types';
 import { appendPracticeSession, deriveAchievements } from '@/features/progress/learningIntelligence';
+import { clampOnboardingStep, completionPatch, skipPatch } from '@/features/onboarding/model';
 import type { AchievementRecord, DailyPracticeSummary, LearningGoal, PracticeSessionInput, PracticeSessionRecord } from '@/features/progress/types';
-import { migrateAppState, STORAGE_VERSION, type GuidedPracticeRecord, type PersistedState, type TempoTier } from './progressSchema';
-export type { TempoTier } from './progressSchema';
+import { clearLearningProgress, migrateAppState, STORAGE_VERSION, type GuidedPracticeRecord, type PersistedState, type SkillLevel, type TempoTier } from './progressSchema';
+export type { SkillLevel, TempoTier } from './progressSchema';
 
 export interface AppState {
+  onboardingCompleted: boolean; onboardingStep: number; skillLevel: SkillLevel; microphoneIntroSeen: boolean;
   guitarType: GuitarType; selectedChordId: string; leftHanded: boolean; graphicsQuality: GraphicsQuality; reduceMotion: boolean; audioVolume: number; metronome: boolean; notifications: boolean;
   favorites: string[]; startedLessons: string[]; completedLessons: string[]; lessonSteps: Record<string, number>; lastOpenedLessonId: string | null; practiceDurationSeconds: number;
   selectedTempoTier: TempoTier; completedTempoTiers: TempoTier[]; recentGuidedPractice: GuidedPracticeRecord[]; recentCatalogIds: string[]; hasHydrated: boolean; hydrationError: string | null;
@@ -21,10 +23,12 @@ export interface AppState {
   updateListeningCalibration: (calibration: Partial<CalibrationSettings>) => void;
   markCatalogPracticed: (id: string) => void;
   setDailyPracticeGoal: (minutes: number) => void; toggleLearningGoal: (goal: LearningGoal) => void; recordPracticeSession: (session: PracticeSessionInput) => void; toggleExerciseReview: (exerciseId: string) => void;
+  setSkillLevel: (level: SkillLevel) => void; setPrimaryLearningGoal: (goal: LearningGoal) => void; setOnboardingStep: (step: number) => void; completeOnboarding: () => void; skipOnboarding: () => void; restartOnboarding: () => void; clearLearningData: () => void;
   applyImportedProgress: (state: PersistedState) => void;
 }
 
 export const useAppStore = create<AppState>()(persist((set) => ({
+  onboardingCompleted: false, onboardingStep: 0, skillLevel: 'başlangıç', microphoneIntroSeen: false,
   guitarType: 'Akustik', selectedChordId: 'c', leftHanded: false, graphicsQuality: 'Yüksek', reduceMotion: false, audioVolume: 0.7, metronome: true, notifications: true,
   favorites: [], startedLessons: [], completedLessons: [], lessonSteps: {}, lastOpenedLessonId: null, practiceDurationSeconds: 0, selectedTempoTier: 0.5, completedTempoTiers: [], recentGuidedPractice: [], recentCatalogIds: [], hasHydrated: false, hydrationError: null,
   listeningCalibration: DEFAULT_CALIBRATION,
@@ -47,6 +51,13 @@ export const useAppStore = create<AppState>()(persist((set) => ({
   updateListeningCalibration: (calibration) => set((state) => ({ listeningCalibration: { ...state.listeningCalibration, ...calibration } })),
   markCatalogPracticed: (id) => set((state) => ({ recentCatalogIds: [id, ...state.recentCatalogIds.filter((item) => item !== id)].slice(0, 8) })),
   setDailyPracticeGoal: (minutes) => set({ dailyPracticeGoalMinutes: Math.min(240, Math.max(1, Math.round(minutes))) }),
+  setSkillLevel: (skillLevel) => set({ skillLevel }),
+  setPrimaryLearningGoal: (goal) => set({ learningGoals: [goal] }),
+  setOnboardingStep: (step) => set({ onboardingStep: clampOnboardingStep(step) }),
+  completeOnboarding: () => set(completionPatch()),
+  skipOnboarding: () => set(skipPatch()),
+  restartOnboarding: () => set({ onboardingCompleted: false, onboardingStep: 0 }),
+  clearLearningData: () => set((state) => clearLearningProgress(state)),
   toggleLearningGoal: (goal) => set((state) => ({ learningGoals: state.learningGoals.includes(goal) ? state.learningGoals.filter((item) => item !== goal) : [...state.learningGoals, goal] })),
   toggleExerciseReview: (exerciseId) => set((state) => ({ reviewExerciseIds: state.reviewExerciseIds.includes(exerciseId) ? state.reviewExerciseIds.filter((id) => id !== exerciseId) : [exerciseId, ...state.reviewExerciseIds].slice(0, 24) })),
   recordPracticeSession: (input) => set((state) => {

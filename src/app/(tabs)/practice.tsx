@@ -159,7 +159,7 @@ export default function PracticeScreen() {
   const resolved = resolveKnownRouteId(params.exerciseId, practiceExerciseIds);
   if (resolved.status === 'invalid') return <InvalidRouteState title="Pratik bağlantısı geçersiz" />;
   const initialExerciseId = resolved.status === 'missing' ? allPracticeExercises[0].id : resolved.id;
-  return <PracticeContent initialExerciseId={initialExerciseId} />;
+  return <PracticeContent key={initialExerciseId} initialExerciseId={initialExerciseId} />;
 }
 
 function PracticeContent({ initialExerciseId }: { initialExerciseId: string }) {

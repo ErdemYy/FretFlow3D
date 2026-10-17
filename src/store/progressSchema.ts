@@ -4,20 +4,23 @@ import type { AchievementId, AchievementRecord, DailyPracticeSummary, LearningGo
 import type { GuitarType } from '@/types';
 
 export type TempoTier = 0.5 | 0.6 | 0.75 | 0.9 | 1;
+export type SkillLevel = 'ilk-kez' | 'başlangıç' | 'orta' | 'ileri';
 export interface GuidedPracticeRecord { id: string; lessonId: string; completedAt: string; durationSeconds: number }
 export interface PersistedState {
+  onboardingCompleted: boolean; onboardingStep: number; skillLevel: SkillLevel; microphoneIntroSeen: boolean;
   guitarType: GuitarType; selectedChordId: string; leftHanded: boolean; graphicsQuality: GraphicsQuality; reduceMotion: boolean; audioVolume: number; metronome: boolean; notifications: boolean;
   favorites: string[]; startedLessons: string[]; completedLessons: string[]; lessonSteps: Record<string, number>; lastOpenedLessonId: string | null; practiceDurationSeconds: number;
   selectedTempoTier: TempoTier; completedTempoTiers: TempoTier[]; recentGuidedPractice: GuidedPracticeRecord[]; recentCatalogIds: string[]; listeningCalibration: CalibrationSettings;
   dailyPracticeGoalMinutes: number; learningGoals: LearningGoal[]; practiceSessions: PracticeSessionRecord[]; dailyPracticeSummaries: DailyPracticeSummary[]; achievements: AchievementRecord[]; reviewExerciseIds: string[];
 }
 
-export const STORAGE_VERSION = 6;
+export const STORAGE_VERSION = 7;
 const tempoTiers: TempoTier[] = [0.5, 0.6, 0.75, 0.9, 1];
 const learningGoals: LearningGoal[] = ['temeller', 'akorlar', 'ritim', 'melodi', 'teknik'];
 const achievementIds: AchievementId[] = ['first-session', 'first-lesson', 'five-lessons', 'seven-days', 'first-path'];
 const uniqueStrings = (value: unknown) => Array.isArray(value) ? [...new Set(value.filter((item): item is string => typeof item === 'string'))] : [];
 const validTier = (value: unknown): value is TempoTier => tempoTiers.includes(value as TempoTier);
+const skillLevels: SkillLevel[] = ['ilk-kez', 'başlangıç', 'orta', 'ileri'];
 const finiteInRange = (value: unknown, fallback: number, minimum: number, maximum: number) => typeof value === 'number' && Number.isFinite(value) ? Math.min(maximum, Math.max(minimum, value)) : fallback;
 
 function migrateCalibration(value: unknown): CalibrationSettings {
@@ -26,6 +29,15 @@ function migrateCalibration(value: unknown): CalibrationSettings {
     noiseFloor: finiteInRange(calibration.noiseFloor, DEFAULT_CALIBRATION.noiseFloor, 0.001, 0.2), signalThreshold: finiteInRange(calibration.signalThreshold, DEFAULT_CALIBRATION.signalThreshold, 0.003, 0.4),
     latencyOffsetMs: finiteInRange(calibration.latencyOffsetMs, DEFAULT_CALIBRATION.latencyOffsetMs, -500, 1000), confidenceThreshold: finiteInRange(calibration.confidenceThreshold, DEFAULT_CALIBRATION.confidenceThreshold, 0.5, 0.99),
     timingToleranceMs: finiteInRange(calibration.timingToleranceMs, DEFAULT_CALIBRATION.timingToleranceMs, 60, 500), tuningToleranceCents: finiteInRange(calibration.tuningToleranceCents, DEFAULT_CALIBRATION.tuningToleranceCents, 2, 20),
+  };
+}
+
+export function clearLearningProgress(state: PersistedState): PersistedState {
+  return {
+    ...state,
+    favorites: [], startedLessons: [], completedLessons: [], lessonSteps: {}, lastOpenedLessonId: null,
+    practiceDurationSeconds: 0, completedTempoTiers: [], recentGuidedPractice: [], recentCatalogIds: [],
+    practiceSessions: [], dailyPracticeSummaries: [], achievements: [], reviewExerciseIds: [],
   };
 }
 
@@ -61,6 +73,12 @@ export function migrateAppState(value: unknown): PersistedState {
   const storedSessions = migratedSessions.filter((item, index, all) => all.findIndex((candidate) => candidate.id === item.id) === index).slice(0, 120);
   const practiceSessions = storedSessions.length ? storedSessions : legacySessions(recentGuidedPractice);
   return {
+    // Existing persisted users have already passed first launch; only a genuinely
+    // new store starts with onboardingCompleted=false in useAppStore.
+    onboardingCompleted: typeof state.onboardingCompleted === 'boolean' ? state.onboardingCompleted : true,
+    onboardingStep: Math.round(finiteInRange(state.onboardingStep, 0, 0, 5)),
+    skillLevel: skillLevels.includes(state.skillLevel as SkillLevel) ? state.skillLevel as SkillLevel : 'başlangıç',
+    microphoneIntroSeen: state.microphoneIntroSeen === true,
     guitarType: state.guitarType === 'Elektro' ? 'Elektro' : 'Akustik', selectedChordId: typeof state.selectedChordId === 'string' ? state.selectedChordId : 'c', leftHanded: state.leftHanded === true,
     reduceMotion: state.reduceMotion === true,
     graphicsQuality: state.graphicsQuality === 'Düşük' || state.graphicsQuality === 'Orta' ? state.graphicsQuality : 'Yüksek', audioVolume: finiteInRange(state.audioVolume, 0.7, 0, 1), metronome: state.metronome !== false, notifications: state.notifications !== false,

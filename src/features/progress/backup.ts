@@ -10,6 +10,7 @@ export const PROGRESS_BACKUP_SOURCE = 'fretflow-3d-progress';
 
 export interface ProgressBackupPreferences {
   guitarType: PersistedState['guitarType']; leftHanded: boolean; graphicsQuality: PersistedState['graphicsQuality']; reduceMotion: boolean;
+  skillLevel?: PersistedState['skillLevel'];
   audioVolume: number; metronome: boolean; notifications: boolean; selectedTempoTier: PersistedState['selectedTempoTier']; completedTempoTiers: PersistedState['completedTempoTiers'];
   dailyPracticeGoalMinutes: number; listeningCalibration: PersistedState['listeningCalibration'];
 }
@@ -49,7 +50,7 @@ export function createProgressBackup(state: PersistedState, now = new Date()): P
     data: {
       completedLessons: [...state.completedLessons], startedLessons: [...state.startedLessons], lessonSteps: { ...state.lessonSteps }, practiceSessions: state.practiceSessions.map((session) => ({ ...session, sectionsCovered: [...session.sectionsCovered], chordIds: [...session.chordIds] })),
       dailyPracticeSummaries: state.dailyPracticeSummaries.map((summary) => ({ ...summary })), learningGoals: [...state.learningGoals], achievements: state.achievements.map((achievement) => ({ ...achievement })), favorites: [...state.favorites], recentCatalogIds: [...state.recentCatalogIds], reviewExerciseIds: [...state.reviewExerciseIds], practiceDurationSeconds: state.practiceDurationSeconds,
-      preferences: { guitarType: state.guitarType, leftHanded: state.leftHanded, graphicsQuality: state.graphicsQuality, reduceMotion: state.reduceMotion, audioVolume: state.audioVolume, metronome: state.metronome, notifications: state.notifications, selectedTempoTier: state.selectedTempoTier, completedTempoTiers: [...state.completedTempoTiers], dailyPracticeGoalMinutes: state.dailyPracticeGoalMinutes, listeningCalibration: { ...state.listeningCalibration } },
+      preferences: { guitarType: state.guitarType, skillLevel: state.skillLevel, leftHanded: state.leftHanded, graphicsQuality: state.graphicsQuality, reduceMotion: state.reduceMotion, audioVolume: state.audioVolume, metronome: state.metronome, notifications: state.notifications, selectedTempoTier: state.selectedTempoTier, completedTempoTiers: [...state.completedTempoTiers], dailyPracticeGoalMinutes: state.dailyPracticeGoalMinutes, listeningCalibration: { ...state.listeningCalibration } },
     },
   };
 }
@@ -95,7 +96,7 @@ export function previewProgressImport(existing: PersistedState, backup: Progress
   backup.data.favorites.forEach((id) => { if (!knownFavorites.has(id)) unknown.add(id); });
   backup.data.recentCatalogIds.forEach((id) => { if (!knownCatalog.has(id)) unknown.add(id); });
   backup.data.practiceSessions.forEach((session) => { if (!knownExercises.has(session.exerciseId)) unknown.add(session.exerciseId); if (session.lessonId && !knownLessons.has(session.lessonId)) unknown.add(session.lessonId); if (session.catalogId && !knownCatalog.has(session.catalogId)) unknown.add(session.catalogId); });
-  const preferenceChanges = (['guitarType', 'leftHanded', 'graphicsQuality', 'reduceMotion', 'audioVolume', 'metronome', 'notifications', 'selectedTempoTier', 'dailyPracticeGoalMinutes'] as const).filter((key) => JSON.stringify(existing[key]) !== JSON.stringify(backup.data.preferences[key]));
+  const preferenceChanges = (['guitarType', 'skillLevel', 'leftHanded', 'graphicsQuality', 'reduceMotion', 'audioVolume', 'metronome', 'notifications', 'selectedTempoTier', 'dailyPracticeGoalMinutes'] as const).filter((key) => backup.data.preferences[key] !== undefined && JSON.stringify(existing[key]) !== JSON.stringify(backup.data.preferences[key]));
   const newSessions = backup.data.practiceSessions.filter((session) => !existingSessions.has(session.id)).length;
   const duplicateSessions = backup.data.practiceSessions.length - newSessions;
   const newCompletedLessons = backup.data.completedLessons.filter((id) => knownLessons.has(id) && !existing.completedLessons.includes(id)).length;
@@ -106,7 +107,7 @@ export function mergeProgressBackup(existing: PersistedState, preview: ProgressI
   const { data } = preview.backup; const existingSessionIds = new Set(existing.practiceSessions.map((session) => session.id));
   const importedSessions = data.practiceSessions.filter((session) => !existingSessionIds.has(session.id)).map((session) => ({ ...session, lessonId: session.lessonId && knownLessons.has(session.lessonId) ? session.lessonId : null, catalogId: session.catalogId && knownCatalog.has(session.catalogId) ? session.catalogId : null }));
   const preferences = data.preferences;
-  return migrateAppState({ ...existing, ...preferences,
+  return migrateAppState({ ...existing, ...preferences, skillLevel: preferences.skillLevel ?? existing.skillLevel,
     completedLessons: [...new Set([...existing.completedLessons, ...data.completedLessons.filter((id) => knownLessons.has(id))])],
     startedLessons: [...new Set([...existing.startedLessons, ...data.startedLessons.filter((id) => knownLessons.has(id))])],
     lessonSteps: { ...Object.fromEntries(Object.entries(data.lessonSteps).filter(([id]) => knownLessons.has(id))), ...existing.lessonSteps },

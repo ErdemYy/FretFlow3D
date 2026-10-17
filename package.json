@@ -74,7 +74,9 @@
     "test:phase8b": "npm run test:phase8a && npm run test:recorded-bank",
     "test:phase9": "npm run test:phase8b && npm run test:progress",
     "test:phase10:all": "npm run test:phase9 && npm run validate:content && npm run test:phase10",
-    "test:phase11:all": "npm run test:phase10:all && npm run test:phase11"
+    "test:phase11:all": "npm run test:phase10:all && npm run test:phase11",
+    "test:phase12": "tsx src/features/onboarding/onboardingExperience.test.ts && node scripts/validate-phase12.mjs",
+    "test:phase12:all": "npm run test:phase11:all && npm run test:phase12"
   },
   "private": true
 }
