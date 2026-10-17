@@ -10,4 +10,4 @@ export function Chip({ label, selected = false, accent = colors.violet, onPress 
   );
 }
 
-const styles = StyleSheet.create({ root: { paddingHorizontal: spacing.lg, height: 40, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' } });
+const styles = StyleSheet.create({ root: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, minHeight: 44, minWidth: 44, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' } });

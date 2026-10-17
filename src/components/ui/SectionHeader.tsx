@@ -7,7 +7,7 @@ export function SectionHeader({ title, action = 'Tümünü Gör', onPress }: { t
   return (
     <View style={styles.row}>
       <AppText variant="h2">{title}</AppText>
-      {onPress ? <Pressable onPress={onPress} style={styles.action}><AppText variant="caption">{action}</AppText><ChevronRight size={16} color={colors.textMuted} /></Pressable> : null}
+      {onPress ? <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${action}`} onPress={onPress} style={styles.action}><AppText variant="caption">{action}</AppText><ChevronRight size={16} color={colors.textMuted} /></Pressable> : null}
     </View>
   );
 }

@@ -17,7 +17,7 @@ export function Screen({ children, scroll = true, contentStyle, footer }: Screen
       <View pointerEvents="none" style={styles.orbOne} />
       <View pointerEvents="none" style={styles.orbTwo} />
       <SafeAreaView style={styles.safe} edges={['top']}>
-        {scroll ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>{content}</ScrollView> : content}
+        {scroll ? <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.scroll}>{content}</ScrollView> : content}
         {footer}
       </SafeAreaView>
     </LinearGradient>

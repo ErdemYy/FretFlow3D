@@ -77,7 +77,7 @@ assert.equal(matcher.match(observation(45), { notes, musicalTimeMs: 1000, speed:
 assert.equal(new ListeningPracticeMatcher().match(observation(45), { notes, musicalTimeMs: 1600, speed: 1, calibration }).kind, 'timing-unverified');
 
 const migrated = migrateAppState({ guitarType: 'Elektro', audioVolume: 0.35, listeningCalibration: { ...DEFAULT_CALIBRATION, latencyOffsetMs: 140, confidenceThreshold: 0.9 } });
-assert.equal(STORAGE_VERSION, 5, 'Dinleme kalibrasyonu Phase 9 ilerleme alanlarıyla birlikte sürümlü şemada saklanmalı');
+assert.equal(STORAGE_VERSION, 6, 'Dinleme kalibrasyonu Phase 10 ilerleme alanlarıyla birlikte sürümlü şemada saklanmalı');
 assert.equal(migrated.guitarType, 'Elektro', 'Şema geçişi mevcut gitar tercihini korumalı');
 assert.equal(migrated.audioVolume, 0.35, 'Şema geçişi mevcut ses tercihini korumalı');
 assert.equal(migrated.listeningCalibration.latencyOffsetMs, 140, 'Güvenli kalibrasyon ayarı korunmalı');

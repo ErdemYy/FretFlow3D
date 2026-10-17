@@ -9,6 +9,8 @@ import { GuitarScene } from './GuitarScene';
 import type { GraphicsQuality, SelectedNote, StudioMode } from './types';
 import type { Chord, GuitarType } from '@/types';
 import type { NoteEvent } from '@/features/practice/types';
+import { useReduceMotion } from '@/features/accessibility/useReduceMotion';
+import { describeGuitarViewport } from '@/features/accessibility/descriptions';
 
 interface GuitarViewportProps {
   type: GuitarType;
@@ -28,6 +30,7 @@ function touchDistance(touches: readonly { pageX: number; pageY: number }[]) {
 }
 
 export function GuitarViewport({ type, mode, note, quality, showTarget, practiceNotes, getMusicalTime, leftHanded, chord }: GuitarViewportProps) {
+  const reduceMotion = useReduceMotion();
   const calibration = getGuitarCalibration(type);
   const [readyType, setReadyType] = useState<GuitarType | null>(null);
   const [sceneError, setSceneError] = useState<{ type: GuitarType; message: string } | null>(null);
@@ -61,10 +64,11 @@ export function GuitarViewport({ type, mode, note, quality, showTarget, practice
     },
   }), [mode, rotation.x, rotation.y, zoom]);
 
-  return <View style={styles.root} {...responder.panHandlers}>
-    <GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} chord={chord} onReady={onReady} onError={onError} />
-    {status === 'loading' ? <View pointerEvents="none" style={styles.state}><ActivityIndicator color={colors.violetBright} size="large" /><AppText variant="label">3D gitar yükleniyor…</AppText></View> : null}
-    {status === 'error' ? <View pointerEvents="none" style={styles.state}><AlertTriangle color={colors.gold} size={28} /><AppText variant="h3">3D model açılamadı</AppText><AppText variant="caption" style={styles.error}>3D görünüm devre dışı. {sceneError?.message}</AppText></View> : null}
+  const accessibilityLabel = describeGuitarViewport(type, note, chord);
+  return <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} accessibilityHint="Görsel 3D alan. Tel ve perde seçimleri yakındaki erişilebilir kontrollerle değiştirilebilir." style={styles.root} {...responder.panHandlers}>
+    <GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} chord={chord} reduceMotion={reduceMotion} onReady={onReady} onError={onError} />
+    {status === 'loading' ? <View accessibilityRole="progressbar" accessibilityLabel="3D gitar yükleniyor" pointerEvents="none" style={styles.state}><ActivityIndicator color={colors.violetBright} size="large" /><AppText variant="label">3D gitar yükleniyor…</AppText></View> : null}
+    {status === 'error' ? <View accessibilityRole="alert" accessibilityLiveRegion="assertive" pointerEvents="none" style={styles.state}><AlertTriangle color={colors.gold} size={28} /><AppText variant="h3">3D model açılamadı</AppText><AppText variant="caption" style={styles.error}>3D görünüm devre dışı. {sceneError?.message}</AppText></View> : null}
     {status === 'ready' ? <View pointerEvents="none" style={styles.badge}><Box size={14} color={colors.cyan} /><AppText variant="caption" style={{ color: colors.cyan }}>CANLI 3D</AppText></View> : null}
   </View>;
 }

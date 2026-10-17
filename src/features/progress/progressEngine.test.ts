@@ -15,7 +15,7 @@ const session = (overrides: Partial<PracticeSessionRecord> = {}): PracticeSessio
   id: 'session-1', exerciseId: 'em-practice', exerciseTitle: 'E Minör Vuruşları', lessonId: 'em-chord', catalogId: null, completedAt: '2026-10-16T10:00:00.000Z', dateKey: '2026-10-16', activeSeconds: 120, speed: 0.75, sectionsCovered: ['6, 5, 4. teller'], chordIds: ['em'], completed: true, requestedReview: false, source: 'practice', listeningEvidence: null, ...overrides,
 });
 
-assert.equal(STORAGE_VERSION, 5, 'Phase 9 kalıcılık sürümü 5 olmalı');
+assert.equal(STORAGE_VERSION, 6, 'Phase 10 kalıcılık sürümü 6 olmalı');
 assert.deepEqual(lessonPrerequisites['four-four-strum'], ['quarters-eighths', 'em-chord']);
 const locked = recommendLessons({ completedLessons: [], startedLessons: [], learningGoals: ['ritim'], practiceSessions: [], reviewExerciseIds: [] }, 10);
 assert.deepEqual(locked.map((item) => item.lesson.id), ['guitar-anatomy'], 'Ön koşulu eksik ders önerilmemeli');

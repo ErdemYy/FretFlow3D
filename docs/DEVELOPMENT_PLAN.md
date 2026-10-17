@@ -119,4 +119,14 @@ The recorded derivatives are source-verified and packaged, but no human listenin
 - upgraded Home/Profile experiences with premium dark styling and honest loading/error/empty semantics;
 - deterministic Phase 9 tests plus the complete Phase 2–8B regression chain.
 
-Physical-device lifecycle timing, layout, accessibility, performance, and native persistence remain postponed with the existing iOS/Android device gates. Phase 10 has not started.
+Physical-device lifecycle timing, layout, accessibility, performance, and native persistence remain postponed with the existing iOS/Android device gates.
+
+## Phase 10 — content tooling, accessibility, and product hardening implemented
+
+- developer-only typed authoring helpers for original exercises, melodies, chord/rhythm work, scales, structured lessons, and catalog metadata without a duplicate runtime model;
+- cross-domain validation for IDs, timing, MIDI/tuning, string/fret/TAB, overlaps, chord events, handed mapping, prerequisites/cycles, assets, and guitar compatibility;
+- user-initiated versioned progress export/import with schema checks, preview, confirmation, duplicate-session prevention, unknown-ID reporting, and one-step validated merge;
+- schema v6 reduced-motion persistence plus OS preference support, spoken 3D alternatives, semantic controls/status, larger touch targets, safe-area-aware scrolling, and compact wrapping;
+- deterministic Phase 10 tests, complete Phase 2–9 regression, dependency review, Expo Doctor, asset/audio validation, and non-OneDrive platform exports.
+
+Physical Android/iOS validation remains required for picker/sharing, accessibility services, large text, notches, landscape, GL/audio behavior, lifecycle cleanup, and performance. The deferred Expo Go crash was not investigated or changed.

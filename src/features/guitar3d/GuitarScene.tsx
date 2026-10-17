@@ -24,6 +24,7 @@ interface GuitarSceneProps {
   getMusicalTime?: () => number;
   leftHanded?: boolean;
   chord?: Chord;
+  reduceMotion: boolean;
   onReady: () => void;
   onError: (error: Error) => void;
 }
@@ -41,7 +42,7 @@ class SceneErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   render() { return this.state.error ? null : this.props.children; }
 }
 
-function CameraRig({ calibration, mode, zoom }: Pick<GuitarSceneProps, 'calibration' | 'mode' | 'zoom'>) {
+function CameraRig({ calibration, mode, zoom, reduceMotion }: Pick<GuitarSceneProps, 'calibration' | 'mode' | 'zoom' | 'reduceMotion'>) {
   const camera = useThree((state) => state.camera);
   const desiredPosition = useRef(new Vector3());
   const desiredTarget = useRef(new Vector3());
@@ -51,7 +52,7 @@ function CameraRig({ calibration, mode, zoom }: Pick<GuitarSceneProps, 'calibrat
     const preset = getCameraPreset(calibration, mode, zoom);
     desiredPosition.current.fromArray(preset.position);
     desiredTarget.current.fromArray(preset.target);
-    const smoothing = 1 - Math.exp(-delta * 5.5);
+    const smoothing = reduceMotion ? 1 : 1 - Math.exp(-delta * 5.5);
     camera.position.lerp(desiredPosition.current, smoothing);
     currentTarget.current.lerp(desiredTarget.current, smoothing);
     camera.near = preset.near;
@@ -62,11 +63,11 @@ function CameraRig({ calibration, mode, zoom }: Pick<GuitarSceneProps, 'calibrat
   return null;
 }
 
-function NoteTarget({ note }: { note: SelectedNote }) {
+function NoteTarget({ note, reduceMotion }: { note: SelectedNote; reduceMotion: boolean }) {
   const group = useRef<Group>(null);
   useFrame(({ clock }) => {
     if (!group.current) return;
-    const pulse = 1 + Math.sin(clock.elapsedTime * 4.5) * 0.1;
+    const pulse = reduceMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 4.5) * 0.1;
     group.current.scale.setScalar(pulse);
   });
   return <group ref={group} position={note.position}>
@@ -77,7 +78,7 @@ function NoteTarget({ note }: { note: SelectedNote }) {
   </group>;
 }
 
-function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, getMusicalTime, leftHanded, chord, onReady }: Pick<GuitarSceneProps, 'calibration' | 'rotation' | 'note' | 'showTarget' | 'practiceNotes' | 'getMusicalTime' | 'leftHanded' | 'chord' | 'onReady'>) {
+function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, getMusicalTime, leftHanded, chord, reduceMotion, onReady }: Pick<GuitarSceneProps, 'calibration' | 'rotation' | 'note' | 'showTarget' | 'practiceNotes' | 'getMusicalTime' | 'leftHanded' | 'chord' | 'reduceMotion' | 'onReady'>) {
   const gltf = useLoader(GLTFLoader, calibration.asset as unknown as string) as GLTF;
   const transform = useMemo(() => createModelTransform(calibration), [calibration]);
   const clonedScene = useMemo(() => {
@@ -106,7 +107,7 @@ function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, g
     <group quaternion={transform.rotation} scale={transform.scale}>
       <primitive object={clonedScene} position={center} />
     </group>
-    {showTarget ? <NoteTarget note={note} /> : null}
+    {showTarget ? <NoteTarget note={note} reduceMotion={reduceMotion} /> : null}
     {chord ? <ChordMarkers calibration={calibration} chord={chord} leftHanded={leftHanded} /> : null}
     {practiceNotes && getMusicalTime ? <NoteHighway calibration={calibration} notes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} /> : null}
   </group>;
@@ -126,7 +127,7 @@ function SceneContent(props: GuitarSceneProps) {
     <spotLight position={[-3.5, 1.8, 4]} intensity={2.7} angle={0.48} penumbra={0.9} color={rimLight} />
     <pointLight position={[2, -0.8, 2.5]} intensity={practice ? 1.25 : 0.95} distance={7} color={fillLight} />
     <Suspense fallback={null}><GuitarModel {...props} /></Suspense>
-    <CameraRig calibration={props.calibration} mode={props.mode} zoom={props.zoom} />
+    <CameraRig calibration={props.calibration} mode={props.mode} zoom={props.zoom} reduceMotion={props.reduceMotion} />
   </>;
 }
 

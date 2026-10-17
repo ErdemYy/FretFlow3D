@@ -1,0 +1,7 @@
+import { createCatalogMetadata, createExerciseFromPositions, createRhythmExercise, createStructuredLesson } from '../src/features/content/authoring';
+
+export const originalMelody = createExerciseFromPositions({ id: 'example-morning-line', title: 'Sabah Çizgisi', subtitle: 'Özgün melodi örneği', bpm: 76, guitar: 'Akustik', events: [{ string: 2, fret: 1 }, { string: 2, fret: 3 }, { string: 1, fret: 0 }, { string: 1, fret: 3, durationBeats: 1.5 }] });
+export const originalScale = createExerciseFromPositions({ id: 'example-g-major-scale', title: 'Sol Majör Gam', subtitle: 'Özgün gam örneği', bpm: 70, guitar: 'Elektro', events: [{ string: 6, fret: 3 }, { string: 5, fret: 0 }, { string: 5, fret: 2 }, { string: 5, fret: 3 }] });
+export const originalRhythm = createRhythmExercise({ id: 'example-em-am-rhythm', title: 'Em–Am Ritim', subtitle: 'Özgün akor geçişi ve ritim örneği', bpm: 64, guitar: 'Akustik', chordIds: ['em', 'am', 'em', 'am'], beatsPerChord: 2 });
+export const originalLesson = createStructuredLesson({ id: 'example-morning-lesson', pathId: 'melodies', title: 'Sabah Melodisi', description: 'Özgün kısa melodi.', objectives: ['İki tel arasında geçiş yap'], durationMinutes: 6, exercise: originalMelody });
+export const originalCatalogItem = createCatalogMetadata({ id: 'example-morning-catalog', title: 'Sabah Melodisi', description: 'İki telli özgün çalışma.', exercise: originalMelody, category: 'Melodi', tags: ['TAB', 'Melodi'], musicalKey: 'Do majör', compatibleGuitars: ['Akustik', 'Elektro'] });

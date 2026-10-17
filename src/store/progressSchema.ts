@@ -6,13 +6,13 @@ import type { GuitarType } from '@/types';
 export type TempoTier = 0.5 | 0.6 | 0.75 | 0.9 | 1;
 export interface GuidedPracticeRecord { id: string; lessonId: string; completedAt: string; durationSeconds: number }
 export interface PersistedState {
-  guitarType: GuitarType; selectedChordId: string; leftHanded: boolean; graphicsQuality: GraphicsQuality; audioVolume: number; metronome: boolean; notifications: boolean;
+  guitarType: GuitarType; selectedChordId: string; leftHanded: boolean; graphicsQuality: GraphicsQuality; reduceMotion: boolean; audioVolume: number; metronome: boolean; notifications: boolean;
   favorites: string[]; startedLessons: string[]; completedLessons: string[]; lessonSteps: Record<string, number>; lastOpenedLessonId: string | null; practiceDurationSeconds: number;
   selectedTempoTier: TempoTier; completedTempoTiers: TempoTier[]; recentGuidedPractice: GuidedPracticeRecord[]; recentCatalogIds: string[]; listeningCalibration: CalibrationSettings;
   dailyPracticeGoalMinutes: number; learningGoals: LearningGoal[]; practiceSessions: PracticeSessionRecord[]; dailyPracticeSummaries: DailyPracticeSummary[]; achievements: AchievementRecord[]; reviewExerciseIds: string[];
 }
 
-export const STORAGE_VERSION = 5;
+export const STORAGE_VERSION = 6;
 const tempoTiers: TempoTier[] = [0.5, 0.6, 0.75, 0.9, 1];
 const learningGoals: LearningGoal[] = ['temeller', 'akorlar', 'ritim', 'melodi', 'teknik'];
 const achievementIds: AchievementId[] = ['first-session', 'first-lesson', 'five-lessons', 'seven-days', 'first-path'];
@@ -62,6 +62,7 @@ export function migrateAppState(value: unknown): PersistedState {
   const practiceSessions = storedSessions.length ? storedSessions : legacySessions(recentGuidedPractice);
   return {
     guitarType: state.guitarType === 'Elektro' ? 'Elektro' : 'Akustik', selectedChordId: typeof state.selectedChordId === 'string' ? state.selectedChordId : 'c', leftHanded: state.leftHanded === true,
+    reduceMotion: state.reduceMotion === true,
     graphicsQuality: state.graphicsQuality === 'Düşük' || state.graphicsQuality === 'Orta' ? state.graphicsQuality : 'Yüksek', audioVolume: finiteInRange(state.audioVolume, 0.7, 0, 1), metronome: state.metronome !== false, notifications: state.notifications !== false,
     favorites: uniqueStrings(state.favorites), startedLessons: uniqueStrings(state.startedLessons), completedLessons: uniqueStrings(state.completedLessons), lessonSteps: state.lessonSteps && typeof state.lessonSteps === 'object' ? Object.fromEntries(Object.entries(state.lessonSteps as Record<string, unknown>).filter((entry): entry is [string, number] => Number.isInteger(entry[1]) && (entry[1] as number) >= 0)) : {},
     lastOpenedLessonId: typeof state.lastOpenedLessonId === 'string' ? state.lastOpenedLessonId : null, practiceDurationSeconds: Math.round(finiteInRange(state.practiceDurationSeconds, 0, 0, Number.MAX_SAFE_INTEGER)), selectedTempoTier: validTier(state.selectedTempoTier) ? state.selectedTempoTier : 0.5,

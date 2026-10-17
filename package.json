@@ -15,12 +15,15 @@
     "expo-blur": "~57.0.3",
     "expo-constants": "~57.0.22",
     "expo-dev-client": "~57.0.20",
+    "expo-document-picker": "~57.0.3",
+    "expo-file-system": "~57.0.7",
     "expo-font": "~57.0.4",
     "expo-gl": "~57.0.2",
     "expo-haptics": "~57.0.3",
     "expo-linear-gradient": "~57.0.2",
     "expo-linking": "~57.0.13",
     "expo-router": "~57.0.28",
+    "expo-sharing": "~57.0.23",
     "expo-status-bar": "~57.0.1",
     "lucide-react-native": "^1.57.0",
     "react": "19.2.3",
@@ -57,6 +60,8 @@
     "test:audio-foundation": "tsx src/features/practice/audio/audioFoundation.test.ts",
     "test:recorded-bank": "tsx src/features/practice/audio/recordedBank.test.ts && node --test scripts/wav-analysis.test.mjs && node scripts/validate-recorded-bank.mjs",
     "test:progress": "tsx src/features/progress/progressEngine.test.ts",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "test:phase10": "tsx src/features/content/contentTooling.test.ts && tsx src/features/progress/progressBackup.test.ts",
     "test:phase2": "npm run typecheck && npm run lint && npm run test:fretboard && npm run validate:assets",
     "test:phase3": "npm run typecheck && npm run lint && npm run test:fretboard && npm run test:practice && npm run validate:assets",
     "test:phase4": "npm run test:phase3 && npm run test:learning",
@@ -65,7 +70,8 @@
     "test:phase7": "npm run test:phase6 && npm run test:catalog",
     "test:phase8a": "npm run test:phase7 && npm run test:audio-foundation",
     "test:phase8b": "npm run test:phase8a && npm run test:recorded-bank",
-    "test:phase9": "npm run test:phase8b && npm run test:progress"
+    "test:phase9": "npm run test:phase8b && npm run test:progress",
+    "test:phase10:all": "npm run test:phase9 && npm run validate:content && npm run test:phase10"
   },
   "private": true
 }
