@@ -37,10 +37,21 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.fretflow.mobile"
+      "package": "com.fretflow.mobile",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "40c1af76-bb97-48c0-a7d9-7ead15f35d39"
+      }
+    },
+    "owner": "erdem0w"
   }
 }

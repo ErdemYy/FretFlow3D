@@ -7,18 +7,23 @@ import { GuitarHero } from '@/components/ui/GuitarHero';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Typography';
+import { InvalidRouteState } from '@/components/navigation/InvalidRouteState';
 import { catalogById } from '@/features/catalog';
+import { resolveKnownRouteId } from '@/features/navigation/routeParams';
 import { getChord } from '@/features/learning/chords';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radii, spacing } from '@/theme/tokens';
 
+const catalogIds = new Set(catalogById.keys());
+
 export default function SongDetailScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
-  const item = catalogById.get(id ?? '');
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const resolved = resolveKnownRouteId(id, catalogIds);
+  const item = resolved.status === 'valid' ? catalogById.get(resolved.id) : undefined;
   const favorites = useAppStore((state) => state.favorites);
   const toggleFavorite = useAppStore((state) => state.toggleFavorite);
   const markCatalogPracticed = useAppStore((state) => state.markCatalogPracticed);
-  if (!item) return <Screen><View style={styles.top}><Pressable accessibilityRole="button" accessibilityLabel="Geri" onPress={() => router.back()} style={styles.round}><ArrowLeft color={colors.text} /></Pressable><AppText variant="h2">İçerik bulunamadı</AppText></View><GlassCard><AppText style={styles.muted}>Bu çalışma kaldırılmış veya bağlantı geçersiz olabilir. Kataloğa dönüp başka bir içerik seç.</AppText></GlassCard></Screen>;
+  if (!item) return <InvalidRouteState title="İçerik bağlantısı geçersiz" />;
   const favorite = favorites.includes(item.id);
   const launch = () => { markCatalogPracticed(item.id); router.push({ pathname: '/practice', params: { exerciseId: item.exercise.id } }); };
   const tabPreview = item.exercise.notes.slice(0, 14).map((note) => `T${note.string}:${note.fret}`).join('  ');

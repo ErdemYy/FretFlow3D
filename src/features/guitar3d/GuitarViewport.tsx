@@ -1,16 +1,28 @@
 /* eslint-disable react-hooks/refs */
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, PanResponder, StyleSheet, View } from 'react-native';
 import { AlertTriangle, Box } from 'lucide-react-native';
 import { AppText } from '@/components/ui/Typography';
 import { colors, radii, spacing } from '@/theme/tokens';
 import { getGuitarCalibration } from './modelRegistry';
-import { GuitarScene } from './GuitarScene';
 import type { GraphicsQuality, SelectedNote, StudioMode } from './types';
 import type { Chord, GuitarType } from '@/types';
 import type { NoteEvent } from '@/features/practice/types';
 import { useReduceMotion } from '@/features/accessibility/useReduceMotion';
 import { describeGuitarViewport } from '@/features/accessibility/descriptions';
+import { runtimeCapabilities } from '@/features/runtime/capabilities';
+
+const GuitarScene = lazy(() => import('./GuitarScene').then((module) => ({ default: module.GuitarScene })));
+
+class RendererBoundary extends Component<{ children: ReactNode; resetKey: string; onError: (error: Error) => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: Error) { this.props.onError(error); }
+  componentDidUpdate(previous: Readonly<{ resetKey: string }>) {
+    if (previous.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false });
+  }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
 interface GuitarViewportProps {
   type: GuitarType;
@@ -40,7 +52,7 @@ export function GuitarViewport({ type, mode, note, quality, showTarget, practice
 
   const onReady = useCallback(() => { setReadyType(type); setSceneError(null); }, [type]);
   const onError = useCallback((error: Error) => setSceneError({ type, message: error.message }), [type]);
-  const status = sceneError?.type === type ? 'error' : readyType === type ? 'ready' : 'loading';
+  const status = !runtimeCapabilities.fullThreeRenderer ? 'preview' : sceneError?.type === type ? 'error' : readyType === type ? 'ready' : 'loading';
 
   const responder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -65,8 +77,8 @@ export function GuitarViewport({ type, mode, note, quality, showTarget, practice
   }), [mode, rotation.x, rotation.y, zoom]);
 
   const accessibilityLabel = describeGuitarViewport(type, note, chord);
-  return <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} accessibilityHint="Görsel 3D alan. Tel ve perde seçimleri yakındaki erişilebilir kontrollerle değiştirilebilir." style={styles.root} {...responder.panHandlers}>
-    <GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} chord={chord} reduceMotion={reduceMotion} onReady={onReady} onError={onError} />
+  return <View accessible accessibilityRole="image" accessibilityLabel={runtimeCapabilities.fullThreeRenderer ? accessibilityLabel : 'Expo Go 3D gitar önizlemesi kapalı'} accessibilityHint={runtimeCapabilities.fullThreeRenderer ? 'Görsel 3D alan. Tel ve perde seçimleri yakındaki erişilebilir kontrollerle değiştirilebilir.' : 'Tam 3D görünüm geliştirme veya üretim derlemesinde kullanılabilir.'} style={styles.root} {...responder.panHandlers}>
+    {runtimeCapabilities.fullThreeRenderer ? <RendererBoundary resetKey={type} onError={onError}><Suspense fallback={null}><GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} chord={chord} reduceMotion={reduceMotion} onReady={onReady} onError={onError} /></Suspense></RendererBoundary> : <View style={styles.preview}><Box size={42} color={colors.cyan} /><AppText variant="h3">Expo Go önizlemesi</AppText><AppText style={styles.previewCopy}>3D gitar bu önizlemede güvenli biçimde kapalı. Gerçek model, geliştirme veya üretim derlemesinde açılır.</AppText></View>}
     {status === 'loading' ? <View accessibilityRole="progressbar" accessibilityLabel="3D gitar yükleniyor" pointerEvents="none" style={styles.state}><ActivityIndicator color={colors.violetBright} size="large" /><AppText variant="label">3D gitar yükleniyor…</AppText></View> : null}
     {status === 'error' ? <View accessibilityRole="alert" accessibilityLiveRegion="assertive" pointerEvents="none" style={styles.state}><AlertTriangle color={colors.gold} size={28} /><AppText variant="h3">3D model açılamadı</AppText><AppText variant="caption" style={styles.error}>3D görünüm devre dışı. {sceneError?.message}</AppText></View> : null}
     {status === 'ready' ? <View pointerEvents="none" style={styles.badge}><Box size={14} color={colors.cyan} /><AppText variant="caption" style={{ color: colors.cyan }}>CANLI 3D</AppText></View> : null}
@@ -80,4 +92,6 @@ const styles = StyleSheet.create({
   state: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.xl, backgroundColor: 'rgba(3,8,18,.72)' },
   error: { textAlign: 'center' },
   badge: { position: 'absolute', top: spacing.md, right: spacing.md, flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: radii.pill, borderWidth: 1, borderColor: `${colors.cyan}55`, backgroundColor: 'rgba(3,8,18,.78)', paddingHorizontal: spacing.sm, paddingVertical: 5 },
+  preview: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.xl, backgroundColor: colors.background },
+  previewCopy: { color: colors.textMuted, textAlign: 'center' },
 });

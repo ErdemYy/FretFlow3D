@@ -130,3 +130,16 @@ Physical-device lifecycle timing, layout, accessibility, performance, and native
 - deterministic Phase 10 tests, complete Phase 2–9 regression, dependency review, Expo Doctor, asset/audio validation, and non-OneDrive platform exports.
 
 Physical Android/iOS validation remains required for picker/sharing, accessibility services, large text, notches, landscape, GL/audio behavior, lifecycle cleanup, and performance. The deferred Expo Go crash was not investigated or changed.
+
+## Phase 11 — native runtime stabilization and device readiness implemented
+
+- traced the iPhone import failure to R3F 9.8.1's React 19.3 reconciler running against Expo SDK 57's React 19.2.3;
+- pinned R3F 9.7.0 and added an installed-bundle compatibility validator;
+- preserved the full native GLB renderer while lazy-loading it behind an official Expo Go distinction and honest Turkish preview state;
+- validated SDK 57 Expo Audio, PCM, picker, sharing, Expo GL, Metro, identifiers, microphone permissions, and CNG configuration;
+- added scalar slug and known-ID boundaries for lesson, practice, and catalog deep links plus a safe unknown-route screen;
+- linked the EAS project and exercised the Android development APK workflow from a non-OneDrive build copy;
+- reviewed 31 audit findings without incompatible Expo/RN/R3F downgrades or force fixes;
+- added platform, Expo Go, dependency-security, native, lifecycle, accessibility, and soak QA guidance.
+
+JavaScript bundles and cloud compilation remain distinct from physical-device validation. Real Android/iPhone testing is still required for GL, audio/microphone behavior, latency, routing, gestures, accessibility services, frame pacing, memory, thermal behavior, picker/sharing, and soak stability. Phase 12 is not started.

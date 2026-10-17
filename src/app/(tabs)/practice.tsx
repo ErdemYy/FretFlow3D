@@ -4,6 +4,7 @@ import { Gauge, Headphones, Pause, Play, Repeat2, RotateCcw, SkipBack, SkipForwa
 import { Pressable, StyleSheet, Switch, useWindowDimensions, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Typography';
+import { InvalidRouteState } from '@/components/navigation/InvalidRouteState';
 import { Chip } from '@/components/ui/Chip';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { GuitarViewport } from '@/features/guitar3d/GuitarViewport';
@@ -27,10 +28,12 @@ import type { ListeningEvidence, PracticeSessionRecord } from '@/features/progre
 import type { PracticeExercise } from '@/features/practice/types';
 import type { TempoTier } from '@/store/useAppStore';
 import { useAppStore } from '@/store/useAppStore';
+import { resolveKnownRouteId } from '@/features/navigation/routeParams';
 import { colors, radii, spacing } from '@/theme/tokens';
 
 const speeds: TempoTier[] = [0.5, 0.6, 0.75, 0.9, 1];
 const allPracticeExercises = [...practiceExercises, ...catalogItems.map((item) => item.exercise)];
+const practiceExerciseIds = new Set(allPracticeExercises.map((exercise) => exercise.id));
 type ViewMode = '3D Gitar' | 'TAB' | 'Bölünmüş';
 type PracticeMode = 'Rehberli Pratik' | 'Gitarımı Dinle (Beta)';
 const formatTime = (milliseconds: number) => `${Math.floor(Math.max(0, milliseconds) / 60000)}:${Math.floor((Math.max(0, milliseconds) % 60000) / 1000).toString().padStart(2, '0')}`;
@@ -152,8 +155,15 @@ function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: Pract
 }
 
 export default function PracticeScreen() {
-  const params = useLocalSearchParams<{ exerciseId?: string }>();
-  const [exerciseId, setExerciseId] = useState(params.exerciseId ?? allPracticeExercises[0].id);
+  const params = useLocalSearchParams<{ exerciseId?: string | string[] }>();
+  const resolved = resolveKnownRouteId(params.exerciseId, practiceExerciseIds);
+  if (resolved.status === 'invalid') return <InvalidRouteState title="Pratik bağlantısı geçersiz" />;
+  const initialExerciseId = resolved.status === 'missing' ? allPracticeExercises[0].id : resolved.id;
+  return <PracticeContent initialExerciseId={initialExerciseId} />;
+}
+
+function PracticeContent({ initialExerciseId }: { initialExerciseId: string }) {
+  const [exerciseId, setExerciseId] = useState(initialExerciseId);
   const [viewMode, setViewMode] = useState<ViewMode>('Bölünmüş');
   const [practiceMode, setPracticeMode] = useState<PracticeMode>('Rehberli Pratik');
   const exercise = allPracticeExercises.find((item) => item.id === exerciseId) ?? allPracticeExercises[0];

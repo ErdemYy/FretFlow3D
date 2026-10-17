@@ -54,6 +54,10 @@ The existing curriculum now has explicit prerequisites and deterministic Turkish
 
 Developer-only helpers now author the existing content contracts, and a cross-domain validator checks musical, catalog, curriculum, asset, prerequisite, guitar, TAB, and timing consistency. Settings provides explicit versioned progress JSON export/import using Expo SDK 57 file APIs, with validation, preview, confirmation, dedupe, unknown-ID handling, and single-step state replacement. Schema v6 adds reduced-motion preference while preserving prior data. Shared controls, compact layouts, live states, and the 3D viewport gained targeted accessibility semantics and alternatives. No physical-device functionality claim was made.
 
+### Phase 11 — native runtime stabilization and device readiness implemented
+
+The iPhone tunnel crash was traced to R3F 9.8.1 embedding a React 19.3 reconciler while Expo SDK 57 installs React 19.2.3. R3F is pinned to 9.7.0 with a runtime-matrix validator. Expo Go receives an honest 3D preview state without importing the native renderer; development and production builds retain the real GLB/Expo GL scene. External route IDs are validated, the EAS project is linked, and native QA boundaries are documented in `PHASE11_NATIVE_QA.md`.
+
 ## Current Architecture
 
 - Routing: Expo Router screens live in `src/app/`; `src/app/_layout.tsx` is the root layout and `src/app/(tabs)/_layout.tsx` defines the tab shell. `src/components/navigation/BottomNav.tsx` renders the custom bottom navigation.
@@ -61,6 +65,7 @@ Developer-only helpers now author the existing content contracts, and a cross-do
 - Application state: `src/store/useAppStore.ts` exposes the Zustand store for preferences plus versioned, bounded progress events; `progressSchema.ts` owns schema v6 sanitization and migration. `features/progress/backup.ts` owns the separate versioned interchange format and safe merge.
 - Learning domain: `src/features/learning/` owns chord contracts, transitions, exercise creation, curriculum, and prerequisite graph. `src/features/progress/` owns deterministic recommendations, review signals, statistics, summaries, and achievement derivation.
 - 3D layer: `src/features/guitar3d/GuitarViewport.tsx` owns native gestures and loading/error UI. `src/features/guitar3d/GuitarScene.tsx` owns the React Three Fiber canvas, GLTF scene, lights, camera interpolation, model lifecycle, and note target. `modelRegistry.ts`, `modelCalibration.ts`, `cameraPresets.ts`, and `types.ts` hold model metadata and scene configuration.
+- Runtime and navigation boundaries: `src/features/runtime/` uses `isRunningInExpoGo()` to isolate preview mode; `scripts/validate-runtime-compatibility.mjs` locks the reconciler matrix. `src/features/navigation/routeParams.ts`, `InvalidRouteState.tsx`, and `+not-found.tsx` reject unsafe external identifiers and unknown routes.
 - Fretboard mapping: `src/features/guitar3d/fretboardMapping.ts` is the shared authority for string/fret positions, standard-tuning MIDI, frequency, model transforms, handedness, and fretboard anchors. Both Studio and Practice consumers must reuse `mapFretboardPosition`.
 - Practice model: `src/features/practice/types.ts` defines `NoteEvent`, `PracticeExercise`, timeline status, and snapshots; `src/features/practice/exercises.ts` contains the validated demo exercises.
 - Timeline and event engine: `src/features/practice/engine/PracticeTimeline.ts` is the sole musical clock and the authoritative eligible wall-time counter. `usePracticeTimeline.ts` bridges it to React, while `validation.ts`, `noteAnimation.ts`, `metronome.ts`, and `tabModel.ts` provide deterministic validation and time-derived views.
@@ -90,7 +95,7 @@ Physical Android and iOS rendering and audio validation are not yet complete. Be
 
 ## Current validation boundary
 
-Phase 10 source work is automated-test and export validated, but Android/iOS picker/share, accessibility-service, lifecycle timing, layout, GL, and audio behavior remain open device gates. Treat live listening as experimental until a development build proves permission, PCM delivery, cleanup, pitch accuracy, latency compensation, echo behavior, and sustained performance. Do not reinterpret guided completion, recommendations, or experimental recognition as verified skill accuracy.
+Phase 11 source work is automated-test and export validated. Expo Go is not a full SDK 57 runtime target and intentionally does not start the 3D engine. Android/iOS picker/share, accessibility-service, lifecycle timing, layout, GL, and audio behavior remain open physical-device gates. Treat live listening as experimental until a development build proves permission, PCM delivery, cleanup, pitch accuracy, latency compensation, echo behavior, and sustained performance.
 
 ## Development Rules
 
@@ -107,7 +112,7 @@ Phase 10 source work is automated-test and export validated, but Android/iOS pic
 2. Confirm Graphify is available with `graphify --version`. The project integration is in `.codex/skills/graphify/`, and generated navigation data is in `graphify-out/`.
 3. Check for a pending semantic refresh with `graphify check-update .`. For a codebase question, start with `graphify query "<question>"`; use `graphify explain "<symbol>"` for a focused view and `graphify path "<A>" "<B>"` for a relationship. Verify conclusions in the actual source files.
 4. If indexed source or docs change, run `graphify update .`. Rebuild/export only when the report or interactive visualization needs regeneration.
-5. Before handoff, run `npm run test:phase10:all`, `npm run doctor`, and Android/iOS JavaScript exports from a non-OneDrive copy. Verify that exports list both production GLBs and 100 practice WAVs; a bundle containing only Expo Router assets is invalid. JavaScript export is not native validation.
+5. Before handoff, run `npm run test:phase11:all`, `npm run doctor`, and Android/iOS JavaScript exports from a non-OneDrive copy. Verify that exports list both production GLBs and 100 practice WAVs; a bundle containing only Expo Router assets is invalid. JavaScript export is not native validation.
 6. Treat physical-device Android/iOS validation as a separate release gate. Do not claim native rendering, performance, gesture, thermal, or audio-latency success from bundling alone.
 7. This checkout is under OneDrive and Metro omitted route/assets when files were reparse-point placeholders. Use a normal local clone/copy with `npm ci` for Android work.
-8. Follow `docs/PHASE9_LEARNING_INTELLIGENCE.md` for progress semantics, `docs/LISTENING_MODE_QA.md` for microphone device validation, and `docs/AUDIO_SAMPLE_BANKS.md` plus `docs/PHASE8B_AUDIO_PROVENANCE.json` for sample provenance. Do not begin Phase 10 without an explicit request.
+8. Follow `docs/PHASE11_NATIVE_QA.md` and the platform guides for native gates, `docs/LISTENING_MODE_QA.md` for microphone validation, and the Phase 8B provenance docs for samples. Do not begin Phase 12 without an explicit request.

@@ -8,6 +8,7 @@ import { Chip } from '@/components/ui/Chip';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { InvalidRouteState } from '@/components/navigation/InvalidRouteState';
 import { GuitarViewport } from '@/features/guitar3d/GuitarViewport';
 import { getGuitarCalibration } from '@/features/guitar3d/modelRegistry';
 import { mapFretboardPosition } from '@/features/guitar3d/fretboardMapping';
@@ -16,7 +17,8 @@ import { TabStrip } from '@/features/practice/components/TabStrip';
 import { usePracticeTimeline } from '@/features/practice/engine/usePracticeTimeline';
 import { getCurrentNoteEvent } from '@/features/practice/engine/noteAnimation';
 import type { NoteEvent } from '@/features/practice/types';
-import { getLesson, getPath } from '@/features/learning/curriculum';
+import { getPath, lessons } from '@/features/learning/curriculum';
+import { resolveKnownRouteId } from '@/features/navigation/routeParams';
 import { getChord } from '@/features/learning/chords';
 import { getTransition } from '@/features/learning/transitions';
 import { toDateKey } from '@/features/progress/learningIntelligence';
@@ -26,9 +28,18 @@ import { colors, radii, spacing } from '@/theme/tokens';
 
 type ViewMode = '3D Gitar' | 'TAB' | 'Bölünmüş';
 const tiers: TempoTier[] = [0.5, 0.6, 0.75, 0.9, 1];
+const lessonIds = new Set(lessons.map((lesson) => lesson.id));
 
 export default function LessonScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>(); const lesson = getLesson(id); const path = getPath(lesson.pathId);
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const resolved = resolveKnownRouteId(id, lessonIds);
+  if (resolved.status === 'invalid') return <InvalidRouteState title="Ders bağlantısı geçersiz" />;
+  const lesson = resolved.status === 'missing' ? lessons[0] : lessons.find((item) => item.id === resolved.id)!;
+  return <LessonContent lesson={lesson} />;
+}
+
+function LessonContent({ lesson }: { lesson: (typeof lessons)[number] }) {
+  const path = getPath(lesson.pathId);
   const quality = useAppStore((state) => state.graphicsQuality); const leftHanded = useAppStore((state) => state.leftHanded); const volume = useAppStore((state) => state.audioVolume); const metronome = useAppStore((state) => state.metronome);
   const storedStep = useAppStore((state) => state.lessonSteps[lesson.id] ?? 0); const openLesson = useAppStore((state) => state.openLesson); const setLessonStep = useAppStore((state) => state.setLessonStep); const completeLesson = useAppStore((state) => state.completeLesson); const completedLessons = useAppStore((state) => state.completedLessons);
   const tempo = useAppStore((state) => state.selectedTempoTier); const setTempo = useAppStore((state) => state.setTempoTier); const completeTempo = useAppStore((state) => state.completeTempoTier);

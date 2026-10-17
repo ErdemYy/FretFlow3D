@@ -9,8 +9,8 @@ This guide covers a real Android development build. A Metro export is useful for
 - Development client: `expo-dev-client`
 - EAS profile: `development` in `eas.json`, internal-distribution APK
 - Orientation: `default` (portrait and landscape are both test targets)
-- Audio: playback only; microphone, recording, and background playback are disabled
-- Android permission resolved by Expo config: `android.permission.MODIFY_AUDIO_SETTINGS`
+- Audio: offline playback plus optional foreground-only microphone PCM; background playback and recording are disabled
+- Android permissions resolved by Expo config: `android.permission.RECORD_AUDIO` and `android.permission.MODIFY_AUDIO_SETTINGS`
 - Runtime models: the production acoustic/electric GLBs registered in `modelRegistry.ts`
 
 ## Important Windows and OneDrive prerequisite
@@ -211,8 +211,8 @@ Memory before/after:
 Workaround:
 ```
 
-## Phase 5 execution status
+## Phase 11 execution status
 
-Performed on the development workstation: TypeScript, ESLint, Phase 2–4 automated suites, GLB validation, Expo Doctor, Expo config resolution, and an Android JavaScript export from a non-OneDrive diagnostic copy. That export contained 3,751 modules and 90 assets, including both production GLBs and all 38 practice WAVs.
+The EAS project is linked as `@erdem0w/fretflow-3d`. Phase 11 Android development build `fd3dab44-f16b-4e17-8880-9a19e72b3b3b` completed successfully from `C:\Temp\FretFlow3D-phase11-20261017`, outside OneDrive, and produced an internal APK. The workstation still has no local Android SDK, ADB, or Java, so local compilation and installation were not possible. The durable build page is linked from `PHASE11_NATIVE_QA.md`.
 
-Pending: APK/AAB creation, installation, native Expo GL presentation, touch/rotation behavior, audio latency/routing, frame pacing, GPU/memory/thermal profiling, and the full device checklist. The workstation had no Android SDK, ADB, or Java and EAS CLI was not authenticated.
+Pending until observed on hardware: installation, native Expo GL presentation, touch/rotation behavior, microphone PCM, pitch behavior, audio latency/routing, frame pacing, GPU/memory/thermal profiling, accessibility services, and the full checklist. A cloud build or JS export is not a physical-device result.
