@@ -48,8 +48,12 @@ export class ListeningSessionController {
     this.running = false;
     this.processing = false;
     this.onset.reset();
-    try { await this.adapter.stop(); }
-    finally { this.publish(initialState); }
+    try {
+      await this.adapter.stop();
+      this.publish(initialState);
+    } catch {
+      this.publish({ ...initialState, status: 'error', errorMessage: 'Mikrofon güvenli biçimde kapatılamadı. Uygulamayı yeniden açmadan önce sistem mikrofon göstergesini kontrol et.' });
+    }
   }
 
   private consume(buffer: Parameters<MicrophoneInputAdapter['start']>[0] extends (value: infer T) => void ? T : never) {

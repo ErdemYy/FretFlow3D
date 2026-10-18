@@ -41,8 +41,8 @@ for (const lesson of lessons) {
   assert.equal(Math.max(0, Math.min(lesson.steps.length - 1, lesson.steps.length)), lesson.steps.length - 1, 'Sonraki adım üst sınırı korunmalı');
 }
 
-const migrated = migrateAppState({ favorites: ['c', 'c', 7], audioVolume: 5, practiceDurationSeconds: -2, selectedTempoTier: 0.9, completedTempoTiers: [0.5, 0.9, 3], lessonSteps: { good: 2, bad: -1 } });
-assert.deepEqual(migrated.favorites, ['c']); assert.equal(migrated.audioVolume, 1); assert.equal(migrated.practiceDurationSeconds, 0); assert.equal(migrated.selectedTempoTier, 0.9); assert.deepEqual(migrated.completedTempoTiers, [0.5, 0.9]); assert.deepEqual(migrated.lessonSteps, { good: 2 });
+const migrated = migrateAppState({ favorites: ['c', 'c', 7], audioVolume: 5, practiceDurationSeconds: -2, selectedTempoTier: 0.9, completedTempoTiers: [0.5, 0.9, 3], lessonSteps: { 'guitar-anatomy': 2, unknown: 2, bad: -1 } });
+assert.deepEqual(migrated.favorites, ['c']); assert.equal(migrated.audioVolume, 1); assert.equal(migrated.practiceDurationSeconds, 0); assert.equal(migrated.selectedTempoTier, 0.9); assert.deepEqual(migrated.completedTempoTiers, [0.5, 0.9]); assert.deepEqual(migrated.lessonSteps, { 'guitar-anatomy': 2 });
 assert.deepEqual(migrateAppState(JSON.parse(JSON.stringify(migrated))), migrated, 'İlerleme JSON serileştirmesinde korunmalı');
 
 const transitionLesson = lessons.find((item) => item.transitionId === 'am-c')!;

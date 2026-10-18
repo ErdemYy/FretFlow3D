@@ -1,6 +1,6 @@
 # Dependency Security Review
 
-Audit date: 2026-10-17. Commands: `npm audit` and `npm audit --omit=dev`.
+Audit date: 2026-10-18. Commands: `npm audit --json`, `npm audit --omit=dev --json`, package reachability/source inspection, Expo dependency compatibility, and Expo Doctor.
 
 | Scope | Moderate | High | Critical |
 | --- | ---: | ---: | ---: |
@@ -18,4 +18,6 @@ The production count does not mean all findings execute inside the shipped Herme
 - `@expo/ngrok` contributes a development-only UUID finding. Its uncommitted addition belongs to the user and is deliberately excluded from the Phase 11 commit.
 - Reported transitive families include `braces`, `node-forge`, `decode-uri-component`/query parsing, and legacy `uuid`. Track their upstream Expo/React Native releases rather than forcing incompatible replacements. Advisories: [braces](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm), [node-forge](https://github.com/advisories/GHSA-86w9-cpqp-85rv), [decode-uri-component](https://github.com/advisories/GHSA-vcc3-ghjq-m6fr), and [uuid](https://github.com/advisories/GHSA-w5hq-g745-h8pq).
 
-No `npm audit fix --force` was run and no incompatible downgrade was accepted. Re-run both audits during SDK upgrades and prefer verified Expo-compatible package releases. Security-sensitive backup input still passes schema validation and a confirmation preview before one-step store replacement.
+The detailed advisory-by-advisory reachability, compatible-fix decision, and residual-risk register is maintained in `SECURITY_TRIAGE.md`. Four underlying advisories account for npm's repeated dependent-package records: `braces`, `node-forge`, `decode-uri-component`, and `uuid`.
+
+No `npm audit fix --force` was run and no incompatible downgrade, unsupported override, or cross-SDK package was accepted. Phase 14 instead strengthens the application boundary: backup input is size-capped, deeply validated, previewed, content-filtered, deduplicated, and merged without duration inflation. Re-run both audits before signing/release and during the next supported SDK upgrade.

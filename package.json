@@ -78,7 +78,9 @@
     "test:phase12": "tsx src/features/onboarding/onboardingExperience.test.ts && node scripts/validate-phase12.mjs",
     "test:phase12:all": "npm run test:phase11:all && npm run test:phase12",
     "test:phase13": "tsx src/features/content/phase13Curriculum.test.ts",
-    "test:phase13:all": "npm run test:phase12:all && npm run test:phase13"
+    "test:phase13:all": "npm run test:phase12:all && npm run test:phase13",
+    "test:phase14": "tsx src/features/stability/phase14Stability.test.ts && tsx src/features/progress/progressBackup.test.ts && tsx src/features/practice/audio/audioFoundation.test.ts && tsx src/features/listening/listeningEngine.test.ts",
+    "test:phase14:all": "npm run test:phase13:all && npm run test:phase14"
   },
   "private": true
 }

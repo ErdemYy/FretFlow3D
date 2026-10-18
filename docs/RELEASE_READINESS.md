@@ -1,12 +1,15 @@
 # Release Readiness
 
-## Phase 12 source readiness
+## Phase 14 source readiness
 
 - First-launch onboarding, persistence, Skip/completion, and Settings revisit implemented.
 - Shared pressed/disabled states and targeted accessibility semantics implemented.
 - Privacy explanation, user-initiated backup boundary, and confirmed learning-data clearing implemented.
 - App name, icon, adaptive icon, monochrome icon, favicon, package/bundle identifiers, scheme, dark appearance, and Turkish microphone purpose string audited in Expo config.
 - No new runtime dependency or unverified third-party asset was added.
+- Lesson prerequisites are enforced at route and store boundaries; persisted guitar choice is honored end to end.
+- Backup validation, unknown-content filtering, duplicate protection, audio/listening failure states, and pooled cleanup are hardened.
+- Residual dependency risks and release blockers are recorded in `SECURITY_TRIAGE.md` and `RELEASE_BLOCKERS.md`.
 
 ## Performance evidence
 
@@ -14,7 +17,7 @@ Settings previously subscribed to the complete Zustand store and therefore re-re
 
 ## Automated release gate
 
-Run `npm run test:phase12:all`, `npm run doctor`, `npm run validate:assets`, recorded-bank validation, `npm audit`, `git diff --check`, and Android/iOS JavaScript exports from a normal non-OneDrive copy. Confirm both production GLBs and all packaged practice WAV files appear in the export.
+Run `npm run test:phase14:all`, `npm run doctor`, `npm run validate:assets`, recorded-bank validation, both npm audits, `git diff --check`, and Android/iOS JavaScript exports from a normal non-OneDrive copy. Confirm both production GLBs and all packaged practice WAV files appear in the export.
 
 Phase 12 evidence: the complete Phase 2–12 chain passed; Expo Doctor passed 21/21; Android exported 3,852 modules, 152 assets, and an 8.1 MB Hermes bundle; iOS exported 3,769 modules, 148 assets, and a 7.9 MB Hermes bundle. Both exports included the acoustic/electric production GLBs and 100 practice WAVs. These are bundle results, not native-device results.
 

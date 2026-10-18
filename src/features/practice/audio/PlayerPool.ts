@@ -43,8 +43,12 @@ export class PlayerPool<TPlayer extends RemovablePlayer> {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    this.slots.forEach((slots) => slots.forEach(({ player }) => player.remove()));
-    this.slots.clear(); this.entries.clear(); this.keyLastTriggered.clear();
+    this.slots.forEach((slots) => slots.forEach(({ player }) => {
+      try { player.remove(); } catch { /* Continue releasing every remaining native player. */ }
+    }));
+    this.slots.clear();
+    this.entries.clear();
+    this.keyLastTriggered.clear();
   }
 
   private getOrCreateSlots(key: string) {

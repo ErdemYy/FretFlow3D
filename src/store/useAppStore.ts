@@ -6,6 +6,7 @@ import type { GraphicsQuality } from '@/features/guitar3d/types';
 import { DEFAULT_CALIBRATION, type CalibrationSettings } from '@/features/listening/types';
 import { appendPracticeSession, deriveAchievements } from '@/features/progress/learningIntelligence';
 import { clampOnboardingStep, completionPatch, skipPatch } from '@/features/onboarding/model';
+import { addCompletedLesson } from '@/features/learning/access';
 import type { AchievementRecord, DailyPracticeSummary, LearningGoal, PracticeSessionInput, PracticeSessionRecord } from '@/features/progress/types';
 import { clearLearningProgress, migrateAppState, STORAGE_VERSION, type GuidedPracticeRecord, type PersistedState, type SkillLevel, type TempoTier } from './progressSchema';
 export type { SkillLevel, TempoTier } from './progressSchema';
@@ -42,7 +43,8 @@ export const useAppStore = create<AppState>()(persist((set) => ({
   openLesson: (id) => set((state) => ({ lastOpenedLessonId: id, startedLessons: state.startedLessons.includes(id) ? state.startedLessons : [...state.startedLessons, id] })),
   setLessonStep: (id, step) => set((state) => ({ lessonSteps: { ...state.lessonSteps, [id]: Math.max(0, Math.round(step)) }, lastOpenedLessonId: id, startedLessons: state.startedLessons.includes(id) ? state.startedLessons : [...state.startedLessons, id] })),
   completeLesson: (id, durationSeconds) => set((state) => {
-    const completedLessons = state.completedLessons.includes(id) ? state.completedLessons : [...state.completedLessons, id];
+    const completedLessons = addCompletedLesson(id, state.completedLessons);
+    if (completedLessons === state.completedLessons) return state;
     const now = new Date().toISOString();
     return { completedLessons, achievements: deriveAchievements(completedLessons, state.practiceSessions, state.achievements, now), recentGuidedPractice: durationSeconds > 0 ? [{ id: `${id}-${Date.now()}`, lessonId: id, completedAt: now, durationSeconds: Math.max(0, Math.round(durationSeconds)) }, ...state.recentGuidedPractice].slice(0, 8) : state.recentGuidedPractice };
   }),

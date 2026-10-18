@@ -70,6 +70,16 @@ assert.ok(layerPool.acquire('soft', 0, 100, 'midi-52'));
 assert.equal(layerPool.acquire('hard', 10, 100, 'midi-52'), null, 'Katman değişimi aynı notanın retrigger korumasını aşmamalı.');
 layerPool.dispose();
 
+let resilientRemovals = 0;
+const resilientPool = new PlayerPool([
+  { key: 'throws', voices: 1, create: () => ({ remove: () => { resilientRemovals += 1; throw new Error('native cleanup failed'); } }) },
+  { key: 'continues', voices: 1, create: () => ({ remove: () => { resilientRemovals += 1; } }) },
+]);
+resilientPool.acquire('throws', 0, 1);
+resilientPool.acquire('continues', 0, 1);
+resilientPool.dispose();
+assert.equal(resilientRemovals, 2, 'Bir native temizleme hatası kalan oynatıcıların serbest bırakılmasını engellememeli.');
+
 const notes: NoteEvent[] = [
   { id: 's1', startMs: 0, durationMs: 200, string: 1, fret: 0, midi: 64, velocity: 0.8 },
   { id: 's3', startMs: 0, durationMs: 200, string: 3, fret: 0, midi: 55, velocity: 0.8 },

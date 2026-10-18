@@ -114,6 +114,14 @@ async function controllerTests() {
   await controller.stop();
   assert.equal(granted.stopped, 2, 'Oturum temizliği adaptörü durdurmalı');
   assert.equal(granted.listener, null, 'Temizlik PCM dinleyicisini bırakmalı');
+
+  const failingStop = new FakeAdapter('granted');
+  failingStop.stop = () => { throw new Error('native stop failed'); };
+  let stopError = '';
+  const failingController = new ListeningSessionController(failingStop, calibration, (state) => { stopError = state.errorMessage ?? ''; });
+  await failingController.start();
+  await failingController.stop();
+  assert.ok(stopError.includes('Mikrofon güvenli biçimde kapatılamadı'), 'Native stop hatası reddedilen Promise yerine güvenli Türkçe durum üretmeli');
 }
 
 void controllerTests().then(() => console.log('Listening engine tests passed.'));

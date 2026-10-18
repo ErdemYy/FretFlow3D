@@ -164,3 +164,15 @@ Physical Android/iOS layout, accessibility-service, persistence, GL/audio/microp
 - added exact scope, musical correctness, prerequisite-cycle, catalog association, and migration compatibility tests.
 
 Physical-device teaching UX, audio quality, timing feel, accessibility, rendering, memory, and thermal behavior remain unverified. Completion is still guided self-reporting rather than measured playing accuracy.
+
+## Phase 14 — security and end-to-end stability hardening implemented
+
+- enforced lesson prerequisites at route and state boundaries without invalidating historical completions;
+- preserved the user's acoustic/electric preference consistently across Lesson, Practice, audio, calibration, and 3D;
+- deeply validated bounded backups, filtered unknown content, deduplicated sessions, and prevented repeated-import duration inflation;
+- made missing audio, player cleanup, and listening shutdown failures safe and user-visible;
+- added production-corpus learning integrity, recommendation, TAB/mapping, timeline, idempotency, migration, backup, audio, and listening tests;
+- performed advisory reachability triage without incompatible SDK downgrades or forced fixes;
+- documented the remaining signing, deep-link, native integration, and physical-device release blockers.
+
+Physical Android/iOS GL, audio, microphone, latency, accessibility-service, picker/share, memory, thermal, and soak testing remain mandatory. Native compilation and store submission are not claimed by this source phase.

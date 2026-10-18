@@ -3,7 +3,7 @@ import { getChord } from '@/features/learning/chords';
 import { mapFretboardPosition } from '@/features/guitar3d/fretboardMapping';
 import { guitarCalibrations } from '@/features/guitar3d/modelCalibration';
 import { migrateAppState } from '@/store/progressSchema';
-import { createProgressBackup, mergeProgressBackup, parseProgressBackup, previewProgressImport, ProgressBackupError, validateProgressBackup } from './backup';
+import { createProgressBackup, MAX_PROGRESS_BACKUP_JSON_CHARS, mergeProgressBackup, parseProgressBackup, previewProgressImport, ProgressBackupError, validateProgressBackup } from './backup';
 import type { PracticeSessionRecord } from './types';
 
 const assert = {
@@ -29,11 +29,25 @@ const unknownBackup = { ...backup, data: { ...backup.data, completedLessons: ['m
 const unknownPreview = previewProgressImport(state, unknownBackup);
 assert.ok(unknownPreview.unknownContentIds.includes('missing-lesson')); assert.ok(unknownPreview.unknownContentIds.includes('retired-exercise'));
 const unknownMerged = mergeProgressBackup(state, unknownPreview);
-assert.ok(!unknownMerged.completedLessons.includes('missing-lesson')); assert.equal(unknownMerged.practiceSessions.find((item) => item.id === 'backup-session-2')?.lessonId, null);
+assert.ok(!unknownMerged.completedLessons.includes('missing-lesson')); assert.ok(!unknownMerged.practiceSessions.some((item) => item.id === 'backup-session-2'), 'Bilinmeyen egzersiz oturumu içe alınmamalı');
 
 assert.throws(() => parseProgressBackup('{broken'), ProgressBackupError);
 assert.ok(validateProgressBackup({ ...backup, version: 999 }).some((issue) => issue.includes('desteklenmiyor')));
+assert.ok(validateProgressBackup({ ...backup, data: { ...backup.data, preferences: {} } }).some((issue) => issue.includes('preferences')), 'Eksik tercihler birleşme aşamasından önce reddedilmeli');
+assert.ok(validateProgressBackup({ ...backup, data: { ...backup.data, learningGoals: ['sahte-hedef'] } }).some((issue) => issue.includes('learningGoals')));
+assert.ok(validateProgressBackup({ ...backup, data: { ...backup.data, dailyPracticeSummaries: [{ dateKey: '2026-10-17', activeSeconds: -1, sessionCount: 1 }] } }).some((issue) => issue.includes('dailyPracticeSummaries')));
+assert.ok(validateProgressBackup({ ...backup, data: { ...backup.data, achievements: [{ id: 'sahte-başarım', awardedAt: backup.exportedAt }] } }).some((issue) => issue.includes('achievements')));
+assert.ok(validateProgressBackup({ ...backup, data: { ...backup.data, preferences: { ...backup.data.preferences, listeningCalibration: { ...backup.data.preferences.listeningCalibration, latencyOffsetMs: Number.NaN } } } }).some((issue) => issue.includes('listeningCalibration')));
+assert.ok(validateProgressBackup({ ...backup, data: { ...backup.data, practiceSessions: [{ ...session, listeningEvidence: { confidentObservations: -1, matchedNotes: 0, differentNotes: 0 } }] } }).some((issue) => issue.includes('practiceSessions')));
+assert.throws(() => parseProgressBackup(' '.repeat(MAX_PROGRESS_BACKUP_JSON_CHARS + 1)), ProgressBackupError);
 const before = JSON.stringify(state); try { parseProgressBackup('{broken'); } catch { /* current state remains untouched */ } assert.equal(JSON.stringify(state), before, 'Geçersiz dosya mevcut durumu değiştirmemeli');
+
+const secondSession = { ...session, id: 'backup-session-2', activeSeconds: 45 };
+const successiveBackup = createProgressBackup(migrateAppState({ ...state, practiceSessions: [session, secondSession], practiceDurationSeconds: 135 }));
+const mergedOnce = mergeProgressBackup(state, previewProgressImport(state, successiveBackup));
+const mergedTwice = mergeProgressBackup(mergedOnce, previewProgressImport(mergedOnce, successiveBackup));
+assert.equal(mergedOnce.practiceSessions.length, 2); assert.equal(mergedTwice.practiceSessions.length, 2, 'Ardışık içe aktarımlar oturumları çoğaltmamalı');
+assert.equal(mergedTwice.practiceDurationSeconds, mergedOnce.practiceDurationSeconds, 'Ardışık içe aktarımlar toplam süreyi şişirmemeli');
 
 const migrationFixtures = [
   { guitarType: 'Elektro', audioVolume: 0.4 },

@@ -66,6 +66,10 @@ New installs now enter a resumable Turkish onboarding route protected by hydrate
 
 The same five learning paths now contain 33 lessons, up from 17. Twenty new searchable catalog entries and sixteen lesson exercises bring the validated total from 27 to 63 exercises. All new content is original, uses existing authoring/contracts, follows a cycle-free prerequisite graph, and integrates automatically with Home, Lessons, recommendations, review, Songs, Practice, progress, and backups. Historical IDs and user progress are preserved. See `PHASE13_CURRICULUM_QA.md`.
 
+### Phase 14 — security and end-to-end stability hardening implemented
+
+Lesson prerequisites now hold at both route and store boundaries, and Lesson/Practice consistently honor the persisted guitar selection. Progress backups have a pre-parse size cap, deep nested validation, known-content filtering, duplicate protection, and idempotent duration merge. Audio/sample and microphone cleanup failures become safe Turkish states, while player disposal continues after individual native failures. The production 33-lesson/28-catalog/63-exercise corpus is covered by new cross-feature stability tests. See `SECURITY_TRIAGE.md`, `RELEASE_BLOCKERS.md`, and `PHASE14_STABILITY_QA.md`.
+
 ## Current Architecture
 
 - Routing: Expo Router screens live in `src/app/`; `src/app/_layout.tsx` is the root layout and `src/app/(tabs)/_layout.tsx` defines the tab shell. `src/components/navigation/BottomNav.tsx` renders the custom bottom navigation.
@@ -103,7 +107,7 @@ Physical Android and iOS rendering and audio validation are not yet complete. Be
 
 ## Current validation boundary
 
-Phase 13 source work expands the original curriculum to 33 lessons, 28 catalog items, and 63 total exercises while preserving historical IDs and progress milestones. The full Phase 2–13 test chain, Expo Doctor, dependency compatibility check, and clean Android/iOS JavaScript exports pass. Expo Go is not a full SDK 57 runtime target and intentionally does not start the 3D engine. Android/iOS onboarding layout/persistence, picker/share, accessibility-service, lifecycle timing, GL, audio, microphone, memory, and thermal behavior remain open physical-device gates. Treat live listening as experimental until a development build proves permission, PCM delivery, cleanup, pitch accuracy, latency compensation, echo behavior, and sustained performance.
+Phase 14 hardens learning integrity, backup recovery, audio/listening failure handling, and dependency risk documentation without changing the 33 lessons, 28 catalog items, or 63 exercises. The complete Phase 2–14 chain, Expo Doctor, dependency compatibility, audits, and clean Android/iOS JavaScript exports are the required source gates. Expo Go is not a full SDK 57 runtime target and intentionally does not start the 3D engine. Native compilation and Android/iOS layout/persistence, picker/share, accessibility-service, lifecycle timing, GL, audio, microphone, memory, and thermal behavior remain open physical-device gates. Treat live listening as experimental until a development build proves permission, PCM delivery, cleanup, pitch accuracy, latency compensation, echo behavior, and sustained performance.
 
 ## Development Rules
 
@@ -120,7 +124,7 @@ Phase 13 source work expands the original curriculum to 33 lessons, 28 catalog i
 2. Confirm Graphify is available with `graphify --version`. The project integration is in `.codex/skills/graphify/`, and generated navigation data is in `graphify-out/`.
 3. Check for a pending semantic refresh with `graphify check-update .`. For a codebase question, start with `graphify query "<question>"`; use `graphify explain "<symbol>"` for a focused view and `graphify path "<A>" "<B>"` for a relationship. Verify conclusions in the actual source files.
 4. If indexed source or docs change, run `graphify update .`. Rebuild/export only when the report or interactive visualization needs regeneration.
-5. Before handoff, run `npm run test:phase13:all`, `npm run doctor`, and Android/iOS JavaScript exports from a non-OneDrive copy. Verify that exports list both production GLBs and 100 practice WAVs; a bundle containing only Expo Router assets is invalid. JavaScript export is not native validation.
+5. Before handoff, run `npm run test:phase14:all`, `npm run doctor`, both npm audits, and Android/iOS JavaScript exports from a non-OneDrive copy. Verify that exports list both production GLBs and 100 practice WAVs; a bundle containing only Expo Router assets is invalid. JavaScript export is not native validation.
 6. Treat physical-device Android/iOS validation as a separate release gate. Do not claim native rendering, performance, gesture, thermal, or audio-latency success from bundling alone.
 7. This checkout is under OneDrive and Metro omitted route/assets when files were reparse-point placeholders. Use a normal local clone/copy with `npm ci` for Android work.
-8. Follow `docs/PHASE11_NATIVE_QA.md` and the platform guides for native gates, `docs/LISTENING_MODE_QA.md` for microphone validation, and the Phase 8B provenance docs for samples. Do not begin Phase 12 without an explicit request.
+8. Follow `docs/RELEASE_BLOCKERS.md`, `docs/PHASE11_NATIVE_QA.md`, and the platform guides for native gates, `docs/LISTENING_MODE_QA.md` for microphone validation, and the Phase 8B provenance docs for samples. Do not begin Phase 15 without an explicit request.

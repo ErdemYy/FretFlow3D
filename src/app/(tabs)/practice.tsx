@@ -50,12 +50,12 @@ function TimelineScrubber({ currentMs, durationMs, onSeek }: { currentMs: number
 function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: PracticeExercise; viewMode: ViewMode; practiceMode: PracticeMode }) {
   const { width, height } = useWindowDimensions(); const landscape = width > height;
   const quality = useAppStore((state) => state.graphicsQuality);
+  const guitarType = useAppStore((state) => state.guitarType);
   const leftHanded = useAppStore((state) => state.leftHanded);
   const volume = useAppStore((state) => state.audioVolume);
   const cycleAudioVolume = useAppStore((state) => state.cycleAudioVolume);
   const metronome = useAppStore((state) => state.metronome);
   const toggleMetronome = useAppStore((state) => state.toggleMetronome);
-  const setGuitarType = useAppStore((state) => state.setGuitarType);
   const selectedTempoTier = useAppStore((state) => state.selectedTempoTier);
   const setTempoTier = useAppStore((state) => state.setTempoTier);
   const completeTempoTier = useAppStore((state) => state.completeTempoTier);
@@ -79,14 +79,13 @@ function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: Pract
   const matcher = useRef(new ListeningPracticeMatcher());
   const matcherCycle = useRef(0);
   const listening = useListeningSession(listeningCalibration);
-  const { playNote, playMetronome } = usePracticeAudio(exercise.guitar, volume);
+  const { playNote, playMetronome, errorMessage: audioError } = usePracticeAudio(guitarType, volume);
   const onNotes = useCallback((notes: PracticeExercise['notes']) => { if (guidedAudio) notes.forEach((note) => playNote(note.midi, note.velocity)); }, [guidedAudio, playNote]);
   const timeline = usePracticeTimeline({ exercise, metronome, onNotes, onBeat: playMetronome });
   const { snapshot, getTimelineSnapshot } = timeline;
   const setTimelineSpeed = timeline.setSpeed;
-  const calibration = getGuitarCalibration(exercise.guitar);
+  const calibration = getGuitarCalibration(guitarType);
 
-  useEffect(() => setGuitarType(exercise.guitar), [exercise.guitar, setGuitarType]);
   useEffect(() => { sessionId.current = `${exercise.id}-${Date.now()}`; }, [exercise.id]);
   useEffect(() => { setTimelineSpeed(selectedTempoTier); }, [selectedTempoTier, setTimelineSpeed]);
   useEffect(() => { matcher.current.reset(); matcherCycle.current = snapshot.cycle; }, [exercise.id, snapshot.cycle]);
@@ -130,14 +129,14 @@ function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: Pract
   return <>
     <View style={[styles.session, landscape && styles.sessionLandscape]}>
       {viewMode !== 'TAB' ? <View style={[styles.viewer, landscape && styles.viewerLandscape]}>
-        <GuitarViewport key={resetSignal} type={exercise.guitar} mode="Pratik" note={selectedNote} quality={quality} showTarget={false} practiceNotes={exercise.notes} getMusicalTime={timeline.getMusicalTime} leftHanded={leftHanded} />
+        <GuitarViewport key={resetSignal} type={guitarType} mode="Pratik" note={selectedNote} quality={quality} showTarget={false} practiceNotes={exercise.notes} getMusicalTime={timeline.getMusicalTime} leftHanded={leftHanded} />
         <Pressable accessibilityRole="button" accessibilityLabel="3D kamera görünümünü sıfırla" style={styles.reset} onPress={() => setResetSignal((value) => value + 1)}><RotateCcw size={17} color={colors.text} /><AppText variant="caption">Kamera</AppText></Pressable>
         <View pointerEvents="none" style={styles.upcoming}><AppText variant="caption">Sıradaki</AppText>{upcoming.length ? upcoming.map((note) => <AppText key={note.id} variant="label" style={note.startMs === upcoming[0].startMs ? styles.nextActive : undefined}>{midiToTurkishNoteName(note.midi)} · T{note.string}/P{note.fret}</AppText>) : <AppText variant="label">Tamamlandı</AppText>}</View>
         {snapshot.countdownValue ? <View pointerEvents="none" style={styles.countdown}><AppText variant="display">{snapshot.countdownValue}</AppText><AppText variant="caption">Hazır ol</AppText></View> : null}
         {snapshot.status === 'completed' ? <View pointerEvents="none" style={styles.complete}><AppText variant="h2">Egzersiz tamamlandı</AppText><AppText variant="caption">Tekrar oynatabilir veya başka bir çalışma seçebilirsin.</AppText></View> : null}
       </View> : null}
       <View style={[styles.sidePanel, landscape && styles.sidePanelLandscape]}>
-        <View><AppText variant="h2">{exercise.title}</AppText><AppText variant="caption">{exercise.subtitle} · {exercise.bpm} BPM · {exercise.guitar}</AppText></View>
+        <View><AppText variant="h2">{exercise.title}</AppText><AppText variant="caption">{exercise.subtitle} · {exercise.bpm} BPM · {guitarType}</AppText></View>
         <TimelineScrubber currentMs={snapshot.positionMs} durationMs={snapshot.durationMs} onSeek={timeline.seek} />
         <View style={styles.times}><AppText variant="caption">{formatTime(snapshot.positionMs)}</AppText><AppText variant="caption">{formatTime(snapshot.durationMs)}</AppText></View>
         <AppText variant="caption" style={styles.muted}>Aktif çalışma: {formatTime(snapshot.activeElapsedMs)} · tempo süreyi şişirmez</AppText>
@@ -148,6 +147,7 @@ function PracticeSession({ exercise, viewMode, practiceMode }: { exercise: Pract
         <View style={styles.eventStatus}><AppText variant="caption">Aktif nota</AppText><AppText variant="label">{active.map((note) => `${midiToTurkishNoteName(note.midi)} · ${note.string}. tel / ${note.fret}. perde`).join(' + ') || '—'}</AppText></View>
       </View>
     </View>
+    {audioError ? <GlassCard accessibilityRole="alert"><AppText style={styles.audioError}>{audioError}</AppText></GlassCard> : null}
     {practiceMode === 'Gitarımı Dinle (Beta)' ? <ListeningCard session={listening} calibration={listeningCalibration} onCalibrationChange={updateListeningCalibration} feedback={feedbackState?.cycle === snapshot.cycle ? feedbackState.value : listening.status === 'listening' && !listening.observation ? { kind: 'no-signal', label: 'Ses algılanamadı' } : null} /> : null}
     {summary ? <GlassCard accessibilityLiveRegion="polite" style={styles.summary}><AppText variant="label" style={styles.summaryEyebrow}>OTURUM ÖZETİ</AppText><AppText variant="h2">{summary.title}</AppText><AppText>{formatTime(summary.activeSeconds * 1000)} aktif çalışma · %{summary.speedPercent} hız</AppText><AppText variant="caption" style={styles.muted}>{summary.sectionsCovered.join(' · ')}</AppText>{summary.listeningCopy ? <AppText variant="caption" style={styles.listeningEvidence}>{summary.listeningCopy} Bu bir doğruluk yüzdesi değildir.</AppText> : null}{summary.nextLessonId ? <Pressable accessibilityRole="button" accessibilityLabel={`Sıradaki öneriyi aç: ${summary.nextLessonTitle}`} onPress={() => router.push({ pathname: '/lesson', params: { id: summary.nextLessonId! } })} style={styles.nextAction}><AppText variant="label">Sıradaki öneri: {summary.nextLessonTitle}</AppText><AppText variant="caption">Önerinin nedenini ders ekranında görebilirsin.</AppText></Pressable> : <AppText variant="caption">Erişilebilir tüm dersler tamamlandı.</AppText>}</GlassCard> : null}
     {viewMode !== '3D Gitar' ? <TabStrip notes={exercise.notes} currentMs={snapshot.positionMs} durationMs={snapshot.durationMs} onSeek={timeline.seek} /> : null}
@@ -171,7 +171,7 @@ function PracticeContent({ initialExerciseId }: { initialExerciseId: string }) {
 }
 
 const styles = StyleSheet.create({
-  muted: { color: colors.textMuted }, exerciseRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, session: { gap: spacing.md }, sessionLandscape: { flexDirection: 'row', alignItems: 'stretch' }, viewer: { height: 460, borderRadius: radii.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.background }, viewerLandscape: { flex: 1.55, minHeight: 360 }, sidePanel: { gap: spacing.md, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(7,17,31,.85)', padding: spacing.lg }, sidePanelLandscape: { flex: 1, justifyContent: 'center' },
+  muted: { color: colors.textMuted }, audioError: { color: colors.gold }, exerciseRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, session: { gap: spacing.md }, sessionLandscape: { flexDirection: 'row', alignItems: 'stretch' }, viewer: { height: 460, borderRadius: radii.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.background }, viewerLandscape: { flex: 1.55, minHeight: 360 }, sidePanel: { gap: spacing.md, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(7,17,31,.85)', padding: spacing.lg }, sidePanelLandscape: { flex: 1, justifyContent: 'center' },
   reset: { position: 'absolute', left: spacing.md, top: spacing.md, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: 'rgba(3,8,18,.86)', paddingHorizontal: spacing.md, paddingVertical: spacing.sm }, upcoming: { position: 'absolute', right: spacing.md, top: spacing.xl, minWidth: 126, maxWidth: '48%', gap: 2, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(3,8,18,.84)', padding: spacing.md }, nextActive: { color: colors.cyan },
   countdown: { position: 'absolute', alignSelf: 'center', top: '38%', width: 112, height: 112, borderRadius: 56, borderWidth: 2, borderColor: colors.violetBright, backgroundColor: 'rgba(3,8,18,.9)', alignItems: 'center', justifyContent: 'center', shadowColor: colors.violet, shadowOpacity: 0.9, shadowRadius: 20 }, complete: { position: 'absolute', left: spacing.xl, right: spacing.xl, bottom: spacing.xl, alignItems: 'center', gap: 4, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.gold, backgroundColor: 'rgba(3,8,18,.9)', padding: spacing.lg },
   scrubber: { height: 22, borderRadius: 11, justifyContent: 'center', backgroundColor: colors.surfaceBright, overflow: 'visible' }, progressFill: { height: 6, borderRadius: 3, backgroundColor: colors.violetBright }, progressThumb: { position: 'absolute', width: 18, height: 18, marginLeft: -9, borderRadius: 9, backgroundColor: colors.cyan, borderWidth: 2, borderColor: colors.white }, times: { flexDirection: 'row', justifyContent: 'space-between' }, playback: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md }, round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface }, playButton: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.violetBright, backgroundColor: `${colors.violet}80`, shadowColor: colors.violet, shadowOpacity: 0.8, shadowRadius: 14 },
