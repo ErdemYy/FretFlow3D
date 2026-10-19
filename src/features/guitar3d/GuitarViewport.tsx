@@ -5,7 +5,7 @@ import { AlertTriangle, Box } from 'lucide-react-native';
 import { AppText } from '@/components/ui/Typography';
 import { colors, radii, spacing } from '@/theme/tokens';
 import { getGuitarCalibration } from './modelRegistry';
-import type { GraphicsQuality, SelectedNote, StudioMode } from './types';
+import type { CameraView, GraphicsQuality, SelectedNote, StudioMode } from './types';
 import type { Chord, GuitarType } from '@/types';
 import type { NoteEvent } from '@/features/practice/types';
 import { useReduceMotion } from '@/features/accessibility/useReduceMotion';
@@ -34,6 +34,9 @@ interface GuitarViewportProps {
   getMusicalTime?: () => number;
   leftHanded?: boolean;
   chord?: Chord;
+  cameraView?: CameraView;
+  gesturesEnabled?: boolean;
+  onPreviewNote?: (note: SelectedNote) => void;
 }
 
 function touchDistance(touches: readonly { pageX: number; pageY: number }[]) {
@@ -41,7 +44,7 @@ function touchDistance(touches: readonly { pageX: number; pageY: number }[]) {
   return Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY);
 }
 
-export function GuitarViewport({ type, mode, note, quality, showTarget, practiceNotes, getMusicalTime, leftHanded, chord }: GuitarViewportProps) {
+export function GuitarViewport({ type, mode, note, quality, showTarget, practiceNotes, getMusicalTime, leftHanded, chord, cameraView = 'full', gesturesEnabled = mode === 'Keşfet', onPreviewNote }: GuitarViewportProps) {
   const reduceMotion = useReduceMotion();
   const calibration = getGuitarCalibration(type);
   const [readyType, setReadyType] = useState<GuitarType | null>(null);
@@ -55,8 +58,8 @@ export function GuitarViewport({ type, mode, note, quality, showTarget, practice
   const status = !runtimeCapabilities.fullThreeRenderer ? 'preview' : sceneError?.type === type ? 'error' : readyType === type ? 'ready' : 'loading';
 
   const responder = useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: () => true,
+    onStartShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponder: (_, gesture) => gesturesEnabled && (Math.abs(gesture.dx) > 3 || Math.abs(gesture.dy) > 3),
     onPanResponderGrant: (event) => {
       const touches = event.nativeEvent.touches;
       gestureStart.current = { rotationX: rotation.x, rotationY: rotation.y, zoom, distance: touchDistance(touches) };
@@ -68,17 +71,18 @@ export function GuitarViewport({ type, mode, note, quality, showTarget, practice
         if (gestureStart.current.distance > 0) setZoom(Math.min(1.8, Math.max(0.72, gestureStart.current.zoom * distance / gestureStart.current.distance)));
         return;
       }
+      if (!gesturesEnabled) return;
       const verticalLimit = mode === 'Pratik' ? 0.22 : 0.55;
       setRotation({
         x: MathUtilsClamp(gestureStart.current.rotationX + gesture.dy * 0.004, -verticalLimit, verticalLimit),
         y: gestureStart.current.rotationY + gesture.dx * 0.006,
       });
     },
-  }), [mode, rotation.x, rotation.y, zoom]);
+  }), [gesturesEnabled, mode, rotation.x, rotation.y, zoom]);
 
   const accessibilityLabel = describeGuitarViewport(type, note, chord);
   return <View accessible accessibilityRole="image" accessibilityLabel={runtimeCapabilities.fullThreeRenderer ? accessibilityLabel : 'Expo Go 3D gitar önizlemesi kapalı'} accessibilityHint={runtimeCapabilities.fullThreeRenderer ? 'Görsel 3D alan. Tel ve perde seçimleri yakındaki erişilebilir kontrollerle değiştirilebilir.' : 'Tam 3D görünüm geliştirme veya üretim derlemesinde kullanılabilir.'} style={styles.root} {...responder.panHandlers}>
-    {runtimeCapabilities.fullThreeRenderer ? <RendererBoundary resetKey={type} onError={onError}><Suspense fallback={null}><GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} chord={chord} reduceMotion={reduceMotion} onReady={onReady} onError={onError} /></Suspense></RendererBoundary> : <View style={styles.preview}><Box size={42} color={colors.cyan} /><AppText variant="h3">Expo Go önizlemesi</AppText><AppText style={styles.previewCopy}>3D gitar bu önizlemede güvenli biçimde kapalı. Gerçek model, geliştirme veya üretim derlemesinde açılır.</AppText></View>}
+    {runtimeCapabilities.fullThreeRenderer ? <RendererBoundary resetKey={type} onError={onError}><Suspense fallback={null}><GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} chord={chord} cameraView={cameraView} interactionEnabled={gesturesEnabled} onPreviewNote={onPreviewNote} reduceMotion={reduceMotion} onReady={onReady} onError={onError} /></Suspense></RendererBoundary> : <View style={styles.preview}><Box size={42} color={colors.cyan} /><AppText variant="h3">Expo Go sınırlı önizleme</AppText><AppText style={styles.previewCopy}>Etkileşimli 3D gitar Expo Go içinde çalışmaz. Gerçek GLB model, tel/perde dokunuşları ve nota animasyonları geliştirme veya üretim derlemesinde açılır.</AppText></View>}
     {status === 'loading' ? <View accessibilityRole="progressbar" accessibilityLabel="3D gitar yükleniyor" pointerEvents="none" style={styles.state}><ActivityIndicator color={colors.violetBright} size="large" /><AppText variant="label">3D gitar yükleniyor…</AppText></View> : null}
     {status === 'error' ? <View accessibilityRole="alert" accessibilityLiveRegion="assertive" pointerEvents="none" style={styles.state}><AlertTriangle color={colors.gold} size={28} /><AppText variant="h3">3D model açılamadı</AppText><AppText variant="caption" style={styles.error}>3D görünüm devre dışı. {sceneError?.message}</AppText></View> : null}
     {status === 'ready' ? <View pointerEvents="none" style={styles.badge}><Box size={14} color={colors.cyan} /><AppText variant="caption" style={{ color: colors.cyan }}>CANLI 3D</AppText></View> : null}

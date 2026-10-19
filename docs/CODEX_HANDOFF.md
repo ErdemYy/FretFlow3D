@@ -70,18 +70,22 @@ The same five learning paths now contain 33 lessons, up from 17. Twenty new sear
 
 Lesson prerequisites now hold at both route and store boundaries, and Lesson/Practice consistently honor the persisted guitar selection. Progress backups have a pre-parse size cap, deep nested validation, known-content filtering, duplicate protection, and idempotent duration merge. Audio/sample and microphone cleanup failures become safe Turkish states, while player disposal continues after individual native failures. The production 33-lesson/28-catalog/63-exercise corpus is covered by new cross-feature stability tests. See `SECURITY_TRIAGE.md`, `RELEASE_BLOCKERS.md`, and `PHASE14_STABILITY_QA.md`.
 
+### Phase 15 — cinematic interactive Practice implemented; physical visual QA pending
+
+Practice now opens as a focused player instead of rendering the full catalog above the instrument. Both guitars use aspect-aware transformed-bound camera fitting for a default overhead full-instrument view and an optional fretboard focus. Native builds support playback-safe rotate/zoom and calibrated fret/string note preview. Timeline-derived fret impacts, string vibration, rising note markers, and release particles reuse the exact `NoteEvent`/mapping clock path. Expo Go remains an explicit non-interactive preview. See `PHASE15_CINEMATIC_PRACTICE.md` and `PHASE15_VISUAL_QA.md`.
+
 ## Current Architecture
 
 - Routing: Expo Router screens live in `src/app/`; `src/app/_layout.tsx` is the root layout and `src/app/(tabs)/_layout.tsx` defines the tab shell. `src/components/navigation/BottomNav.tsx` renders the custom bottom navigation.
 - UI and design system: reusable controls live in `src/components/ui/`; typography, colors, spacing, radii, gradients, and shadows are centralized in `src/theme/tokens.ts`.
 - Application state: `src/store/useAppStore.ts` exposes the Zustand store for onboarding, preferences, and versioned, bounded progress events; `progressSchema.ts` owns schema v7 sanitization and migration. `features/progress/backup.ts` owns the separate versioned interchange format and safe merge.
 - Learning domain: `src/features/learning/` owns chord contracts, transitions, exercise creation, curriculum, and prerequisite graph. `src/features/progress/` owns deterministic recommendations, review signals, statistics, summaries, and achievement derivation.
-- 3D layer: `src/features/guitar3d/GuitarViewport.tsx` owns native gestures and loading/error UI. `src/features/guitar3d/GuitarScene.tsx` owns the React Three Fiber canvas, GLTF scene, lights, camera interpolation, model lifecycle, and note target. `modelRegistry.ts`, `modelCalibration.ts`, `cameraPresets.ts`, and `types.ts` hold model metadata and scene configuration.
+- 3D layer: `src/features/guitar3d/GuitarViewport.tsx` owns playback-safe native gestures and loading/error UI. `src/features/guitar3d/GuitarScene.tsx` owns the React Three Fiber canvas, GLTF scene, calibrated hit plane, lights, aspect-aware camera interpolation, model lifecycle, and note target. `modelRegistry.ts`, `modelCalibration.ts`, `cameraPresets.ts`, and `types.ts` hold model metadata and scene configuration.
 - Runtime and navigation boundaries: `src/features/runtime/` uses `isRunningInExpoGo()` to isolate preview mode; `scripts/validate-runtime-compatibility.mjs` locks the reconciler matrix. `src/features/navigation/routeParams.ts`, `InvalidRouteState.tsx`, and `+not-found.tsx` reject unsafe external identifiers and unknown routes.
 - Fretboard mapping: `src/features/guitar3d/fretboardMapping.ts` is the shared authority for string/fret positions, standard-tuning MIDI, frequency, model transforms, handedness, and fretboard anchors. Both Studio and Practice consumers must reuse `mapFretboardPosition`.
 - Practice model: `src/features/practice/types.ts` defines `NoteEvent`, `PracticeExercise`, timeline status, and snapshots; `src/features/practice/exercises.ts` contains the validated demo exercises.
 - Timeline and event engine: `src/features/practice/engine/PracticeTimeline.ts` is the sole musical clock and the authoritative eligible wall-time counter. `usePracticeTimeline.ts` bridges it to React, while `validation.ts`, `noteAnimation.ts`, `metronome.ts`, and `tabModel.ts` provide deterministic validation and time-derived views.
-- Practice presentation: `src/app/(tabs)/practice.tsx` composes the session. `src/features/practice/three/NoteHighway.tsx` renders stable 3D notes, and `src/features/practice/components/TabStrip.tsx` renders synchronized TAB.
+- Practice presentation: `src/app/(tabs)/practice.tsx` composes the catalog-free active player. `src/features/practice/three/NoteHighway.tsx` renders stable 3D notes, fret impacts, and localized string vibration from pure musical-time state in `instrumentEffects.ts`; `TabStrip.tsx` renders synchronized TAB.
 - Audio: `audioAssetManifest.ts` owns provenance/eligibility, `sampleBankModel.ts` owns platform-neutral zone selection, `audioAssets.ts` and `recordedAudioAssets.ts` statically register packaged WAVs, `sampleBank.ts` merges recorded zones with synthesized fallback, and `usePracticeAudio.ts` manages Expo Audio rate/gain, bounded overlap, lifecycle, and metronome playback. `scripts/audit-audio-samples.mjs` and `scripts/render-recorded-samples.mjs` handle non-destructive source intake.
 - Catalog: `src/features/catalog/` owns original offline content, validation, indexes, filters, optional chord/strum metadata, and Phase 7 tests. `docs/SONG_CATALOG.md` records schema and storage decisions.
 - Content tooling: `src/features/content/authoring.ts` produces existing contracts; `validation.ts` performs cross-domain checks; `scripts/validate-content.ts` validates the actual offline corpus.
@@ -90,7 +94,7 @@ Lesson prerequisites now hold at both route and store boundaries, and Lesson/Pra
 
 ## Verified Functionality
 
-The repository includes automated checks for strict TypeScript compilation, Expo ESLint rules, fretboard/calibration math, practice timeline and synchronization behavior, and GLB asset integrity. Phase 3 tests cover transport, speed, seeking, looping, note due-event behavior, simultaneous notes, animation phases, TAB state, and regression of the shared fretboard mapping. Expo Doctor validates the installed Expo dependency set. A successful bundle or export proves JavaScript/asset integration only, not native GPU or audio behavior.
+The repository includes automated checks for strict TypeScript compilation, Expo ESLint rules, fretboard/calibration math, practice timeline and synchronization behavior, GLB asset integrity, aspect-aware Phase 15 camera fitting, calibrated hit resolution, repeated/chord effects, and reduced-motion behavior. Expo Doctor validates the installed Expo dependency set. A successful bundle or export proves JavaScript/asset integration only, not native GPU or audio behavior.
 
 ## Pending Device Testing
 
@@ -107,7 +111,7 @@ Physical Android and iOS rendering and audio validation are not yet complete. Be
 
 ## Current validation boundary
 
-Phase 14 hardens learning integrity, backup recovery, audio/listening failure handling, and dependency risk documentation without changing the 33 lessons, 28 catalog items, or 63 exercises. The complete Phase 2–14 chain, Expo Doctor, dependency compatibility, audits, and clean Android/iOS JavaScript exports are the required source gates. Expo Go is not a full SDK 57 runtime target and intentionally does not start the 3D engine. Native compilation and Android/iOS layout/persistence, picker/share, accessibility-service, lifecycle timing, GL, audio, microphone, memory, and thermal behavior remain open physical-device gates. Treat live listening as experimental until a development build proves permission, PCM delivery, cleanup, pitch accuracy, latency compensation, echo behavior, and sustained performance.
+Phase 15 redesigns Practice while preserving the 33 lessons, 28 catalog items, 63 exercises, progress schema, timeline, and audio pipeline. The complete Phase 2–15 chain, Expo Doctor, dependency compatibility, audits, and clean Android/iOS JavaScript exports are the required source gates. Expo Go intentionally does not start the 3D engine. Native compilation and Android/iOS full-guitar framing, taps, gestures, layout, lifecycle timing, GL, audio, microphone, memory, and thermal behavior remain open physical-device gates.
 
 ## Development Rules
 
@@ -127,4 +131,4 @@ Phase 14 hardens learning integrity, backup recovery, audio/listening failure ha
 5. Before handoff, run `npm run test:phase14:all`, `npm run doctor`, both npm audits, and Android/iOS JavaScript exports from a non-OneDrive copy. Verify that exports list both production GLBs and 100 practice WAVs; a bundle containing only Expo Router assets is invalid. JavaScript export is not native validation.
 6. Treat physical-device Android/iOS validation as a separate release gate. Do not claim native rendering, performance, gesture, thermal, or audio-latency success from bundling alone.
 7. This checkout is under OneDrive and Metro omitted route/assets when files were reparse-point placeholders. Use a normal local clone/copy with `npm ci` for Android work.
-8. Follow `docs/RELEASE_BLOCKERS.md`, `docs/PHASE11_NATIVE_QA.md`, and the platform guides for native gates, `docs/LISTENING_MODE_QA.md` for microphone validation, and the Phase 8B provenance docs for samples. Do not begin Phase 15 without an explicit request.
+8. Follow `docs/PHASE15_VISUAL_QA.md`, `docs/RELEASE_BLOCKERS.md`, `docs/PHASE11_NATIVE_QA.md`, and the platform guides for native gates, `docs/LISTENING_MODE_QA.md` for microphone validation, and the Phase 8B provenance docs for samples. Do not begin Phase 16 without an explicit request.

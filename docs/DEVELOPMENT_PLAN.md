@@ -176,3 +176,16 @@ Physical-device teaching UX, audio quality, timing feel, accessibility, renderin
 - documented the remaining signing, deep-link, native integration, and physical-device release blockers.
 
 Physical Android/iOS GL, audio, microphone, latency, accessibility-service, picker/share, memory, thermal, and soak testing remain mandatory. Native compilation and store submission are not claimed by this source phase.
+
+## Phase 15 — cinematic interactive Practice source implementation complete; device gate pending
+
+- replaced the active player's full exercise catalog with compact exercise identity and moved player options into a collapsed advanced panel;
+- made the immersive guitar stage the dominant Practice surface, followed by synchronized TAB, progress, transport, speed, and loop controls;
+- changed the default Practice camera to a true overhead full-model fit derived from transformed GLB bounds, viewport aspect ratio, and field of view;
+- added an optional fretboard focus and one-action return to full guitar;
+- added playback-safe rotate/zoom gestures plus calibrated native string/fret hit preview with standard tuning, frequency, and left-handed support;
+- added timeline-derived cyan fret impacts, localized string vibration, violet rising notes, and restrained gold release particles for single notes, repeated notes, arpeggios, and chords;
+- preserved the Expo Go/native renderer boundary and clarified the Turkish limitation state;
+- added deterministic Phase 15 camera, hit mapping, repeated-note, chord, and reduced-motion tests without changing progress schema, exercise data, audio scheduling, or the `PracticeTimeline` authority.
+
+Physical Android/iOS GL framing, tap accuracy, gesture feel, audio/visual latency, frame pacing, memory, thermal behavior, and final portrait/tablet layout remain required. JavaScript exports are not native visual verification.

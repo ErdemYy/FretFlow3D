@@ -95,3 +95,17 @@ export function getFretboardAnchors(calibration: GuitarCalibration) {
     nut: tuple(transformModelPoint(calibration.fretboard.nut, transform)),
   };
 }
+
+export function findNearestFretboardPosition(calibration: GuitarCalibration, point: Vector3Tuple, leftHanded = false) {
+  const target = new Vector3(...point);
+  let nearest = mapFretboardPosition(calibration, 1, 0, leftHanded);
+  let nearestDistance = new Vector3(...nearest.position).distanceToSquared(target);
+  for (let string = 1; string <= 6; string += 1) {
+    for (let fret = 0; fret <= calibration.fretCount; fret += 1) {
+      const candidate = mapFretboardPosition(calibration, string, fret, leftHanded);
+      const distance = new Vector3(...candidate.position).distanceToSquared(target);
+      if (distance < nearestDistance) { nearest = candidate; nearestDistance = distance; }
+    }
+  }
+  return nearest;
+}

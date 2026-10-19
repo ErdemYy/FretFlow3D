@@ -2,13 +2,13 @@
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber/native';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { ACESFilmicToneMapping, Color, Group, Mesh, SRGBColorSpace, Vector3 } from 'three';
+import { ACESFilmicToneMapping, Color, Euler, Group, Mesh, Quaternion, SRGBColorSpace, Vector3 } from 'three';
 import { colors } from '@/theme/tokens';
-import { createModelTransform } from './fretboardMapping';
+import { createModelTransform, findNearestFretboardPosition, getFretboardAnchors } from './fretboardMapping';
 import { getCameraPreset } from './cameraPresets';
 import { NoteHighway } from '@/features/practice/three/NoteHighway';
 import type { NoteEvent } from '@/features/practice/types';
-import type { GraphicsQuality, GuitarModelDefinition, SelectedNote, StudioMode } from './types';
+import type { CameraView, GraphicsQuality, GuitarModelDefinition, SelectedNote, StudioMode } from './types';
 import type { Chord } from '@/types';
 import { ChordMarkers } from './ChordMarkers';
 
@@ -25,6 +25,9 @@ interface GuitarSceneProps {
   leftHanded?: boolean;
   chord?: Chord;
   reduceMotion: boolean;
+  cameraView: CameraView;
+  interactionEnabled: boolean;
+  onPreviewNote?: (note: SelectedNote) => void;
   onReady: () => void;
   onError: (error: Error) => void;
 }
@@ -42,14 +45,15 @@ class SceneErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   render() { return this.state.error ? null : this.props.children; }
 }
 
-function CameraRig({ calibration, mode, zoom, reduceMotion }: Pick<GuitarSceneProps, 'calibration' | 'mode' | 'zoom' | 'reduceMotion'>) {
+function CameraRig({ calibration, mode, zoom, reduceMotion, cameraView }: Pick<GuitarSceneProps, 'calibration' | 'mode' | 'zoom' | 'reduceMotion' | 'cameraView'>) {
   const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
   const desiredPosition = useRef(new Vector3());
   const desiredTarget = useRef(new Vector3());
   const currentTarget = useRef(new Vector3());
 
   useFrame((_, delta) => {
-    const preset = getCameraPreset(calibration, mode, zoom);
+    const preset = getCameraPreset(calibration, mode, zoom, size.width / Math.max(1, size.height), cameraView, 38);
     desiredPosition.current.fromArray(preset.position);
     desiredTarget.current.fromArray(preset.target);
     const smoothing = reduceMotion ? 1 : 1 - Math.exp(-delta * 5.5);
@@ -61,6 +65,33 @@ function CameraRig({ calibration, mode, zoom, reduceMotion }: Pick<GuitarScenePr
     camera.updateProjectionMatrix();
   });
   return null;
+}
+
+function FretboardInteractionPlane({ calibration, leftHanded, rotation, enabled, onPreviewNote }: Pick<GuitarSceneProps, 'calibration' | 'leftHanded' | 'rotation'> & { enabled: boolean; onPreviewNote?: (note: SelectedNote) => void }) {
+  const geometry = useMemo(() => {
+    const anchors = getFretboardAnchors(calibration);
+    const nut = new Vector3(...anchors.nut);
+    const bridge = new Vector3(...anchors.bridge);
+    const transform = createModelTransform(calibration);
+    return {
+      center: nut.clone().lerp(bridge, 0.5),
+      height: nut.distanceTo(bridge) * 1.08,
+      width: Math.max(calibration.fretboard.widthAtBridge, calibration.fretboard.widthAtNut) * transform.scale * 1.9,
+    };
+  }, [calibration]);
+  if (!enabled || !onPreviewNote) return null;
+  return <mesh
+    position={[geometry.center.x, geometry.center.y, geometry.center.z + 0.035]}
+    onClick={(event) => {
+      event.stopPropagation();
+      const inverseRotation = new Quaternion().setFromEuler(new Euler(rotation.x, rotation.y, 0)).invert();
+      const localPoint = event.point.clone().applyQuaternion(inverseRotation);
+      onPreviewNote(findNearestFretboardPosition(calibration, localPoint.toArray(), leftHanded));
+    }}
+  >
+    <planeGeometry args={[geometry.width, geometry.height]} />
+    <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+  </mesh>;
 }
 
 function NoteTarget({ note, reduceMotion }: { note: SelectedNote; reduceMotion: boolean }) {
@@ -78,7 +109,7 @@ function NoteTarget({ note, reduceMotion }: { note: SelectedNote; reduceMotion: 
   </group>;
 }
 
-function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, getMusicalTime, leftHanded, chord, reduceMotion, onReady }: Pick<GuitarSceneProps, 'calibration' | 'rotation' | 'note' | 'showTarget' | 'practiceNotes' | 'getMusicalTime' | 'leftHanded' | 'chord' | 'reduceMotion' | 'onReady'>) {
+function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, getMusicalTime, leftHanded, chord, reduceMotion, interactionEnabled, onPreviewNote, onReady }: Pick<GuitarSceneProps, 'calibration' | 'rotation' | 'note' | 'showTarget' | 'practiceNotes' | 'getMusicalTime' | 'leftHanded' | 'chord' | 'reduceMotion' | 'interactionEnabled' | 'onPreviewNote' | 'onReady'>) {
   const gltf = useLoader(GLTFLoader, calibration.asset as unknown as string) as GLTF;
   const transform = useMemo(() => createModelTransform(calibration), [calibration]);
   const clonedScene = useMemo(() => {
@@ -109,7 +140,8 @@ function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, g
     </group>
     {showTarget ? <NoteTarget note={note} reduceMotion={reduceMotion} /> : null}
     {chord ? <ChordMarkers calibration={calibration} chord={chord} leftHanded={leftHanded} /> : null}
-    {practiceNotes && getMusicalTime ? <NoteHighway calibration={calibration} notes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} /> : null}
+    {practiceNotes && getMusicalTime ? <NoteHighway calibration={calibration} notes={practiceNotes} getMusicalTime={getMusicalTime} leftHanded={leftHanded} reduceMotion={reduceMotion} /> : null}
+    <FretboardInteractionPlane calibration={calibration} leftHanded={leftHanded} rotation={rotation} enabled={interactionEnabled} onPreviewNote={onPreviewNote} />
   </group>;
 }
 
@@ -127,7 +159,7 @@ function SceneContent(props: GuitarSceneProps) {
     <spotLight position={[-3.5, 1.8, 4]} intensity={2.7} angle={0.48} penumbra={0.9} color={rimLight} />
     <pointLight position={[2, -0.8, 2.5]} intensity={practice ? 1.25 : 0.95} distance={7} color={fillLight} />
     <Suspense fallback={null}><GuitarModel {...props} /></Suspense>
-    <CameraRig calibration={props.calibration} mode={props.mode} zoom={props.zoom} reduceMotion={props.reduceMotion} />
+    <CameraRig calibration={props.calibration} mode={props.mode} zoom={props.zoom} reduceMotion={props.reduceMotion} cameraView={props.cameraView} />
   </>;
 }
 

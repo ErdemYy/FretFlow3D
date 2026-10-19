@@ -3,6 +3,7 @@ import type { GuitarType } from '@/types';
 export type Vector3Tuple = [number, number, number];
 export type StudioMode = 'Keşfet' | 'Pratik';
 export type GraphicsQuality = 'Düşük' | 'Orta' | 'Yüksek';
+export type CameraView = 'full' | 'fretboard';
 
 export interface GuitarCalibration {
   type: GuitarType;
