@@ -39,6 +39,8 @@ interface GuitarViewportProps {
   gesturesEnabled?: boolean;
   onPreviewNote?: (note: SelectedNote) => void;
   onRendererStatusChange?: (mounted: boolean) => void;
+  onRendererErrorChange?: (message: string | null) => void;
+  onVisualEventsReceivedChange?: (count: number) => void;
   onVisualEffectCountChange?: (count: number) => void;
 }
 
@@ -47,7 +49,7 @@ function touchDistance(touches: readonly { pageX: number; pageY: number }[]) {
   return Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY);
 }
 
-export function GuitarViewport({ type, mode, note, quality, showTarget, practiceNotes, visualEvents, getMusicalTime, leftHanded, chord, cameraView = 'full', gesturesEnabled = mode === 'Keşfet', onPreviewNote, onRendererStatusChange, onVisualEffectCountChange }: GuitarViewportProps) {
+export function GuitarViewport({ type, mode, note, quality, showTarget, practiceNotes, visualEvents, getMusicalTime, leftHanded, chord, cameraView = 'full', gesturesEnabled = mode === 'Keşfet', onPreviewNote, onRendererStatusChange, onRendererErrorChange, onVisualEventsReceivedChange, onVisualEffectCountChange }: GuitarViewportProps) {
   const reduceMotion = useReduceMotion();
   const calibration = getGuitarCalibration(type);
   const [readyType, setReadyType] = useState<GuitarType | null>(null);
@@ -60,6 +62,7 @@ export function GuitarViewport({ type, mode, note, quality, showTarget, practice
   const onError = useCallback((error: Error) => setSceneError({ type, message: error.message }), [type]);
   const status = !runtimeCapabilities.fullThreeRenderer ? 'preview' : sceneError?.type === type ? 'error' : readyType === type ? 'ready' : 'loading';
   useEffect(() => { onRendererStatusChange?.(status === 'ready'); }, [onRendererStatusChange, status]);
+  useEffect(() => { onRendererErrorChange?.(sceneError?.type === type ? sceneError.message : null); }, [onRendererErrorChange, sceneError, type]);
 
   const responder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => false,
@@ -86,7 +89,7 @@ export function GuitarViewport({ type, mode, note, quality, showTarget, practice
 
   const accessibilityLabel = describeGuitarViewport(type, note, chord);
   return <View accessible accessibilityRole="image" accessibilityLabel={runtimeCapabilities.fullThreeRenderer ? accessibilityLabel : 'Expo Go 3D gitar önizlemesi kapalı'} accessibilityHint={runtimeCapabilities.fullThreeRenderer ? 'Görsel 3D alan. Tel ve perde seçimleri yakındaki erişilebilir kontrollerle değiştirilebilir.' : 'Tam 3D görünüm geliştirme veya üretim derlemesinde kullanılabilir.'} style={styles.root} {...responder.panHandlers}>
-    {runtimeCapabilities.fullThreeRenderer ? <RendererBoundary resetKey={type} onError={onError}><Suspense fallback={null}><GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} visualEvents={visualEvents} getMusicalTime={getMusicalTime} leftHanded={leftHanded} chord={chord} cameraView={cameraView} interactionEnabled={gesturesEnabled} onPreviewNote={onPreviewNote} onVisualEffectCountChange={onVisualEffectCountChange} reduceMotion={reduceMotion} onReady={onReady} onError={onError} /></Suspense></RendererBoundary> : <View style={styles.preview}><Box size={42} color={colors.cyan} /><AppText variant="h3">Expo Go sınırlı önizleme</AppText><AppText style={styles.previewCopy}>Etkileşimli 3D gitar Expo Go içinde çalışmaz. Gerçek GLB model, tel/perde dokunuşları ve nota animasyonları geliştirme veya üretim derlemesinde açılır.</AppText></View>}
+    {runtimeCapabilities.fullThreeRenderer ? <RendererBoundary resetKey={type} onError={onError}><Suspense fallback={null}><GuitarScene calibration={calibration} mode={mode} note={note} rotation={rotation} zoom={zoom} quality={quality} showTarget={showTarget} practiceNotes={practiceNotes} visualEvents={visualEvents} getMusicalTime={getMusicalTime} leftHanded={leftHanded} chord={chord} cameraView={cameraView} interactionEnabled={gesturesEnabled} onPreviewNote={onPreviewNote} onVisualEventsReceivedChange={onVisualEventsReceivedChange} onVisualEffectCountChange={onVisualEffectCountChange} reduceMotion={reduceMotion} onReady={onReady} onError={onError} /></Suspense></RendererBoundary> : <View style={styles.preview}><Box size={42} color={colors.cyan} /><AppText variant="h3">Expo Go sınırlı önizleme</AppText><AppText style={styles.previewCopy}>Etkileşimli 3D gitar Expo Go içinde çalışmaz. Gerçek GLB model, tel/perde dokunuşları ve nota animasyonları geliştirme veya üretim derlemesinde açılır.</AppText></View>}
     {status === 'loading' ? <View accessibilityRole="progressbar" accessibilityLabel="3D gitar yükleniyor" pointerEvents="none" style={styles.state}><ActivityIndicator color={colors.violetBright} size="large" /><AppText variant="label">3D gitar yükleniyor…</AppText></View> : null}
     {status === 'error' ? <View accessibilityRole="alert" accessibilityLiveRegion="assertive" pointerEvents="none" style={styles.state}><AlertTriangle color={colors.gold} size={28} /><AppText variant="h3">3D model açılamadı</AppText><AppText variant="caption" style={styles.error}>3D görünüm devre dışı. {sceneError?.message}</AppText></View> : null}
     {status === 'ready' ? <View pointerEvents="none" style={styles.badge}><Box size={14} color={colors.cyan} /><AppText variant="caption" style={{ color: colors.cyan }}>CANLI 3D</AppText></View> : null}

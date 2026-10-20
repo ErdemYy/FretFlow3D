@@ -35,11 +35,21 @@ The hotfix makes delivery edge-triggered and rendering duration-based:
 - The React bridge retains a bounded occurrence queue with cycle-aware reset semantics.
 - `getFretboardSceneFrame` derives neck, lateral, and visible surface-normal vectors from the production calibration transform; no screen-space or duplicate fret math is used.
 - Effects are lifted above the visible fretboard face, use camera-facing ring orientation, depth-independent basic materials, explicit render order, and a larger full-camera scale.
-- Development builds expose **Test Note Animation** plus musical time, last note, string/fret, trigger timestamp, active count, and renderer-mount diagnostics. These controls are excluded from production.
+- Development builds expose **3D Tel Efektini Test Et** plus platform/renderer identity, musical time, last note, string/fret, trigger timestamp, received/active counts, and real mount/error diagnostics. These controls are excluded from production.
+
+### Critical web viewport correction
+
+The second visual-acceptance pass proved that the event pipeline was complete: `PracticeTimeline`, the retained occurrence queue, `GuitarViewport`, `GuitarScene`, and `NoteHighway` all reported the same active event. The geometry was alive, opaque, and inside the camera frustum, but the web pixels were displaced because `GuitarScene` mounted the native R3F Canvas entry on web. Earlier hotfixes improved event retention and effect readability, but could not correct that platform Canvas/viewport mismatch.
+
+`ThreeCanvas.web.tsx` now selects the DOM/WebGL `@react-three/fiber` Canvas, while `ThreeCanvas.tsx` preserves the existing `@react-three/fiber/native` Expo GL path for Android and iOS. The shared scene, GLB models, timeline, mapping, and effects remain unchanged. On `http://localhost:8081/practice`, the real R3F/WebGL scene was visually verified before, during, and after the developer test at T1/P2: cyan impact, white string strike, violet rising note, and gold particles changed rendered pixels at the calibrated low-fret target.
+
+The development-only control is now labeled **3D Tel Efektini Test Et**. Its diagnostic panel reports platform, runtime and renderer implementation, scene mount/error state, timeline status and musical time, latest NoteEvent/string/fret, occurrence and renderer-received counts, and active/expected effect counts. The slowed developer replay still uses `PracticeTimeline` musical milliseconds; production playback timing is unchanged.
 
 ## Runtime boundary
 
 Expo Go does not import the native R3F renderer. It displays an explicit Turkish limitation explaining that GLB rendering, fret/string taps, and note animation require a development or production build. This preview is not evidence of native 3D behavior.
+
+The web development route uses the genuine DOM/WebGL R3F renderer. Native development and production builds use the Expo GL/native R3F renderer. Web visual acceptance does not substitute for physical Android/iOS validation.
 
 ## Performance characteristics
 

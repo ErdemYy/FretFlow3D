@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/immutability, react/no-unknown-property */
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
-import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber/native';
+import { useFrame, useLoader, useThree } from '@react-three/fiber/native';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ACESFilmicToneMapping, Color, Euler, Group, Mesh, Quaternion, SRGBColorSpace, Vector3 } from 'three';
 import { colors } from '@/theme/tokens';
@@ -11,6 +11,7 @@ import type { NoteEvent, NoteVisualOccurrence } from '@/features/practice/types'
 import type { CameraView, GraphicsQuality, GuitarModelDefinition, SelectedNote, StudioMode } from './types';
 import type { Chord } from '@/types';
 import { ChordMarkers } from './ChordMarkers';
+import { ThreeCanvas as Canvas } from './ThreeCanvas';
 
 interface GuitarSceneProps {
   calibration: GuitarModelDefinition;
@@ -29,6 +30,7 @@ interface GuitarSceneProps {
   cameraView: CameraView;
   interactionEnabled: boolean;
   onPreviewNote?: (note: SelectedNote) => void;
+  onVisualEventsReceivedChange?: (count: number) => void;
   onVisualEffectCountChange?: (count: number) => void;
   onReady: () => void;
   onError: (error: Error) => void;
@@ -111,7 +113,7 @@ function NoteTarget({ note, reduceMotion }: { note: SelectedNote; reduceMotion: 
   </group>;
 }
 
-function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, visualEvents, getMusicalTime, leftHanded, chord, reduceMotion, cameraView, interactionEnabled, onPreviewNote, onVisualEffectCountChange, onReady }: Pick<GuitarSceneProps, 'calibration' | 'rotation' | 'note' | 'showTarget' | 'practiceNotes' | 'visualEvents' | 'getMusicalTime' | 'leftHanded' | 'chord' | 'reduceMotion' | 'cameraView' | 'interactionEnabled' | 'onPreviewNote' | 'onVisualEffectCountChange' | 'onReady'>) {
+function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, visualEvents, getMusicalTime, leftHanded, chord, reduceMotion, cameraView, interactionEnabled, onPreviewNote, onVisualEventsReceivedChange, onVisualEffectCountChange, onReady }: Pick<GuitarSceneProps, 'calibration' | 'rotation' | 'note' | 'showTarget' | 'practiceNotes' | 'visualEvents' | 'getMusicalTime' | 'leftHanded' | 'chord' | 'reduceMotion' | 'cameraView' | 'interactionEnabled' | 'onPreviewNote' | 'onVisualEventsReceivedChange' | 'onVisualEffectCountChange' | 'onReady'>) {
   const gltf = useLoader(GLTFLoader, calibration.asset as unknown as string) as GLTF;
   const transform = useMemo(() => createModelTransform(calibration), [calibration]);
   const clonedScene = useMemo(() => {
@@ -142,7 +144,7 @@ function GuitarModel({ calibration, rotation, note, showTarget, practiceNotes, v
     </group>
     {showTarget ? <NoteTarget note={note} reduceMotion={reduceMotion} /> : null}
     {chord ? <ChordMarkers calibration={calibration} chord={chord} leftHanded={leftHanded} /> : null}
-    {practiceNotes && getMusicalTime ? <NoteHighway calibration={calibration} notes={practiceNotes} visualEvents={visualEvents ?? []} getMusicalTime={getMusicalTime} leftHanded={leftHanded} reduceMotion={reduceMotion} cameraView={cameraView} onActiveCountChange={onVisualEffectCountChange} /> : null}
+    {practiceNotes && getMusicalTime ? <NoteHighway calibration={calibration} notes={practiceNotes} visualEvents={visualEvents ?? []} getMusicalTime={getMusicalTime} leftHanded={leftHanded} reduceMotion={reduceMotion} cameraView={cameraView} onEventsReceivedChange={onVisualEventsReceivedChange} onActiveCountChange={onVisualEffectCountChange} /> : null}
     <FretboardInteractionPlane calibration={calibration} leftHanded={leftHanded} rotation={rotation} enabled={interactionEnabled} onPreviewNote={onPreviewNote} />
   </group>;
 }

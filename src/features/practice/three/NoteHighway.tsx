@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unknown-property */
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber/native';
 import { Group, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 import { getFretboardSceneFrame, mapFretboardPosition } from '@/features/guitar3d/fretboardMapping';
@@ -17,6 +17,7 @@ interface NoteHighwayProps {
   leftHanded?: boolean;
   reduceMotion?: boolean;
   cameraView: CameraView;
+  onEventsReceivedChange?: (count: number) => void;
   onActiveCountChange?: (count: number) => void;
 }
 
@@ -66,7 +67,7 @@ function TriggeredNoteEffect({ calibration, occurrence, getMusicalTime, leftHand
   const visibilityScale = cameraView === 'full' ? 1.65 : 1.08;
 
   useFrame(() => {
-    const elapsedMs = getMusicalTime() - occurrence.triggeredAtMs;
+    const elapsedMs = (getMusicalTime() - occurrence.triggeredAtMs) * (occurrence.source === 'development-test' ? 0.25 : 1);
     const effect = getTriggeredInstrumentEffectState(elapsedMs, note.string, reduceMotion);
     if (!effectGroup.current || !ringGroup.current || !stringGroup.current || !risingGroup.current || !ringMaterial.current || !haloMaterial.current || !trailMaterial.current) return;
     ringGroup.current.visible = effect.impactVisible;
@@ -125,10 +126,15 @@ function TriggeredNoteEffect({ calibration, occurrence, getMusicalTime, leftHand
 
 export function NoteHighway(props: NoteHighwayProps) {
   const lastReportedCount = useRef(-1);
+  const { onEventsReceivedChange, visualEvents } = props;
+  useEffect(() => { onEventsReceivedChange?.(visualEvents.length); }, [onEventsReceivedChange, visualEvents.length]);
   useFrame(() => {
     if (!props.onActiveCountChange) return;
     const musicalTime = props.getMusicalTime();
-    const count = props.visualEvents.filter((event) => musicalTime >= event.triggeredAtMs && musicalTime < event.triggeredAtMs + VISUAL_RELEASE_MS).length;
+    const count = props.visualEvents.filter((event) => {
+      const duration = event.source === 'development-test' ? VISUAL_RELEASE_MS * 4 : VISUAL_RELEASE_MS;
+      return musicalTime >= event.triggeredAtMs && musicalTime < event.triggeredAtMs + duration;
+    }).length;
     if (count === lastReportedCount.current) return;
     lastReportedCount.current = count;
     props.onActiveCountChange(count);
