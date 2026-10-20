@@ -20,9 +20,22 @@ Phase 15 replaces the catalog-heavy Practice header with a focused player: back 
 ## Timeline-driven visual effects
 
 - `PracticeTimeline` remains the only musical clock. `NoteHighway` reads its allocation-free musical milliseconds directly.
-- Every `NoteEvent` owns a stable pooled scene node. At onset it creates a cyan localized fret impact and a short vibration highlight on the mapped string. Release lifts the violet note marker and fades restrained gold particles.
-- Simultaneous notes render independently, repeated IDs activate at their own start times, and seek/restart/loop discontinuities cannot leave stale imperative effects because all visibility is a pure function of the current musical time.
+- `usePracticeTimeline` converts every due timeline event into a uniquely identified `NoteVisualOccurrence`. Occurrences retain their real trigger time, so skipped render frames cannot erase an onset and identical source IDs can repeat safely.
+- At onset each occurrence creates a bright cyan localized fret pulse, an energy ring, and a short displaced string segment. Release lifts a violet marker/trail and fades restrained gold particles.
+- Simultaneous notes render independently. Pause/resume retains musical-time state, while seek/restart/loop/exercise discontinuities clear stale occurrences before a new cycle begins.
 - Reduced motion preserves onset/readability while removing vibration displacement and travel.
+
+## Phase 15 visual-response hotfix
+
+The first Phase 15 implementation computed visibility from narrow time windows on the exercise note list. A delayed frame could step across an entire window, and timeline de-duplication by `event.id` could suppress a later musical occurrence. In addition, the impact torus was oriented edge-on to the overhead camera and the original scale/opacity was too subtle in the full-guitar fit.
+
+The hotfix makes delivery edge-triggered and rendering duration-based:
+
+- `PracticeTimeline.collectDue` detects every crossed onset and de-duplicates by source index, ID, and start time.
+- The React bridge retains a bounded occurrence queue with cycle-aware reset semantics.
+- `getFretboardSceneFrame` derives neck, lateral, and visible surface-normal vectors from the production calibration transform; no screen-space or duplicate fret math is used.
+- Effects are lifted above the visible fretboard face, use camera-facing ring orientation, depth-independent basic materials, explicit render order, and a larger full-camera scale.
+- Development builds expose **Test Note Animation** plus musical time, last note, string/fret, trigger timestamp, active count, and renderer-mount diagnostics. These controls are excluded from production.
 
 ## Runtime boundary
 
@@ -33,9 +46,9 @@ Expo Go does not import the native R3F renderer. It displays an explicit Turkish
 - GLTF loading continues through the R3F loader cache.
 - Model/material cloning happens once per loaded model and cloned materials are disposed on unmount.
 - Camera calculations reuse vectors and interpolate without React state updates.
-- Visual note nodes are mounted once per exercise and mutate existing refs in the frame loop; there is no scene rebuild at onset.
+- A bounded occurrence queue mounts only delivered effects; animation then mutates existing refs in the frame loop without React state updates per frame.
 - Instrument-effect calculation is deterministic and allocation-light. No postprocessing or bloom pipeline was added.
 
 ## Validation boundary
 
-Automated tests cover portrait/tablet camera-fit behavior, both guitar calibrations, full/focused camera ordering, right/left-handed hit resolution, exact frequency reuse, repeated notes, simultaneous notes, and reduced motion. JavaScript exports prove Metro/module/asset reachability only. Physical Android/iOS QA remains required for actual GL output, complete-guitar framing, touch feel, GPU frame pacing, audio latency, memory, and thermals.
+Automated tests cover skipped frames, exactly-once occurrence delivery, pause/resume, restart, seek, speed, A–B loops, chords, repeated IDs, portrait/tablet camera-fit behavior, both guitar calibrations, open/first/12th/highest frets, right/left-handed mapping, visible-surface offsets, and reduced motion. JavaScript exports prove Metro/module/asset reachability only. Physical Android/iOS QA remains required for actual GL output, complete-guitar framing, effect visibility, touch feel, GPU frame pacing, audio latency, memory, and thermals.

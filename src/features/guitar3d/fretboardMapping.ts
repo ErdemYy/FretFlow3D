@@ -12,6 +12,12 @@ export interface ModelTransform {
   bounds: Box3;
 }
 
+export interface FretboardSceneFrame {
+  neck: Vector3Tuple;
+  lateral: Vector3Tuple;
+  surfaceNormal: Vector3Tuple;
+}
+
 function tuple(value: Vector3): Vector3Tuple {
   return [value.x, value.y, value.z];
 }
@@ -43,6 +49,24 @@ export function createModelTransform(calibration: GuitarCalibration): ModelTrans
 
 export function transformModelPoint(point: Vector3Tuple, transform: ModelTransform): Vector3 {
   return new Vector3(...point).sub(transform.center).applyQuaternion(transform.rotation).multiplyScalar(transform.scale);
+}
+
+export function getFretboardSceneFrame(calibration: GuitarCalibration): FretboardSceneFrame {
+  const transform = createModelTransform(calibration);
+  const bridge = new Vector3(...calibration.fretboard.bridge);
+  const nut = new Vector3(...calibration.fretboard.nut);
+  const sourceFront = new Vector3(...calibration.fretboard.frontNormal).normalize();
+  const sourceNeck = nut.clone().sub(bridge).normalize();
+  const sourceLateral = new Vector3().crossVectors(sourceFront, sourceNeck).normalize();
+  const surfaceNormal = sourceFront.applyQuaternion(transform.rotation).normalize();
+  // Practice cameras look from +Z. Keep the calibrated normal, but orient its
+  // equivalent visible face toward the overhead camera for rings and particles.
+  if (surfaceNormal.z < 0) surfaceNormal.multiplyScalar(-1);
+  return {
+    neck: tuple(sourceNeck.applyQuaternion(transform.rotation).normalize()),
+    lateral: tuple(sourceLateral.applyQuaternion(transform.rotation).normalize()),
+    surfaceNormal: tuple(surfaceNormal),
+  };
 }
 
 export function fretWireRatio(fret: number) {

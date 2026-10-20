@@ -78,9 +78,14 @@ export class PracticeTimeline {
   private collectDue(before: number, after: number, looped: boolean) {
     if (this.status === 'paused' || this.status === 'idle') return [];
     const crossed = looped && this.loop
-      ? this.events.filter((event) => (event.startMs > before && event.startMs < this.loop!.endMs) || (event.startMs >= this.loop!.startMs && event.startMs <= after))
-      : this.events.filter((event) => event.startMs > before && event.startMs <= after);
-    return crossed.filter((event) => { if (this.triggered.has(event.id)) return false; this.triggered.add(event.id); return true; });
+      ? this.events.map((event, index) => ({ event, index })).filter(({ event }) => (event.startMs > before && event.startMs < this.loop!.endMs) || (event.startMs >= this.loop!.startMs && event.startMs <= after))
+      : this.events.map((event, index) => ({ event, index })).filter(({ event }) => event.startMs > before && event.startMs <= after);
+    return crossed.filter(({ event, index }) => {
+      const occurrenceKey = `${index}:${event.id}:${event.startMs}`;
+      if (this.triggered.has(occurrenceKey)) return false;
+      this.triggered.add(occurrenceKey);
+      return true;
+    }).map(({ event }) => event);
   }
 
   private anchor(nowMs: number) { this.anchorNowMs = nowMs; this.lastAdvanceNowMs = nowMs; this.anchorPositionMs = this.positionMs; }

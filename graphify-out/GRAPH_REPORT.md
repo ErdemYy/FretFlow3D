@@ -1,56 +1,56 @@
-# Graph Report - FretFlow3D  (2026-10-19)
+# Graph Report - FretFlow3D  (2026-10-20)
 
 ## Corpus Check
-- 174 files · ~70,549 words
+- 175 files · ~72,196 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 3)
 
 ## Summary
-- 1293 nodes · 3029 edges · 79 communities (72 shown, 7 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 99 edges (avg confidence: 0.92)
+- 1308 nodes · 3079 edges · 83 communities (76 shown, 7 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 102 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fbe1b6b6`
+- Built from commit: `1881cd51`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - listeningEngine.test.ts
-- NoteEvent
+- noteAnimation.ts
 - PracticeTimeline
 - FretFlow 3D Codex Handoff
 - wav-analysis.mjs
 - Android Device Testing
 - scripts
-- practice.tsx
+- tokens.ts
 - dependencies
-- phase14Stability.test.ts
+- lesson.tsx
 - expo
 - progressBackup.test.ts
 - chords.ts
 - package.json
 - fretboardMapping.ts
 - useAppStore.ts
-- listening/types.ts
+- practiceMatching.ts
 - audioAssetManifest.ts
 - sampleBank.ts
 - GuitarScene.tsx
 - backup.ts
 - content/validation.ts
 - learningIntelligence.ts
-- practice/types.ts
+- authoring.ts
 - Microphone Architecture
-- GuitarViewport.tsx
+- studio.tsx
 - Recorded and Fallback Sound Banks
-- progressEngine.test.ts
-- capabilities.ts
+- practice.tsx
+- runtimeCompatibility.test.ts
 - progressSchema.ts
 - audioFoundation.test.ts
 - model.ts
-- contentTooling.test.ts
+- phase14Stability.test.ts
 - Phase 14 Release Blockers
-- useListeningSession.ts
+- listening/types.ts
 - Privacy and Local Data Inventory
 - PlayerPool
 - catalog.ts
@@ -61,12 +61,12 @@
 - Listening Mode QA
 - Onboarding Architecture
 - Phase 13 Curriculum QA
-- sampleBankModel.ts
+- AppText
 - Phase 14 Security Triage
 - curriculum.ts
 - Release Readiness
 - compilerOptions
-- ChordMarkers.tsx
+- Shared Chord Representation for Diagram Audio and 3D
 - mapFretboardPosition
 - devDependencies
 - Active Elapsed Wall Time
@@ -76,7 +76,7 @@
 - Q: Verify Phase 4 chord, 3D marker, curriculum, progress, audio, TAB, tempo, and timeline relationships
 - Q: Which project areas implement Phase 5 Android readiness, 3D rendering quality, timeline audio reliability, and device QA?
 - Q: How does Phase 6 connect microphone capture, pitch and onset detection, tuner UI, calibration persistence, and PracticeTimeline matching?
-- RendererBoundary
+- GuitarViewport.tsx
 - Acoustic Guitar Realistic Details
 - Phase 10 QA
 - FretFlow 3D Architecture Query
@@ -85,30 +85,32 @@
 - Guided Chord Transitions
 - ListeningSessionController
 - ListeningSessionController.ts
-- runtimeCompatibility.test.ts
+- practice/types.ts
 - FakeAdapter
-- Phase 15 — Cinematic Interactive Practice
-- recordedBank.test.ts
+- chords.tsx
+- songs.tsx
 - Pitch Detection
 - Phase 15 Visual QA
-- PlayerPool.ts
+- catalogEngine.test.ts
 - End-to-End Learning Integrity
+- settings.tsx
+- BottomNav.tsx
+- OnsetDetectionEngine
+- SceneErrorBoundary
 
 ## God Nodes (most connected - your core abstractions)
 1. `AppText()` - 55 edges
-2. `scripts` - 38 edges
-3. `PracticeTimeline` - 38 edges
-4. `react-native` - 34 edges
+2. `PracticeTimeline` - 39 edges
+3. `scripts` - 38 edges
+4. `react-native` - 35 edges
 5. `useAppStore` - 34 edges
-6. `mapFretboardPosition()` - 30 edges
+6. `mapFretboardPosition()` - 32 edges
 7. `NoteEvent` - 30 edges
 8. `colors` - 30 edges
 9. `GuitarType` - 30 edges
 10. `Android Device Testing` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Authoritative contract` --references--> `validateChord()`  [INFERRED]
-  docs/CHORD_ENGINE.md → src/features/learning/chords.ts
 - `Onset detection` --references--> `OnsetDetectionEngine`  [INFERRED]
   docs/PITCH_DETECTION.md → src/features/listening/onsetDetection.ts
 - `Algorithm` --references--> `PitchDetectionEngine`  [INFERRED]
@@ -117,6 +119,8 @@
   docs/AUDIO_SAMPLE_BANKS.md → src/features/practice/engine/PracticeTimeline.ts
 - `Player and timeline` --references--> `PracticeTimeline`  [INFERRED]
   docs/CURRICULUM_ARCHITECTURE.md → src/features/practice/engine/PracticeTimeline.ts
+- `Current readiness` --references--> `PracticeTimeline`  [INFERRED]
+  docs/IOS_DEVICE_TESTING.md → src/features/practice/engine/PracticeTimeline.ts
 
 ## Import Cycles
 - None detected.
@@ -129,23 +133,23 @@
 - **Phase 6 Local Listening Pipeline** — docs_microphone_architecture_expo_pcm_capture_adapter, docs_microphone_architecture_bounded_pcm_processing_pipeline, docs_pitch_detection_yin_pitch_detection_engine, docs_pitch_detection_onset_detection_engine, docs_pitch_detection_timeline_aware_practice_matcher [INFERRED 0.95]
 - **Recorded Audio Provenance Runtime and QA** — docs_audio_asset_licensing_production_provenance_gate, docs_audio_sample_banks_processing_and_metadata_audit, docs_audio_sample_banks_runtime_sample_bank, docs_phase8b_audio_qa_recorded_bank_result [INFERRED 0.95]
 
-## Communities (79 total, 7 thin omitted)
+## Communities (83 total, 7 thin omitted)
 
 ### Community 0 - "listeningEngine.test.ts"
-Cohesion: 0.11
-Nodes (15): assert, calibration, detector, harmonicHeavy, int16, matcher, migrated, noise (+7 more)
+Cohesion: 0.12
+Nodes (13): assert, calibration, detector, harmonicHeavy, int16, matcher, migrated, noise (+5 more)
 
-### Community 1 - "NoteEvent"
-Cohesion: 0.16
-Nodes (21): Timeline-driven visual effects, @react-three/fiber, GuitarCalibration, Vector3Tuple, TabStripProps, clamp01(), getInstrumentEffectState(), InstrumentEffectState (+13 more)
+### Community 1 - "noteAnimation.ts"
+Cohesion: 0.23
+Nodes (11): FretboardSceneFrame, Vector3Tuple, clamp01(), DEFAULT_PREVIEW_MS, easeOutCubic(), getNoteAnimation(), getNotePhase(), NoteAnimationState (+3 more)
 
 ### Community 2 - "PracticeTimeline"
 Cohesion: 0.06
-Nodes (34): Lesson Progress, Product semantics, Storage, Runtime and lifecycle review, Source audit results, Automated evidence, Deferred physical-device checks, Known limitations (+26 more)
+Nodes (37): Lesson Progress, Product semantics, Storage, Camera and model framing, Outcome, Performance characteristics, Phase 15 — Cinematic Interactive Practice, Phase 15 visual-response hotfix (+29 more)
 
 ### Community 3 - "FretFlow 3D Codex Handoff"
 Cohesion: 0.05
-Nodes (45): FretFlow 3D Codex Handoff, Completed Phases, Current Architecture, Current validation boundary, Development Rules, How to Continue, Known Technical Risks, Pending Device Testing (+37 more)
+Nodes (44): FretFlow 3D Codex Handoff, Completed Phases, Current Architecture, Current validation boundary, Development Rules, How to Continue, Known Technical Risks, Pending Device Testing (+36 more)
 
 ### Community 4 - "wav-analysis.mjs"
 Cohesion: 0.07
@@ -159,17 +163,17 @@ Nodes (38): GLTF Clone and Cache Lifecycle, FretFlow 3D Rendering Architecture, 
 Cohesion: 0.05
 Nodes (38): scripts, android, doctor, ios, lint, start, test:audio-foundation, test:catalog (+30 more)
 
-### Community 7 - "practice.tsx"
-Cohesion: 0.05
-Nodes (124): expo-linear-gradient, expo-router, lucide-react-native, react, react-native, NotFoundScreen(), ChoiceChips(), ChoiceStep() (+116 more)
+### Community 7 - "tokens.ts"
+Cohesion: 0.13
+Nodes (26): expo-linear-gradient, react-native-safe-area-context, HomeScreen(), shortcuts, styles, catalogIds, styles, styles (+18 more)
 
 ### Community 8 - "dependencies"
 Cohesion: 0.06
 Nodes (33): dependencies, expo, expo-asset, expo-audio, expo-blur, expo-constants, expo-dev-client, expo-document-picker (+25 more)
 
-### Community 9 - "phase14Stability.test.ts"
-Cohesion: 0.13
-Nodes (17): addCompletedLesson(), getLessonAccess(), LessonAccess, lessonIds, lessons, getTabState(), assert, completed (+9 more)
+### Community 9 - "lesson.tsx"
+Cohesion: 0.19
+Nodes (10): lessonIds, styles, tiers, ViewMode, getTransition(), labels, styles, TabStrip() (+2 more)
 
 ### Community 10 - "expo"
 Cohesion: 0.06
@@ -177,115 +181,115 @@ Nodes (30): backgroundColor, backgroundImage, foregroundImage, monochromeImage, 
 
 ### Community 11 - "progressBackup.test.ts"
 Cohesion: 0.11
-Nodes (17): assert, backup, before, json, merged, mergedOnce, mergedTwice, migrationFixtures (+9 more)
+Nodes (18): MAX_PROGRESS_BACKUP_JSON_CHARS, assert, backup, before, json, merged, mergedOnce, mergedTwice (+10 more)
 
 ### Community 12 - "chords.ts"
-Cohesion: 0.14
-Nodes (22): Audio and transitions, validateChordStrums(), getChord(), getChordMidi(), getSoundingStrings(), STANDARD_TUNING_MIDI, validateChord(), chordEvents() (+14 more)
+Cohesion: 0.12
+Nodes (27): Audio and transitions, Authoritative contract, Chord Engine, createRhythmExercise(), validateChordStrums(), midiToTurkishNoteName(), getChord(), getChordMidi() (+19 more)
 
 ### Community 13 - "package.json"
 Cohesion: 0.07
 Nodes (27): main, name, private, version, expo-asset, expo-blur, expo-constants, expo-dev-client (+19 more)
 
 ### Community 14 - "fretboardMapping.ts"
-Cohesion: 0.17
-Nodes (16): Native interaction, findNearestFretboardPosition(), fretTargetRatio(), fretWireRatio(), mapFretboardPosition(), midiToFrequency(), ModelTransform, NOTE_NAMES_TR (+8 more)
+Cohesion: 0.15
+Nodes (19): 3D and diagrams, Native interaction, three, ChordMarkers(), FingerDigit(), MutedMark(), segments, segmentTransforms (+11 more)
 
 ### Community 15 - "useAppStore.ts"
-Cohesion: 0.33
-Nodes (14): CalibrationSettings, ProgressBackup, RecommendationContext, achievementCopy, AchievementRecord, DailyPracticeSummary, LearningGoal, PracticeSessionInput (+6 more)
+Cohesion: 0.26
+Nodes (16): CalibrationSettings, ProgressBackup, RecommendationContext, PracticeSessionSummary, achievementCopy, AchievementRecord, DailyPracticeSummary, LearningGoal (+8 more)
 
-### Community 16 - "listening/types.ts"
-Cohesion: 0.19
-Nodes (10): Practice matching, Props, ListeningPracticeMatcher, ListeningSessionState, ListeningSessionStatus, ListeningUpdate, MatchContext, PcmEncoding (+2 more)
+### Community 16 - "practiceMatching.ts"
+Cohesion: 0.32
+Nodes (5): Practice matching, Props, ListeningPracticeMatcher, MatchContext, PracticeFeedback
 
 ### Community 17 - "audioAssetManifest.ts"
-Cohesion: 0.16
-Nodes (14): AudioAssetKind, audioAssetManifestById, AudioAssetManifestEntry, AudioAssetOrigin, guitarAssets, isProductionAudioAsset(), LicenseVerificationStatus, originalMetadata (+6 more)
+Cohesion: 0.13
+Nodes (18): AudioAssetKind, audioAssetManifest, audioAssetManifestById, AudioAssetManifestEntry, AudioAssetOrigin, guitarAssets, isProductionAudioAsset(), LicenseVerificationStatus (+10 more)
 
 ### Community 18 - "sampleBank.ts"
-Cohesion: 0.30
-Nodes (9): metronomeSources, noteAudioSources, GuitarSampleZone, ResolvedGuitarSample, resolveGuitarSample(), sampleBank, gainDbToLinear(), ResolvedSampleDescriptor (+1 more)
+Cohesion: 0.19
+Nodes (18): metronomeSources, noteAudioSources, GuitarSampleZone, ResolvedGuitarSample, resolveGuitarSample(), sampleBank, availableMidiRange(), gainDbToLinear() (+10 more)
 
 ### Community 19 - "GuitarScene.tsx"
-Cohesion: 0.30
-Nodes (13): three, degreesToRadians(), getCameraPreset(), getPerspectiveFitDistance(), createModelTransform(), getFretboardAnchors(), BoundaryProps, BoundaryState (+5 more)
+Cohesion: 0.29
+Nodes (13): degreesToRadians(), getCameraPreset(), getPerspectiveFitDistance(), createModelTransform(), getFretboardAnchors(), BoundaryProps, BoundaryState, CameraRig() (+5 more)
 
 ### Community 20 - "backup.ts"
 Cohesion: 0.14
-Nodes (20): achievementIds, createProgressBackup(), finiteNumber(), isRecord(), isStringArray(), learningGoals, MAX_PROGRESS_BACKUP_JSON_CHARS, parseProgressBackup() (+12 more)
+Nodes (21): achievementIds, finiteNumber(), isRecord(), isStringArray(), learningGoals, parseProgressBackup(), PROGRESS_BACKUP_SOURCE, PROGRESS_BACKUP_VERSION (+13 more)
 
 ### Community 21 - "content/validation.ts"
 Cohesion: 0.38
 Nodes (10): add(), assertValidContent(), collectExerciseIssues(), ContentValidationCode, ContentValidationIssue, findDependencyCycles(), STANDARD_TUNING, validateContentBundle() (+2 more)
 
 ### Community 22 - "learningIntelligence.ts"
-Cohesion: 0.15
-Nodes (13): appendPracticeSession(), deriveAchievements(), getReviewRecommendations(), goalPaths, legacyPathCompletions, MAX_DAILY_SUMMARIES, MAX_PRACTICE_SESSIONS, MIN_ABANDONED_SESSION_SECONDS (+5 more)
+Cohesion: 0.08
+Nodes (26): appendPracticeSession(), deriveAchievements(), getReviewRecommendations(), goalPaths, legacyPathCompletions, MAX_DAILY_SUMMARIES, MAX_PRACTICE_SESSIONS, MIN_ABANDONED_SESSION_SECONDS (+18 more)
 
-### Community 23 - "practice/types.ts"
-Cohesion: 0.14
-Nodes (23): originalCatalogItem, originalLesson, originalMelody, originalRhythm, originalScale, CatalogCategory, CatalogFilters, CatalogItem (+15 more)
+### Community 23 - "authoring.ts"
+Cohesion: 0.13
+Nodes (21): originalCatalogItem, originalLesson, originalMelody, originalRhythm, originalScale, CatalogCategory, CatalogFilters, CatalogItem (+13 more)
 
 ### Community 24 - "Microphone Architecture"
 Cohesion: 0.10
 Nodes (14): Learning Data Authorities, Listening Privacy and Lifecycle Boundary, PracticeTimeline Musical Clock Authority, FretFlow 3D Project Instructions, Bounded PCM Processing Pipeline, Capability boundary, Expo PCM Capture Adapter, Lifecycle and privacy (+6 more)
 
-### Community 25 - "GuitarViewport.tsx"
-Cohesion: 0.20
-Nodes (16): describeGuitarViewport(), useReduceMotion(), GuitarSceneProps, GuitarScene, GuitarViewportProps, MathUtilsClamp(), styles, touchDistance() (+8 more)
+### Community 25 - "studio.tsx"
+Cohesion: 0.23
+Nodes (15): actions, standardTuningMidi, styles, GuitarSceneProps, GuitarViewportProps, guitarCalibrations, guitarModels, CameraView (+7 more)
 
 ### Community 26 - "Recorded and Fallback Sound Banks"
 Cohesion: 0.11
 Nodes (16): Expo Audio Architecture, Recorded and Fallback Sound Banks, Audio Asset Licensing and Distribution Attribution, Integrated CC0 Recorded Sources, Integrated recordings, Production Audio Provenance and Eligibility Gate, Release policy, Researched but not integrated (+8 more)
 
-### Community 27 - "progressEngine.test.ts"
+### Community 27 - "practice.tsx"
 Cohesion: 0.12
-Nodes (17): buildPracticeSessionSummary(), formatListeningEvidence(), PracticeSessionSummary, achievements, assert, duplicate, firstAppend, locked (+9 more)
+Nodes (23): allPracticeExercises, formatTime(), PracticeContent(), practiceExerciseIds, PracticeMode, PracticeScreen(), PracticeSession(), speeds (+15 more)
 
-### Community 28 - "capabilities.ts"
-Cohesion: 0.25
-Nodes (6): config, { getDefaultConfig }, expo, runtimeCapabilities, capabilityPolicy(), RuntimeCapabilities
+### Community 28 - "runtimeCompatibility.test.ts"
+Cohesion: 0.12
+Nodes (14): config, { getDefaultConfig }, expo, ParsedRouteId, parseRouteId(), RouteParam, runtimeCapabilities, capabilityPolicy() (+6 more)
 
 ### Community 29 - "progressSchema.ts"
-Cohesion: 0.21
-Nodes (16): DEFAULT_CALIBRATION, mergeProgressBackup(), achievementIds, clearLearningProgress(), deriveDailySummaries(), finiteInRange(), learningGoals, legacySessions() (+8 more)
+Cohesion: 0.23
+Nodes (15): knownChordIds, lessonExerciseIdByLessonId, achievementIds, deriveDailySummaries(), finiteInRange(), learningGoals, legacySessions(), migrateAppState() (+7 more)
 
 ### Community 30 - "audioFoundation.test.ts"
-Cohesion: 0.20
-Nodes (8): assert, entries, externalBase, layerPool, manifestIds, notes, pool, resilientPool
+Cohesion: 0.17
+Nodes (13): validateCatalog(), hasChronologicalEvents(), orderStrumNotes(), staggerStrumNotes(), StrokeDirection, assert, entries, externalBase (+5 more)
 
 ### Community 31 - "model.ts"
-Cohesion: 0.21
-Nodes (11): clampOnboardingStep(), completionPatch(), DAILY_GOAL_OPTIONS, ONBOARDING_LAST_STEP, ONBOARDING_STEP_COUNT, onboardingLearningGoals, skipPatch(), assert (+3 more)
+Cohesion: 0.19
+Nodes (12): clampOnboardingStep(), completionPatch(), DAILY_GOAL_OPTIONS, ONBOARDING_LAST_STEP, ONBOARDING_STEP_COUNT, onboardingLearningGoals, skipPatch(), assert (+4 more)
 
-### Community 32 - "contentTooling.test.ts"
-Cohesion: 0.11
-Nodes (23): exercises, catalogItems, assert, exercises, invalid, invalidIssues, lesson, melody (+15 more)
+### Community 32 - "phase14Stability.test.ts"
+Cohesion: 0.08
+Nodes (32): exercises, assert, exercises, invalid, invalidIssues, lesson, melody, metadata (+24 more)
 
 ### Community 33 - "Phase 14 Release Blockers"
 Cohesion: 0.15
 Nodes (14): Phase 14 Security and End-to-End Stability Hardening, Phase 14 Stability QA, Safe Native Failure States, Backup Import Integrity Hardening, Expo Code-Signing Dependency Blocker, Malformed Deep-Link Availability Risk, Metro Glob Tooling Risk, Microphone Stop Failure Handling (+6 more)
 
-### Community 34 - "useListeningSession.ts"
-Cohesion: 0.29
-Nodes (5): Data flow, expo-audio, MicrophonePermissionState, useExpoMicrophoneInput(), idleState
+### Community 34 - "listening/types.ts"
+Cohesion: 0.18
+Nodes (10): expo-audio, DEFAULT_CALIBRATION, ListeningSessionState, ListeningSessionStatus, ListeningUpdate, MicrophonePermissionState, PcmEncoding, PracticeFeedbackKind (+2 more)
 
 ### Community 35 - "Privacy and Local Data Inventory"
 Cohesion: 0.17
 Nodes (7): Idempotent Backup and Recovery, Clearing data, Microphone boundary, Offline Local Personalization Data, Persisted locally, Privacy and Local Data Inventory, User-Initiated Backup
 
 ### Community 36 - "PlayerPool"
-Cohesion: 0.18
-Nodes (5): Automated evidence (2026-10-16), Limits and follow-up, Phase 8B Audio QA, Result, PlayerPool
+Cohesion: 0.17
+Nodes (6): Runtime and lifecycle review, Automated evidence (2026-10-16), Limits and follow-up, Phase 8B Audio QA, Result, PlayerPool
 
 ### Community 37 - "catalog.ts"
-Cohesion: 0.16
-Nodes (17): arpeggio(), beat(), catalogExerciseById, filterCatalog(), gece, gunbatimi, legacyCatalogItems, normalize() (+9 more)
+Cohesion: 0.19
+Nodes (13): arpeggio(), beat(), catalogExerciseById, filterCatalog(), gece, gunbatimi, legacyCatalogItems, normalize() (+5 more)
 
 ### Community 38 - "Offline Practice Catalog"
-Cohesion: 0.16
-Nodes (9): Offline Content Authoring Toolkit, Cross-Domain Content Validator, Five-Path Curriculum, Note Event Contract, Offline Practice Catalog, Offline storage decision, Catalog PracticeTimeline Integration, PracticeTimeline (+1 more)
+Cohesion: 0.15
+Nodes (10): Offline Content Authoring Toolkit, Cross-Domain Content Validator, Five-Path Curriculum, Note Event Contract, Offline Practice Catalog, Offline storage decision, Catalog PracticeTimeline Integration, PracticeTimeline (+2 more)
 
 ### Community 39 - "Phase 12 UX QA"
 Cohesion: 0.18
@@ -311,17 +315,17 @@ Nodes (8): Extension rules, Onboarding Architecture, Protected Onboarding Gate, 
 Cohesion: 0.18
 Nodes (8): Existing Runtime Integration, Musical/content validation, Pedagogical progression, Phase 13 Curriculum Expansion, Phase 13 Curriculum QA, Runtime integration, Scope and result, Validation boundary
 
-### Community 45 - "sampleBankModel.ts"
-Cohesion: 0.17
-Nodes (14): catalogById, assert, migrated, pool, availableMidiRange(), layerDistance(), MAX_PITCH_SHIFT_SEMITONES, resolveSampleDescriptor() (+6 more)
+### Community 45 - "AppText"
+Cohesion: 0.22
+Nodes (25): NotFoundScreen(), ChoiceChips(), ChoiceStep(), Intro(), MicrophoneIntro(), OnboardingScreen(), styles, LessonContent() (+17 more)
 
 ### Community 46 - "Phase 14 Security Triage"
 Cohesion: 0.29
 Nodes (7): Classification, Dependency Security Review, GHSA-vfj7-8cjw-p6xm Braces Advisory, GHSA-vcc3-ghjq-m6fr Decode-URI-Component Advisory, GHSA-86w9-cpqp-85rv Node-Forge Advisory, Phase 14 Security Triage, GHSA-w5hq-g745-h8pq UUID Advisory
 
 ### Community 47 - "curriculum.ts"
-Cohesion: 0.21
-Nodes (12): ContentBundle, lesson(), steps(), transitionExercise(), validateCurriculum(), LearningPath, Lesson, LessonInteraction (+4 more)
+Cohesion: 0.22
+Nodes (13): ContentBundle, getLesson(), lesson(), steps(), transitionExercise(), validateCurriculum(), LearningPath, Lesson (+5 more)
 
 ### Community 48 - "Release Readiness"
 Cohesion: 0.22
@@ -331,9 +335,9 @@ Nodes (4): Performance evidence, Phase 12 Source Readiness, Phase 14 Source Read
 Cohesion: 0.22
 Nodes (8): expo/tsconfig.base, compilerOptions, baseUrl, ignoreDeprecations, paths, strict, extends, include
 
-### Community 50 - "ChordMarkers.tsx"
-Cohesion: 0.15
-Nodes (13): 3D and diagrams, Authoritative Chord Contract, Authoritative contract, Centralized Chord Fretboard Mapping, Chord Engine, Shared Chord Representation for Diagram Audio and 3D, Phase 4 Chord Curriculum Progress and Timeline Findings, Phase 4 Relationship Query (+5 more)
+### Community 50 - "Shared Chord Representation for Diagram Audio and 3D"
+Cohesion: 0.40
+Nodes (5): Authoritative Chord Contract, Centralized Chord Fretboard Mapping, Shared Chord Representation for Diagram Audio and 3D, Phase 4 Chord Curriculum Progress and Timeline Findings, Phase 4 Relationship Query
 
 ### Community 51 - "mapFretboardPosition"
 Cohesion: 0.29
@@ -352,8 +356,8 @@ Cohesion: 0.33
 Nodes (6): Calibration Settings, ListeningPracticeMatcher, ListeningSessionController, MicrophoneInputAdapter, Phase 6 Listening Flow, Pitch and Onset Detection
 
 ### Community 55 - "app/_layout.tsx"
-Cohesion: 0.33
-Nodes (5): @expo-google-fonts/manrope, @expo-google-fonts/plus-jakarta-sans, expo-status-bar, react-native-safe-area-context, RootLayout()
+Cohesion: 0.40
+Nodes (4): @expo-google-fonts/manrope, @expo-google-fonts/plus-jakarta-sans, expo-status-bar, RootLayout()
 
 ### Community 56 - "ESLint Configuration"
 Cohesion: 0.40
@@ -371,6 +375,10 @@ Nodes (4): Answer, Outcome, Q: Which project areas implement Phase 5 Android rea
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: How does Phase 6 connect microphone capture, pitch and onset detection, tuner UI, calibration persistence, and PracticeTimeline matching?, Source Nodes
 
+### Community 60 - "GuitarViewport.tsx"
+Cohesion: 0.17
+Nodes (12): Crash diagnosis and fix, Source audit results, react, describeGuitarViewport(), useReduceMotion(), GuitarScene(), GuitarScene, GuitarViewport() (+4 more)
+
 ### Community 61 - "Acoustic Guitar Realistic Details"
 Cohesion: 0.67
 Nodes (4): Acoustic Guitar Realistic Details, CC BY 4.0 Attribution, Electric Guitar, Runtime GLB Guitar Models
@@ -383,25 +391,29 @@ Nodes (4): Dependency audit — 2026-10-17, Implemented scope, Phase 10 QA, Vali
 Cohesion: 0.67
 Nodes (3): FretFlow 3D Architecture Query, expo-router, useAppStore
 
+### Community 69 - "ListeningSessionController"
+Cohesion: 0.32
+Nodes (3): Data flow, ListeningSessionController, MicrophoneInputAdapter
+
 ### Community 70 - "ListeningSessionController.ts"
 Cohesion: 0.30
 Nodes (4): initialState, calculateRms(), PcmNormalizer, PitchDetectionEngine
 
-### Community 71 - "runtimeCompatibility.test.ts"
-Cohesion: 0.25
-Nodes (7): ParsedRouteId, parseRouteId(), RouteParam, assert, expoGo, known, nativeBuild
+### Community 71 - "practice/types.ts"
+Cohesion: 0.14
+Nodes (22): @react-three/fiber, getFretboardSceneFrame(), clamp01(), getInstrumentEffectState(), getTriggeredInstrumentEffectState(), IMPACT_MS, InstrumentEffectState, VIBRATION_MS (+14 more)
 
 ### Community 72 - "FakeAdapter"
 Cohesion: 0.36
 Nodes (3): controllerTests(), FakeAdapter, AudioInputBuffer
 
-### Community 73 - "Phase 15 — Cinematic Interactive Practice"
-Cohesion: 0.29
-Nodes (6): Camera and model framing, Outcome, Performance characteristics, Phase 15 — Cinematic Interactive Practice, Runtime boundary, Validation boundary
+### Community 73 - "chords.tsx"
+Cohesion: 0.15
+Nodes (16): react-native, ChordsScreen(), Family, styles, styles, ChordDiagram(), styles, Fretboard() (+8 more)
 
-### Community 74 - "recordedBank.test.ts"
-Cohesion: 0.29
-Nodes (5): audioAssetManifest, combined, recorded, zones, synthesizedFallbackZones
+### Community 74 - "songs.tsx"
+Cohesion: 0.16
+Nodes (9): categories, CategoryFilter, DifficultyFilter, GuitarFilter, styles, accents, formatDuration(), SongCard() (+1 more)
 
 ### Community 75 - "Pitch Detection"
 Cohesion: 0.33
@@ -411,33 +423,41 @@ Nodes (5): Algorithm, Deterministic coverage, Limitations, Onset detection, Pitc
 Cohesion: 0.40
 Nodes (4): Automated/source evidence, Evidence limits, Phase 15 Visual QA, Physical-device matrix — pending
 
-### Community 77 - "PlayerPool.ts"
-Cohesion: 0.40
-Nodes (4): PlayerPoolEntry, PlayerPoolPolicy, PlayerSlot, RemovablePlayer
+### Community 77 - "catalogEngine.test.ts"
+Cohesion: 0.20
+Nodes (8): catalogItems, assert, migrated, pool, PlayerPoolEntry, PlayerPoolPolicy, PlayerSlot, RemovablePlayer
 
 ### Community 78 - "End-to-End Learning Integrity"
 Cohesion: 0.50
 Nodes (3): Phase 14 Implementation, Production 33-Lesson 28-Catalog 63-Exercise Corpus, End-to-End Learning Integrity
 
+### Community 79 - "settings.tsx"
+Cohesion: 0.27
+Nodes (10): lucide-react-native, SettingsScreen(), SettingsSection(), styles, SettingRow(), styles, skillLevelLabels, createProgressBackup() (+2 more)
+
+### Community 80 - "BottomNav.tsx"
+Cohesion: 0.28
+Nodes (7): expo-router, TabsLayout(), BottomNav(), BottomNavProps, styles, tabs, fontFamilies
+
 ## Knowledge Gaps
 - **90 isolated node(s):** `@expo/metro-runtime`, `@types/three`, `expo-asset`, `expo-constants`, `expo-dev-client` (+85 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 619 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 627 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `PracticeTimeline` connect `PracticeTimeline` to `NoteEvent`, `FretFlow 3D Codex Handoff`, `Offline Practice Catalog`, `Curriculum Architecture`, `phase14Stability.test.ts`, `chords.ts`, `Phase 13 Curriculum QA`, `listening/types.ts`, `Recorded and Fallback Sound Banks`, `progressEngine.test.ts`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
+- **Why does `PracticeTimeline` connect `PracticeTimeline` to `phase14Stability.test.ts`, `FretFlow 3D Codex Handoff`, `PlayerPool`, `Offline Practice Catalog`, `practice/types.ts`, `Curriculum Architecture`, `chords.ts`, `Phase 13 Curriculum QA`, `practiceMatching.ts`, `learningIntelligence.ts`, `Recorded and Fallback Sound Banks`, `GuitarViewport.tsx`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `PracticeTimeline` (e.g. with `Runtime` and `Audio and transitions`) actually correct?**
   _`PracticeTimeline` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@expo/metro-runtime`, `@types/three`, `expo-asset` to the rest of the system?**
   _90 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `listeningEngine.test.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10952380952380952 - nodes in this community are weakly interconnected._
-- **Why does `Phase 11 Native Runtime QA` connect `FretFlow 3D Codex Handoff` to `PracticeTimeline`, `Android Device Testing`, `Phase 14 Security Triage`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+- **Why does `Phase 11 Native Runtime QA` connect `FretFlow 3D Codex Handoff` to `PlayerPool`, `Android Device Testing`, `Phase 14 Security Triage`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Should `PracticeTimeline` be split into smaller, more focused modules?**
   _Cohesion score 0.05792349726775956 - nodes in this community are weakly interconnected._
-- **Why does `Runtime and lifecycle review` connect `PracticeTimeline` to `FretFlow 3D Codex Handoff`, `PlayerPool`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+- **Why does `Runtime and lifecycle review` connect `PlayerPool` to `PracticeTimeline`, `FretFlow 3D Codex Handoff`, `GuitarViewport.tsx`?**
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._

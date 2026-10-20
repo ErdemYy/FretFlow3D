@@ -10,6 +10,14 @@ export interface NoteEvent {
   velocity: number;
 }
 
+export interface NoteVisualOccurrence {
+  occurrenceId: string;
+  note: NoteEvent;
+  cycle: number;
+  triggeredAtMs: number;
+  source: 'timeline' | 'development-test';
+}
+
 export interface PracticeExercise {
   id: string;
   title: string;

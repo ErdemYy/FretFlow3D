@@ -16,6 +16,9 @@ assert.equal(expoGo.progressFiles, true);
 
 const nativeBuild = capabilityPolicy(false);
 assert.equal(nativeBuild.fullThreeRenderer, true, 'Development and production builds must retain real 3D.');
+assert.equal(nativeBuild.rendererType, 'native-development-or-production', 'Native builds must be identified for diagnostics.');
+const webPreview = capabilityPolicy(false, 'web');
+assert.equal(webPreview.rendererType, 'web-preview', 'Web inspection must not be reported as native renderer validation.');
 
 const known = new Set(['baslangic-1', 'ritim-2']);
 assert.equal(parseRouteId(undefined).status, 'missing');
