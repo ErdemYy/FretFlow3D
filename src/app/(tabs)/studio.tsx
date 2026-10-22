@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { router } from 'expo-router';
 import { Gauge, Grid3X3, Minus, Music2, Plus, RotateCcw, Sparkles, Volume2 } from 'lucide-react-native';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -16,7 +17,7 @@ import type { GuitarType } from '@/types';
 import { ListeningCard } from '@/features/listening/components/ListeningCard';
 import { useListeningSession } from '@/features/listening/useListeningSession';
 
-const actions = [{ label: 'Nota Keşfet', detail: 'Perdeleri tanı', icon: Sparkles, color: colors.gold }, { label: 'Akorlar', detail: 'Akor kütüphanesi', icon: Grid3X3, color: colors.violet }, { label: 'Gamlar', detail: 'Gamları görselleştir', icon: Music2, color: colors.cyan }, { label: 'Metronom', detail: 'Ritmini geliştir', icon: Gauge, color: colors.teal }];
+const actions = [{ id: 'notes', label: 'Nota Keşfet', detail: 'Perdeleri tanı', icon: Sparkles, color: colors.gold }, { id: 'chords', label: 'Akorlar', detail: 'Akor kütüphanesi', icon: Grid3X3, color: colors.violet }, { id: 'scales', label: 'Gamlar', detail: 'Gam çalışmaları', icon: Music2, color: colors.cyan }, { id: 'metronome', label: 'Metronom', detail: 'Ritmini geliştir', icon: Gauge, color: colors.teal }] as const;
 const standardTuningMidi = [64, 59, 55, 50, 45, 40] as const;
 
 export default function StudioScreen() {
@@ -29,7 +30,6 @@ export default function StudioScreen() {
   const listening = useListeningSession(listeningCalibration);
   const [mode, setMode] = useState<StudioMode>('Keşfet');
   const [showNotes, setShowNotes] = useState(true);
-  const [showFrets, setShowFrets] = useState(true);
   const [selectedString, setSelectedString] = useState(1);
   const [selectedFret, setSelectedFret] = useState(3);
   const [resetSignal, setResetSignal] = useState(0);
@@ -43,6 +43,12 @@ export default function StudioScreen() {
     () => mapFretboardPosition(calibration, selectedString, selectedFret, leftHanded),
     [calibration, leftHanded, selectedFret, selectedString],
   );
+  const runAction = (id: typeof actions[number]['id']) => {
+    if (id === 'notes') { setMode('Keşfet'); setShowNotes(true); return; }
+    if (id === 'chords') { router.push('/chords'); return; }
+    if (id === 'scales') { router.push({ pathname: '/songs', params: { category: 'Gam' } }); return; }
+    router.push('/settings');
+  };
 
   return <Screen><ScreenHeader title="Stüdyo" subtitle="Gitarını keşfet. Daha iyi çal." />
     <View style={styles.controls}><View style={styles.chips}>{(['Akustik', 'Elektro'] as GuitarType[]).map((item) => <Chip key={item} label={item} selected={type === item} accent={item === 'Akustik' ? colors.gold : colors.cyan} onPress={() => selectType(item)} />)}</View><View style={styles.chips}>{(['Keşfet', 'Pratik'] as StudioMode[]).map((item) => <Chip key={item} label={item} selected={mode === item} onPress={() => setMode(item)} />)}</View></View>
@@ -54,10 +60,10 @@ export default function StudioScreen() {
         <AppText variant="caption">Tel</AppText><View style={styles.stringRow}>{[1, 2, 3, 4, 5, 6].map((string) => <Pressable accessibilityRole="button" accessibilityLabel={`${string}. teli seç`} accessibilityState={{ selected: selectedString === string }} key={string} onPress={() => setSelectedString(string)} style={[styles.stringButton, selectedString === string && styles.selectedButton]}><AppText variant="caption" style={selectedString === string ? styles.selectedText : undefined}>{string}</AppText></Pressable>)}</View>
         <AppText variant="caption">Perde</AppText><View style={styles.fretStepper}><Pressable accessibilityLabel="Perdeyi azalt" style={styles.stepButton} onPress={() => setSelectedFret((fret) => Math.max(0, fret - 1))}><Minus size={17} color={colors.text} /></Pressable><AppText variant="label" style={styles.fretValue}>{selectedFret} / {calibration.fretCount}</AppText><Pressable accessibilityLabel="Perdeyi artır" style={styles.stepButton} onPress={() => setSelectedFret((fret) => Math.min(calibration.fretCount, fret + 1))}><Plus size={17} color={colors.text} /></Pressable></View>
       </View>
-      <View style={styles.toggles}><View style={styles.toggle}><AppText variant="caption">Nota hedefi</AppText><Switch accessibilityLabel="Nota hedefini göster" value={showNotes} onValueChange={setShowNotes} trackColor={{ true: colors.violet, false: colors.surfaceBright }} /></View><View style={styles.toggle}><AppText variant="caption">Perdeler</AppText><Switch accessibilityLabel="Perde işaretlerini göster" value={showFrets} onValueChange={setShowFrets} trackColor={{ true: colors.violet, false: colors.surfaceBright }} /></View></View>
+      <View style={styles.toggles}><View style={styles.toggle}><AppText variant="caption">Nota hedefi</AppText><Switch accessibilityLabel="Nota hedefini göster" value={showNotes} onValueChange={setShowNotes} trackColor={{ true: colors.violet, false: colors.surfaceBright }} /></View></View>
     </View>
     <ListeningCard session={listening} calibration={listeningCalibration} onCalibrationChange={updateListeningCalibration} targetMidi={standardTuningMidi[selectedString - 1]} targetLabel={`${selectedString}. tel · standart akort`} />
-    <View style={styles.actionGrid}>{actions.map(({ label, detail, icon: Icon, color }) => <View accessible accessibilityLabel={`${label}. ${detail}`} key={label} style={styles.action}><Icon size={27} color={color} /><AppText variant="label">{label}</AppText><AppText variant="caption" style={styles.center}>{detail}</AppText></View>)}</View>
+    <View style={styles.actionGrid}>{actions.map(({ id, label, detail, icon: Icon, color }) => <Pressable accessibilityRole="button" accessibilityLabel={`${label}. ${detail}`} key={label} onPress={() => runAction(id)} style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}><Icon size={27} color={color} /><AppText variant="label">{label}</AppText><AppText variant="caption" style={styles.center}>{detail}</AppText></Pressable>)}</View>
   </Screen>;
 }
 
@@ -70,5 +76,5 @@ const styles = StyleSheet.create({
   stringRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, stringButton: { flex: 1, minWidth: 42, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm, backgroundColor: colors.surfaceBright }, selectedButton: { backgroundColor: colors.violet }, selectedText: { color: colors.white },
   fretStepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, stepButton: { width: 34, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm, backgroundColor: colors.surfaceBright }, fretValue: { flex: 1, textAlign: 'center' },
   toggles: { position: 'absolute', bottom: spacing.lg, left: spacing.lg, right: spacing.lg, flexDirection: 'row', gap: spacing.sm }, toggle: { flex: 1, minHeight: 50, borderRadius: radii.md, backgroundColor: 'rgba(5,12,24,.9)', borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, action: { flexGrow: 1, flexBasis: '22%', minHeight: 125, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 7, padding: spacing.sm }, center: { textAlign: 'center', fontSize: 9 },
+  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, action: { flexGrow: 1, flexBasis: '22%', minHeight: 125, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 7, padding: spacing.sm }, actionPressed: { opacity: .72, transform: [{ scale: .98 }] }, center: { textAlign: 'center', fontSize: 9 },
 });

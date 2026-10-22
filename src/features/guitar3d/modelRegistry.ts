@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import type { GuitarType } from '@/types';
-import { guitarCalibrations } from './modelCalibration';
+import Constants from 'expo-constants';
+import { guitarCalibrations, prototypeGuitarCalibrations } from './modelCalibration';
 import type { GuitarModelDefinition } from './types';
 
 export const guitarModels: Record<GuitarType, GuitarModelDefinition> = {
@@ -16,4 +17,20 @@ export const guitarModels: Record<GuitarType, GuitarModelDefinition> = {
 
 export function getGuitarCalibration(type: GuitarType) {
   return guitarModels[type];
+}
+
+export function getPrototypeGuitarCalibration(type: GuitarType): GuitarModelDefinition {
+  if (!__DEV__) return getGuitarCalibration(type);
+  return type === 'Akustik'
+    ? { ...prototypeGuitarCalibrations.Akustik, asset: getPrototypeAssetUrl('acoustic.glb') }
+    : { ...prototypeGuitarCalibrations.Elektro, asset: getPrototypeAssetUrl('electric.glb') };
+}
+
+function getPrototypeAssetUrl(name: string) {
+  const host = Constants.expoConfig?.hostUri ?? 'localhost:8081';
+  return `http://${host}/__prototype-assets/${name}`;
+}
+
+export function getPrototypeEnvironmentAsset(): string | null {
+  return __DEV__ ? getPrototypeAssetUrl('studio.hdr') : null;
 }

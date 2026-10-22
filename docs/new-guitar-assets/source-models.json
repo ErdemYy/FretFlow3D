@@ -1,0 +1,92 @@
+[
+  {
+    "file": "Acoustic+guitar.fbx",
+    "meshes": [
+      {
+        "name": "acoustic_guitar",
+        "vertices": 6239,
+        "triangles": 11145,
+        "bounds": {
+          "min": [
+            -0.19530773162841797,
+            -0.5100811123847961,
+            -0.01651424914598465
+          ],
+          "max": [
+            0.19530774652957916,
+            0.5280818939208984,
+            0.07523006945848465
+          ]
+        },
+        "uvLayers": [
+          "map1"
+        ],
+        "materials": [
+          "lambert1"
+        ]
+      }
+    ],
+    "images": [
+      {
+        "name": "file1",
+        "path": "C:\\Users\\Okul\\OneDrive\\Belgeler\\FretFlow3D\\assets\\incoming-3d\\.working\\intake-_ms172xl\\01-textures\\1k\\Gitar_Low_lambert1_BaseColor.png",
+        "size": [
+          1024,
+          1024
+        ]
+      }
+    ]
+  },
+  {
+    "file": "angularstyle.glb",
+    "meshes": [
+      {
+        "name": "vstyle",
+        "vertices": 12131,
+        "triangles": 12029,
+        "bounds": {
+          "min": [
+            -0.1072087436914444,
+            -0.6442452669143677,
+            -0.001950979232788086
+          ],
+          "max": [
+            0.1436454802751541,
+            0.6441677808761597,
+            3.68013072013855
+          ]
+        },
+        "uvLayers": [
+          "UVMap"
+        ],
+        "materials": [
+          "DefaultMaterial"
+        ]
+      },
+      {
+        "name": "angular",
+        "vertices": 12307,
+        "triangles": 12167,
+        "bounds": {
+          "min": [
+            -0.10831994563341141,
+            -0.6689095497131348,
+            0.0
+          ],
+          "max": [
+            0.1425343006849289,
+            0.8194497227668762,
+            3.7277326583862305
+          ]
+        },
+        "uvLayers": [
+          "UVMap"
+        ],
+        "materials": [
+          "DefaultMaterial.001"
+        ]
+      }
+    ],
+    "images": []
+  }
+]

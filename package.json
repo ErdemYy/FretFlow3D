@@ -9,7 +9,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-three/fiber": "9.7.0",
     "@types/three": "^0.186.0",
-    "expo": "~57.0.30",
+    "expo": "~57.0.31",
     "expo-asset": "~57.0.20",
     "expo-audio": "~57.0.5",
     "expo-blur": "~57.0.3",
@@ -22,8 +22,8 @@
     "expo-haptics": "~57.0.3",
     "expo-linear-gradient": "~57.0.2",
     "expo-linking": "~57.0.13",
-    "expo-router": "~57.0.28",
-    "expo-sharing": "~57.0.23",
+    "expo-router": "~57.0.29",
+    "expo-sharing": "~57.0.24",
     "expo-status-bar": "~57.0.1",
     "lucide-react-native": "^1.57.0",
     "react": "19.2.3",
@@ -37,6 +37,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@expo/ngrok": "^4.1.0",
     "@types/react": "~19.2.2",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~57.0.2",
@@ -80,7 +81,11 @@
     "test:phase13": "tsx src/features/content/phase13Curriculum.test.ts",
     "test:phase13:all": "npm run test:phase12:all && npm run test:phase13",
     "test:phase14": "tsx src/features/stability/phase14Stability.test.ts && tsx src/features/progress/progressBackup.test.ts && tsx src/features/practice/audio/audioFoundation.test.ts && tsx src/features/listening/listeningEngine.test.ts",
-    "test:phase14:all": "npm run test:phase13:all && npm run test:phase14"
+    "test:phase14:all": "npm run test:phase13:all && npm run test:phase14",
+    "test:phase15": "tsx src/features/practice/engine/phase15Cinematic.test.ts && tsx src/features/practice/engine/phase15Hotfix.test.ts && tsx src/features/guitar3d/prototype/prototypeAssets.test.ts",
+    "test:phase15:all": "npm run test:phase14:all && npm run test:phase15",
+    "test:phase16": "tsx src/features/catalog/phase16Product.test.ts",
+    "test:phase16:all": "npm run test:phase15:all && npm run test:phase16"
   },
   "private": true
 }

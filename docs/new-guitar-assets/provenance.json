@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-10-21",
+  "downloadDateEvidence": "Local filesystem timestamps and Windows Zone.Identifier only; exact account download dates are unverified.",
+  "assets": [
+    {
+      "file": "assets/incoming-3d/textures.zip",
+      "sha256": "8f0eee0cb7321d09ea02ecb88c430dc072f6625ff380ebb25d16019d4c108370",
+      "sourcePlatform": "CGTrader (Windows download metadata)",
+      "sourceModelUrl": "https://www.cgtrader.com/free-3d-models/interior/other/acoustic-guitar-pbr-game-ready",
+      "author": "RedGreg",
+      "sourceModelId": "2277549",
+      "license": "CGTrader Royalty Free License (no AI)",
+      "licenseEvidence": "User supplied listing; official listing identifies author and license. Model ID matches download metadata. No license text is in the ZIP.",
+      "disposition": "Local prototype. Commercial incorporated-product use is conditional on terms/extraction safeguards; standalone redistribution/public Git publication is not cleared.",
+      "geometryIncluded": false
+    },
+    {
+      "file": "assets/incoming-3d/White+Variation+Textures.zip",
+      "sha256": "cc7d13674abc91698de3e2afac9d85aaa15aa0017977fa15924b28ec2a6db745",
+      "sourcePlatform": "CGTrader (Windows download metadata)",
+      "sourceModelUrl": "https://www.cgtrader.com/free-3d-models/sports/music/angular-style-electric-guitar",
+      "author": "rarerex",
+      "sourceModelId": "5772794",
+      "license": "CGTrader Royalty Free License (no AI)",
+      "licenseEvidence": "User supplied listing; official listing identifies author and license. Model ID matches download metadata. No license text is in the ZIP.",
+      "disposition": "Local prototype. Commercial incorporated-product use is conditional on terms/extraction safeguards; standalone redistribution/public Git publication is not cleared.",
+      "geometryIncluded": false
+    },
+    {
+      "file": "assets/incoming-3d/studio_small_09_4k.exr",
+      "sha256": "bbb83755cf731a87373bdd25e28b4a74f58c8c8a02bf348e960635265ffda558",
+      "sourceModelUrl": "https://polyhaven.com/a/studio_small_09",
+      "author": "Sergej Majboroda",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "licenseEvidence": "Official asset page names author and CC0; official license page permits commercial use and redistribution. Local download metadata points to Poly Haven's same named 4K EXR.",
+      "identityEvidence": "Filename, dimensions, byte size and Windows download URL match source description; no official checksum comparison performed.",
+      "disposition": "Converted to local 1024x512 HDR for prototype environment lighting, inspected in real WebGL. Original remains local."
+    },
+    {
+      "file": "assets/incoming-3d/Acoustic+guitar.fbx",
+      "sha256": "ed01d642549d837a8ba98c4bec21beb6380ce3ca3af5cfa9ece3c27e4ecf8e48",
+      "sourceModelUrl": "https://www.cgtrader.com/free-3d-models/interior/other/acoustic-guitar-pbr-game-ready",
+      "author": "RedGreg",
+      "license": "CGTrader Royalty Free License (no AI)",
+      "disposition": "Local prototype conversion only; same conditions as matching textures.zip. Original unchanged."
+    },
+    {
+      "file": "assets/incoming-3d/angularstyle.glb",
+      "sha256": "b4bebb89fd86c201cd4ca61daf4084901d95b441bae5f15ba43c984e475011ac",
+      "sourceModelUrl": "https://www.cgtrader.com/free-3d-models/sports/music/angular-style-electric-guitar",
+      "author": "rarerex",
+      "license": "CGTrader Royalty Free License (no AI)",
+      "disposition": "Local prototype conversion selects angular, excludes overlapping vstyle and restores white textures. Original unchanged."
+    }
+  ],
+  "commercialReview": {
+    "termsUrl": "https://www.cgtrader.com/pages/terms-and-conditions",
+    "sections": ["21A.1-21A.7", "21B.1", "24"],
+    "summary": "Commercial incorporated-product use is conditional; reasonable protection against end-user asset access is required. Standalone redistribution and the AI/ML uses described in section 21B are excluded. Branding and account-specific download evidence require separate review.",
+    "releaseApproval": false,
+    "publicAssetCommitApproval": false
+  }
+}

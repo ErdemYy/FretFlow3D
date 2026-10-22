@@ -1,5 +1,6 @@
 import type { CatalogItem } from '@/features/catalog/types';
 import { createExerciseFromPositions, createRhythmExercise, type PositionEvent } from './authoring';
+import { FRETFLOW_ORIGINAL_RIGHTS } from '@/features/catalog/rights';
 
 const exercise = (id: string, title: string, subtitle: string, bpm: number, events: PositionEvent[], guitar: 'Akustik' | 'Elektro' = 'Akustik') => createExerciseFromPositions({ id, title, subtitle, bpm, guitar, events });
 const positions = (values: [number, number][], durationBeats = 0.72): PositionEvent[] => values.map(([string, fret]) => ({ string, fret, durationBeats }));
@@ -50,5 +51,5 @@ const catalogDrafts = [
 
 export const phase13CatalogItems: CatalogItem[] = catalogDrafts.map(([id, title, description, category, difficulty, bpm, guitar, musicalKey, pattern, lessonId], index) => {
   const built = exercise(`catalog-${id}`, title, `${category} · özgün Phase 13 çalışması`, bpm, positions(pattern.map(([string, fret]) => [string, fret] as [number, number])), guitar);
-  return { id, title, collection: 'FretFlow Özgün Müfredat', description, difficulty, compatibleGuitars: guitar === 'Akustik' ? ['Akustik', 'Elektro'] : ['Elektro', 'Akustik'], bpm, durationMs: built.durationMs, musicalKey, category, tags: [category, 'Özgün', index < 6 ? 'Başlangıç yolu' : 'Koordinasyon'], accent: index % 3 === 0 ? 'gold' : index % 3 === 1 ? 'violet' : 'cyan', suggestedSpeed: difficulty === 'Başlangıç' ? 0.5 : 0.6, lessonId, exercise: built };
+  return { id, title, composer: 'FretFlow 3D', collection: 'FretFlow Özgün Müfredat', description, difficulty, compatibleGuitars: guitar === 'Akustik' ? ['Akustik', 'Elektro'] : ['Elektro', 'Akustik'], bpm, durationMs: built.durationMs, musicalKey, category, tags: [category, 'Özgün', index < 6 ? 'Başlangıç yolu' : 'Koordinasyon'], accent: index % 3 === 0 ? 'gold' : index % 3 === 1 ? 'violet' : 'cyan', suggestedSpeed: difficulty === 'Başlangıç' ? 0.5 : 0.6, lessonId, publicationState: 'published', availableContent: ['metadata', 'tab', 'timeline', 'sample-playback'], rights: FRETFLOW_ORIGINAL_RIGHTS, exercise: built };
 });

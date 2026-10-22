@@ -1,5 +1,9 @@
 # FretFlow 3D — Codex Handoff
 
+## Phase 16 product completion (2026-10-22)
+
+The catalog now fails closed on composition, arrangement, recording, territory, and publication rights. Beethoven's `ode-to-joy-beginner` is the sole new recognizable public item: a complete original 62-note guitar arrangement sourced against a public-domain Mutopia score, with no recording, lyrics, scan, or artwork bundled. Songs has featured/recent/beginner/fingerstyle sections, filters, sorting, favorites, progress, offline disclosure, and recoverable empty states. Startup no longer returns a blank view; Studio cards are functional and its inert fret toggle was removed; Profile now shows favorite catalog items. Run `npm run test:phase16:all`. See the four `PHASE16_*` documents. Do not publish pending songs or candidate guitar GLBs, and do not begin Phase 17 automatically.
+
 ## Project Identity
 
 FretFlow 3D is a premium Android/iOS guitar learning application built with Expo, React Native, and TypeScript.
@@ -123,6 +127,12 @@ Phase 15 redesigns Practice while preserving the 33 lessons, 28 catalog items, 6
 - Update architecture documentation and tests whenever their corresponding behavior changes.
 
 ## How to Continue
+
+### Visual redesign discovery prototype
+
+Replacement integration (2026-10-21) is available in `/performance-lab`: RedGreg acoustic and rarerex Explorer with 1K PBR textures, old/new switching, HDRI/PMREM lighting, separate candidate calibration, musical-time string oscillation, and frozen onset/rise review. See `docs/NEW_GUITAR_ASSET_EVALUATION.md` and `docs/new-guitar-assets/` for hashes, source licenses, validation and desktop/phone/tablet WebGL captures. Candidate binaries remain ignored and use a fixed-file Metro development endpoint; a release export retained only the original two GLBs and 100 WAVs. Originals and existing @expo/ngrok edits are preserved. No production model promotion or commit was made. Commercial redistribution safeguards, physical-device validation and user visual approval remain open.
+
+The development-only route `/performance-lab` now demonstrates the proposed next visual direction without changing production Practice behavior. It uses the real GLBs, six calibrated dynamic string ribbons, fret-to-bridge/open-string vibration, restrained fret contact, a rising musical-note glyph, chord testing, adaptive full/close cameras, intensity controls, and timeline-based slow motion. See `docs/VISUAL_REDESIGN_PROTOTYPE.md` and `docs/visual-prototype/` for the asset audit, architecture recommendation, replacement requirements, and actual WebGL captures. The acoustic model is an interim prototype asset; the electric model needs replacement for a premium result. Physical Android/iOS validation is still pending.
 
 1. Open the repository root and read `AGENTS.md`, this handoff, and `git status --short` before changing files. Preserve all existing user changes.
 2. Confirm Graphify is available with `graphify --version`. The project integration is in `.codex/skills/graphify/`, and generated navigation data is in `graphify-out/`.

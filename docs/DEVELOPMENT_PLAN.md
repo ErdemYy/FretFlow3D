@@ -1,5 +1,9 @@
 # Development Plan
 
+## Phase 16 — implemented, release gates pending (2026-10-22)
+
+Phase 16 adds a rights-gated playable catalog, the first verified recognizable public-domain work, complete Songs discovery/recovery states, startup loading UI, repaired Studio actions, favorite-song profile integration, route interaction inventory, and Phase 16 validation. See `PHASE16_PRODUCT_COMPLETION.md`, `PHASE16_SCREEN_COVERAGE.md`, `PHASE16_SONG_RIGHTS.md`, and `PHASE16_VISUAL_QA.md`. Candidate replacement guitars remain development-only. Physical Android/iOS QA and final legal/release review remain blockers; Phase 17 has not started.
+
 ## Phase 1 — complete
 
 The approved navigation, screen layouts, cards, color system, settings, and responsive mobile shell remain intact.

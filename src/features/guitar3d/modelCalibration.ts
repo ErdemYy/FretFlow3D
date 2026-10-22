@@ -23,3 +23,29 @@ export const guitarCalibrations: Record<GuitarType, GuitarCalibration> = {
     license: { author: 'Michele', license: 'CC-BY-4.0', source: 'https://sketchfab.com/3d-models/electric/electric-guitar-1653a9177e4b4658923af965aa034a74', title: 'Electric Guitar' },
   },
 };
+
+// Separate development candidates. These never replace guitarCalibrations.
+// Anchors measured against the normalized converted geometry and orthographic
+// references; each string is numbered from the high E (1) to low E (6).
+export const prototypeGuitarCalibrations: Record<GuitarType, GuitarCalibration> = {
+  Akustik: {
+    type: 'Akustik',
+    assetPath: 'assets/models/acoustic/prototype/acoustic-candidate.glb',
+    displayName: 'RedGreg · Acoustic PBR candidate',
+    fretCount: 20,
+    scaleLengthMm: 648,
+    bounds: { min: [-0.197535, -0.525, -0.046395], max: [0.197535, 0.525, 0.046395] },
+    fretboard: { nut: [0, 0.3617, 0.043], bridge: [0, -0.3257, 0.043], frontNormal: [0, 0, 1], widthAtNut: 0.038, widthAtBridge: 0.058 },
+    license: { author: 'RedGreg', license: 'CGTRADER-ROYALTY-FREE-NO-AI', source: 'https://www.cgtrader.com/free-3d-models/interior/other/acoustic-guitar-pbr-game-ready', title: 'Acoustic guitar PBR Game Ready' },
+  },
+  Elektro: {
+    type: 'Elektro',
+    assetPath: 'assets/models/electric/prototype/electric-candidate.glb',
+    displayName: 'rarerex · Explorer candidate',
+    fretCount: 22,
+    scaleLengthMm: 648,
+    bounds: { min: [-0.209615, -0.525, -0.035329], max: [0.209615, 0.525, 0.035329] },
+    fretboard: { nut: [-0.0223, 0.3197, 0.026], bridge: [-0.0223, -0.3523, 0.026], frontNormal: [0, 0, 1], widthAtNut: 0.035, widthAtBridge: 0.044 },
+    license: { author: 'rarerex', license: 'CGTRADER-ROYALTY-FREE-NO-AI', source: 'https://www.cgtrader.com/free-3d-models/sports/music/angular-style-electric-guitar', title: 'Electric Guitar Explorer Inspired' },
+  },
+};

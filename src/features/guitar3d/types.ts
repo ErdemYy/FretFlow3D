@@ -21,14 +21,14 @@ export interface GuitarCalibration {
   };
   license: {
     author: string;
-    license: 'CC-BY-4.0';
+    license: 'CC-BY-4.0' | 'CGTRADER-ROYALTY-FREE-NO-AI';
     source: string;
     title: string;
   };
 }
 
 export interface GuitarModelDefinition extends GuitarCalibration {
-  asset: number;
+  asset: number | string;
 }
 
 export interface SelectedNote {

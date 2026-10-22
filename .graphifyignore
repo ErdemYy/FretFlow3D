@@ -14,6 +14,7 @@ package-lock.json
 
 # Runtime binary/media assets are documented in source and docs, not parsed directly
 assets/models/
+assets/incoming-3d/
 assets/audio/
 assets/images/
 *.glb

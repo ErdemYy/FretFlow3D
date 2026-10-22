@@ -8,6 +8,8 @@ import type { PracticeExercise } from '@/features/practice/types';
 import type { CatalogFilters, CatalogItem, StrumEvent } from './types';
 import { hasChronologicalEvents, staggerStrumNotes } from './performance';
 import { phase13CatalogItems } from '@/features/content/phase13Exercises';
+import { recognizableSongItems } from './recognizableSongs';
+import { FRETFLOW_ORIGINAL_RIGHTS, getPublicationIssues, isPlayableCatalogItem } from './rights';
 
 const beat = (bpm: number) => 60000 / bpm;
 
@@ -49,9 +51,9 @@ const legacyCatalogItems: CatalogItem[] = ([
   { id: 'la-minor-adimlari', title: 'La Minör Adımları', collection: 'Gam Atölyesi', description: 'Açık pozisyonda La doğal minör iniş ve çıkışı.', difficulty: 'Orta', compatibleGuitars: ['Elektro', 'Akustik'], bpm: 96, durationMs: 0, musicalKey: 'La minör', category: 'Gam', tags: ['Gam', 'Senkron'], accent: 'cyan', suggestedSpeed: 0.6, exercise: scale('catalog-la-minor-adimlari', 'La Minör Adımları', 'Elektro', 96, [[5, 0], [5, 2], [5, 3], [4, 0], [4, 2], [4, 3], [3, 0], [3, 2], [2, 0]]) },
   { id: 'sekizlik-motor', title: 'Sekizlik Motor', collection: 'Ritim Laboratuvarı', description: 'Sabit sekizlik vuruş ve vurgu kontrolü.', difficulty: 'Başlangıç', compatibleGuitars: ['Elektro'], bpm: 112, durationMs: 0, musicalKey: 'Mi minör', category: 'Ritim', tags: ['Sekizlik', 'Metronom'], accent: 'cyan', suggestedSpeed: 0.5, exercise: scale('catalog-sekizlik-motor', 'Sekizlik Motor', 'Elektro', 112, [[6, 0], [6, 0], [6, 3], [6, 0], [5, 2], [6, 0], [6, 3], [5, 2]]) },
   { id: 'ilk-on-dakika', title: 'İlk 10 Dakika', collection: 'Yapılandırılmış Program', description: 'Isınma, iki tel koordinasyonu ve kısa melodi akışı.', difficulty: 'Başlangıç', compatibleGuitars: ['Akustik', 'Elektro'], bpm: 80, durationMs: 0, musicalKey: 'Mi minör', category: 'Program', tags: ['Isınma', 'Koordinasyon'], accent: 'violet', suggestedSpeed: 0.5, lessonId: 'first-fretboard-notes', exercise: arpeggio('catalog-ilk-on-dakika', 'İlk 10 Dakika', 'Akustik', 80, [[6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0], [1, 2], [1, 3], [1, 2], [1, 0]]) },
-] satisfies CatalogItem[]).map((item) => ({ ...item, durationMs: item.exercise.durationMs }));
+] as const).map((item) => ({ ...item, compatibleGuitars: [...item.compatibleGuitars], tags: [...item.tags], chordIds: 'chordIds' in item ? [...item.chordIds] : undefined, composer: 'FretFlow 3D', durationMs: item.exercise.durationMs, publicationState: 'published' as const, availableContent: ['metadata', 'tab', 'timeline', 'sample-playback'] as CatalogItem['availableContent'], rights: FRETFLOW_ORIGINAL_RIGHTS }) as CatalogItem);
 
-export const catalogItems: CatalogItem[] = [...legacyCatalogItems, ...phase13CatalogItems];
+export const catalogItems: CatalogItem[] = [...recognizableSongItems, ...legacyCatalogItems, ...phase13CatalogItems].filter(isPlayableCatalogItem);
 
 const normalize = (value: string) => value.toLocaleLowerCase('tr-TR').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 
@@ -67,6 +69,7 @@ export function validateCatalog(items: CatalogItem[] = catalogItems) {
     if (exerciseIds.has(item.exercise.id)) throw new Error(`${item.exercise.id}: egzersiz kimliği benzersiz olmalı.`);
     ids.add(item.id); exerciseIds.add(item.exercise.id);
     if (!item.title || !item.description || !item.musicalKey || !item.tags.length || !item.compatibleGuitars.length) throw new Error(`${item.id}: zorunlu katalog alanı eksik.`);
+    const publicationIssues = getPublicationIssues(item); if (publicationIssues.length) throw new Error(`${item.id}: ${publicationIssues.join(', ')}.`);
     if (!validDifficulties.has(item.difficulty) || item.bpm < 40 || item.bpm > 220 || !validSpeeds.has(item.suggestedSpeed)) throw new Error(`${item.id}: zorluk, BPM veya önerilen hız geçersiz.`);
     if (item.durationMs !== item.exercise.durationMs || item.bpm !== item.exercise.bpm) throw new Error(`${item.id}: katalog ve egzersiz zaman bilgisi eşleşmiyor.`);
     if (!item.compatibleGuitars.includes(item.exercise.guitar)) throw new Error(`${item.id}: egzersiz gitarı uyumluluk listesinde değil.`);
@@ -83,7 +86,7 @@ export function validateCatalog(items: CatalogItem[] = catalogItems) {
 export function filterCatalog(items: CatalogItem[], filters: CatalogFilters) {
   const query = normalize(filters.query?.trim() ?? '');
   const favoriteSet = filters.favoriteIds ? new Set(filters.favoriteIds) : null;
-  return items.filter((item) => (!query || normalize([item.title, item.collection, item.category, item.musicalKey, ...item.tags].join(' ')).includes(query))
+  return items.filter((item) => (!query || normalize([item.title, item.composer, item.collection, item.category, item.musicalKey, ...item.tags].join(' ')).includes(query))
     && (!filters.difficulty || item.difficulty === filters.difficulty)
     && (!filters.guitar || item.compatibleGuitars.includes(filters.guitar))
     && (!filters.category || item.category === filters.category)

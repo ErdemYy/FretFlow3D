@@ -1,0 +1,74 @@
+[
+  {
+    "path": "assets/models/acoustic/prototype/acoustic-candidate.glb",
+    "bytes": 3755068,
+    "triangles": 11145,
+    "vertices": 7969,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      {
+        "mimeType": "image/png",
+        "bytes": 1185264,
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "mimeType": "image/png",
+        "bytes": 1278747,
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "mimeType": "image/png",
+        "bytes": 839703,
+        "width": 1024,
+        "height": 1024
+      }
+    ],
+    "issues": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    }
+  },
+  {
+    "path": "assets/models/electric/prototype/electric-candidate.glb",
+    "bytes": 2900212,
+    "triangles": 12167,
+    "vertices": 13120,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      {
+        "mimeType": "image/png",
+        "bytes": 466184,
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "mimeType": "image/png",
+        "bytes": 641878,
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "mimeType": "image/png",
+        "bytes": 929698,
+        "width": 1024,
+        "height": 1024
+      }
+    ],
+    "issues": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    }
+  }
+]

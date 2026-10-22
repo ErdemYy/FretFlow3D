@@ -5,6 +5,7 @@ import type { Lesson, LessonStep } from '@/features/learning/types';
 import type { NoteEvent, PracticeExercise } from '@/features/practice/types';
 import type { Difficulty, GuitarType } from '@/types';
 import { collectExerciseIssues } from './validation';
+import { FRETFLOW_ORIGINAL_RIGHTS } from '@/features/catalog/rights';
 
 export interface PositionEvent { string: number; fret: number; beats?: number; durationBeats?: number; velocity?: number }
 export interface ExerciseDraft { id: string; title: string; subtitle: string; bpm: number; guitar: GuitarType; events: PositionEvent[] }
@@ -42,5 +43,5 @@ export function createStructuredLesson(input: { id: string; pathId: string; titl
 }
 
 export function createCatalogMetadata(input: { id: string; title: string; description: string; exercise: PracticeExercise; category: CatalogItem['category']; difficulty?: Difficulty; compatibleGuitars?: GuitarType[]; tags: string[]; musicalKey: string; collection?: string }): CatalogItem {
-  return { id: input.id, title: input.title, description: input.description, exercise: input.exercise, category: input.category, difficulty: input.difficulty ?? 'Başlangıç', compatibleGuitars: input.compatibleGuitars ?? [input.exercise.guitar], tags: input.tags, musicalKey: input.musicalKey, collection: input.collection ?? 'FretFlow içerik aracı', bpm: input.exercise.bpm, durationMs: input.exercise.durationMs, accent: 'violet', suggestedSpeed: 0.5 };
+  return { id: input.id, title: input.title, composer: 'FretFlow 3D', description: input.description, exercise: input.exercise, category: input.category, difficulty: input.difficulty ?? 'Başlangıç', compatibleGuitars: input.compatibleGuitars ?? [input.exercise.guitar], tags: input.tags, musicalKey: input.musicalKey, collection: input.collection ?? 'FretFlow içerik aracı', bpm: input.exercise.bpm, durationMs: input.exercise.durationMs, accent: 'violet', suggestedSpeed: 0.5, publicationState: 'published', availableContent: ['metadata', 'tab', 'timeline', 'sample-playback'], rights: FRETFLOW_ORIGINAL_RIGHTS };
 }

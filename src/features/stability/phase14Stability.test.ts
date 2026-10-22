@@ -19,7 +19,7 @@ const assert = {
 };
 
 const exercises = [...practiceExercises, ...catalogItems.map((item) => item.exercise), ...lessons.map((lesson) => lesson.exercise)];
-assert.equal(lessons.length, 33); assert.equal(catalogItems.length, 28); assert.equal(exercises.length, 63);
+assert.equal(lessons.length, 33); assert.equal(catalogItems.length, 29); assert.equal(exercises.length, 64);
 assert.equal(validateContentBundle({ exercises, catalog: catalogItems, lessons, learningPaths, prerequisites: lessonPrerequisites, chords }).length, 0);
 assert.ok(chords.every(validateChord), 'Üretim akor parmakları geçerli kalmalı');
 assert.ok(lessons.every((lesson) => lesson.description.length >= 20 && lesson.objectives.length >= 2 && lesson.steps.every((step) => step.instruction.length >= 20)), 'Her ders anlamlı eğitim açıklaması taşımalı');

@@ -10,7 +10,7 @@ const reactNative = await readJson('node_modules', 'react-native', 'package.json
 const fiber = await readJson('node_modules', '@react-three', 'fiber', 'package.json');
 
 const expected = {
-  expo: '57.0.30',
+  expo: '57.0.31',
   react: '19.2.3',
   reactNative: '0.86.3',
   fiber: '9.7.0',

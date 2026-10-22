@@ -39,6 +39,7 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+__pycache__/
 
 # unreferenced source image exports; curated references live under assets/images/
 /ChatGPT Görseli *.png
@@ -46,6 +47,13 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local third-party intake: originals, license-uncertain textures, extraction work
+/assets/incoming-3d/
+# Converted CGTrader candidates remain local until distribution review.
+/assets/models/acoustic/prototype/
+/assets/models/electric/prototype/
+/assets/models/lighting/prototype/
 
 # Graphify: keep graph.json and GRAPH_REPORT.md; regenerate local UI/cache metadata
 graphify-out/graph.html

@@ -1,0 +1,34 @@
+{
+  "viewport": [
+    1440,
+    1000
+  ],
+  "stageRegion": [
+    14,
+    145,
+    1054,
+    900
+  ],
+  "idleToOnsetChangedPixels": 3676,
+  "stringRegion": [
+    100,
+    450,
+    800,
+    535
+  ],
+  "stringRegionChangedPixels": 3205,
+  "onsetGlyph": {
+    "pixels": 1454,
+    "meanBlue": 216.12723521320495,
+    "x": 732.6636863823934,
+    "y": 455.66987620357634
+  },
+  "riseGlyph": {
+    "pixels": 1421,
+    "meanBlue": 160.38001407459535,
+    "x": 734.3560872624912,
+    "y": 412.3216045038705
+  },
+  "upwardPixels": 43.34827169970583,
+  "notes": "JPEG RGB delta >24; stage-only comparison excludes the control panel. A visible rise and fading glyph are measured, not native performance."
+}

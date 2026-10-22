@@ -1,5 +1,13 @@
 # Phase 14 Release Blockers
 
+## Phase 16 additions (2026-10-22)
+
+- Obtain final legal/release review for each publication territory even when the engineering register marks a composition public domain.
+- Keep modern-song licensing backlog records internal until composition, arrangement/TAB, recording, territory, and expiry grants are complete.
+- Candidate replacement guitar GLBs remain excluded pending redistribution proof and physical-device performance validation.
+- Complete the Phase 16 Android/iOS physical-device matrix; web and JS exports are not native GPU or audio evidence.
+- The 2026-10-22 production dependency audit reports 22 transitive advisories (19 high, 3 moderate, 0 critical) in the Expo 57 / React Native toolchain. npm's proposed automatic resolutions downgrade Expo to 44 and React Native to 0.72, or move Router to SDK 58, so no forced incompatible fix was applied; monitor the existing security register for SDK 57-compatible upstream releases.
+
 Assessment date: 2026-10-18. Phase 14 hardens source behavior and automated evidence; it does not certify a production binary.
 
 ## Register

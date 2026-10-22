@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "inspectedAt": "2026-10-21T15:15:25.139786+00:00",
+  "geometryPresent": true,
+  "limits": {
+    "entriesPerArchive": 4096,
+    "bytesPerEntry": 268435456,
+    "uncompressedBytesPerArchive": 1073741824
+  },
+  "files": [
+    {
+      "path": "assets/incoming-3d/Acoustic+guitar.fbx",
+      "bytes": 333504,
+      "sha256": "ed01d642549d837a8ba98c4bec21beb6380ce3ca3af5cfa9ece3c27e4ecf8e48",
+      "format": ".fbx",
+      "downloadEvidence": {
+        "ReferrerUrl": "https://www.cgtrader.com/",
+        "HostUrl": "https://secure-files.cgtrader.com/uploads%2Ffiles%2F2277549%2FAcoustic+guitar.fbx"
+      },
+      "localModifiedAt": "2026-10-21T14:51:29.672180+00:00"
+    },
+    {
+      "path": "assets/incoming-3d/angularstyle.glb",
+      "bytes": 1222096,
+      "sha256": "b4bebb89fd86c201cd4ca61daf4084901d95b441bae5f15ba43c984e475011ac",
+      "format": ".glb",
+      "downloadEvidence": {
+        "ReferrerUrl": "https://www.cgtrader.com/",
+        "HostUrl": "https://secure-files.cgtrader.com/uploads%2Ffiles%2F5772794%2Fangularstyle.glb"
+      },
+      "localModifiedAt": "2026-10-21T14:51:14.343202+00:00"
+    },
+    {
+      "path": "assets/incoming-3d/studio_small_09_4k.exr",
+      "bytes": 18542321,
+      "sha256": "bbb83755cf731a87373bdd25e28b4a74f58c8c8a02bf348e960635265ffda558",
+      "format": ".exr",
+      "downloadEvidence": {
+        "ReferrerUrl": "https://polyhaven.com/",
+        "HostUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/4k/studio_small_09_4k.exr"
+      },
+      "localModifiedAt": "2026-10-21T08:23:24.084331+00:00",
+      "compressionCode": 4,
+      "width": 4096,
+      "height": 2048
+    },
+    {
+      "path": "assets/incoming-3d/textures.zip",
+      "bytes": 60698211,
+      "sha256": "8f0eee0cb7321d09ea02ecb88c430dc072f6625ff380ebb25d16019d4c108370",
+      "format": ".zip",
+      "downloadEvidence": {
+        "ReferrerUrl": "https://www.cgtrader.com/",
+        "HostUrl": "https://secure-files.cgtrader.com/uploads%2Ffiles%2F2277549%2Ftextures.zip"
+      },
+      "localModifiedAt": "2026-10-21T08:22:11.917206+00:00",
+      "entries": [
+        {
+          "path": "4k/Gitar.json",
+          "bytes": 1162,
+          "format": ".json"
+        },
+        {
+          "path": "4k/Gitar_Low_lambert1_BaseColor.png",
+          "bytes": 16360979,
+          "format": ".png",
+          "width": 4096,
+          "height": 4096,
+          "bitDepth": 8,
+          "colorType": 2
+        },
+        {
+          "path": "4k/Gitar_Low_lambert1_Height.png",
+          "bytes": 4149522,
+          "format": ".png",
+          "width": 4096,
+          "height": 4096,
+          "bitDepth": 8,
+          "colorType": 0
+        },
+        {
+          "path": "4k/Gitar_Low_lambert1_Metallic.png",
+          "bytes": 814031,
+          "format": ".png",
+          "width": 4096,
+          "height": 4096,
+          "bitDepth": 8,
+          "colorType": 0
+        },
+        {
+          "path": "4k/Gitar_Low_lambert1_Normal.png",
+          "bytes": 18891067,
+          "format": ".png",
+          "width": 4096,
+          "height": 4096,
+          "bitDepth": 8,
+          "colorType": 2
+        },
+        {
+          "path": "4k/Gitar_Low_lambert1_Roughness.png",
+          "bytes": 5325337,
+          "format": ".png",
+          "width": 4096,
+          "height": 4096,
+          "bitDepth": 8,
+          "colorType": 0
+        },
+        {
+          "path": "1k/Gitar.json",
+          "bytes": 1162,
+          "format": ".json"
+        },
+        {
+          "path": "1k/Gitar_Low_lambert1_BaseColor.png",
+          "bytes": 1278747,
+          "format": ".png",
+          "width": 1024,
+          "height": 1024,
+          "bitDepth": 8,
+          "colorType": 2
+        },
+        {
+          "path": "1k/Gitar_Low_lambert1_Height.png",
+          "bytes": 276648,
+          "format": ".png",
+          "width": 1024,
+          "height": 1024,
+          "bitDepth": 8,
+          "colorType": 0
+        },
+        {
+          "path": "1k/Gitar_Low_lambert1_Metallic.png",
+          "bytes": 103274,
+          "format": ".png",
+          "width": 1024,
+          "height": 1024,
+          "bitDepth": 8,
+          "colorType": 0
+        },
+        {
+          "path": "1k/Gitar_Low_lambert1_Normal.png",
+          "bytes": 1185264,
+          "format": ".png",
+          "width": 1024,
+          "height": 1024,
+          "bitDepth": 8,
+          "colorType": 2
+        },
+        {
+          "path": "1k/Gitar_Low_lambert1_Roughness.png",
+          "bytes": 464239,
+          "format": ".png",
+          "width": 1024,
+          "height": 1024,
+          "bitDepth": 8,
+          "colorType": 0
+        },
+        {
+          "path": "2k/Gitar.json",
+          "bytes": 1162,
+          "format": ".json"
+        },
+        {
+          "path": "2k/Gitar_Low_lambert1_BaseColor.png",
+          "bytes": 4636204,
+          "format": ".png",
+          "width": 2048,
+          "height": 2048,
+          "bitDepth": 8,
+          "colorType": 2
+        },
+        {
+          "path": "2k/Gitar_Low_lambert1_Height.png",
+          "bytes": 1072406,
+          "format": ".png",
+          "width": 2048,
+          "height": 2048,
+          "bitDepth": 8,
+          "colorType": 0
+        },
+        {
+          "path": "2k/Gitar_Low_lambert1_Metallic.png",
+          "bytes": 263398,
+          "format": ".png",
+          "width": 2048,
+          "height": 2048,
+          "bitDepth": 8,
+          "colorType": 0
+        },
+        {
+          "path": "2k/Gitar_Low_lambert1_Normal.png",
+          "bytes": 4407913,
+          "format": ".png",
+          "width": 2048,
+          "height": 2048,
+          "bitDepth": 8,
+          "colorType": 2
+        },
+        {
+          "path": "2k/Gitar_Low_lambert1_Roughness.png",
+          "bytes": 1531214,
+          "format": ".png",
+          "width": 2048,
+          "height": 2048,
+          "bitDepth": 8,
+          "colorType": 0
+        }
+      ],
+      "geometryFiles": [],
+      "licenseFiles": [],
+      "extractedTo": "assets/incoming-3d/.working/intake-uq5rmpg2/03-textures"
+    },
+    {
+      "path": "assets/incoming-3d/White+Variation+Textures.zip",
+      "bytes": 5408055,
+      "sha256": "cc7d13674abc91698de3e2afac9d85aaa15aa0017977fa15924b28ec2a6db745",
+      "format": ".zip",
+      "downloadEvidence": {
+        "ReferrerUrl": "https://www.cgtrader.com/",
+        "HostUrl": "https://secure-files.cgtrader.com/uploads%2Ffiles%2F5772794%2FWhite+Variation+Textures.zip"
+      },
+      "localModifiedAt": "2026-10-21T08:23:12.792048+00:00",
+      "entries": [
+        {
+          "path": "White Variation Texutres/as_white_aorm.png",
+          "bytes": 2286762,
+          "format": ".png",
+          "width": 2048,
+          "height": 2048,
+          "bitDepth": 8,
+          "colorType": 2
+        },
+        {
+          "path": "White Variation Texutres/as_white_basecolour.png",
+          "bytes": 1978688,
+          "format": ".png",
+          "width": 2048,
+          "height": 2048,
+          "bitDepth": 8,
+          "colorType": 2
+        },
+        {
+          "path": "White Variation Texutres/as_white_normal.png",
+          "bytes": 1149978,
+          "format": ".png",
+          "width": 2048,
+          "height": 2048,
+          "bitDepth": 8,
+          "colorType": 2
+        }
+      ],
+      "geometryFiles": [],
+      "licenseFiles": [],
+      "extractedTo": "assets/incoming-3d/.working/intake-uq5rmpg2/04-White+Variation+Textures"
+    }
+  ]
+}

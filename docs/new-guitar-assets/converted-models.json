@@ -1,0 +1,38 @@
+[
+  {
+    "kind": "acoustic",
+    "source": "Acoustic+guitar.fbx",
+    "output": "assets/models/acoustic/prototype/acoustic-candidate.glb",
+    "bytes": 3755068,
+    "bounds": {
+      "min": [
+        -0.19753460586071014,
+        -0.5249999761581421,
+        -0.046395160257816315
+      ],
+      "max": [
+        0.19753460586071014,
+        0.5249999761581421,
+        0.046395160257816315
+      ]
+    }
+  },
+  {
+    "kind": "electric",
+    "source": "angularstyle.glb",
+    "output": "assets/models/electric/prototype/electric-candidate.glb",
+    "bytes": 2900212,
+    "bounds": {
+      "min": [
+        -0.20961497724056244,
+        -0.5250000357627869,
+        -0.03532937914133072
+      ],
+      "max": [
+        0.20961497724056244,
+        0.5250000357627869,
+        0.03532937914133072
+      ]
+    }
+  }
+]
