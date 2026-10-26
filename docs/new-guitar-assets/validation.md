@@ -17,7 +17,7 @@
 
 An initial source type issue with the shadow enum, a development freeze-control ESLint issue and a negative-zero test assertion were corrected before the final passing checks. `npm run test:phase3` contains its own `&&` chain, so reaching the asset validator confirms typecheck/lint/preceding tests succeeded. A following `robocopy` reports exit 1 when it successfully copies changes; that is separate from npm test results.
 
-The primary OneDrive export attempt failed with Metro `EINVAL readlink`. All successful web exports and WebGL review ran from `C:/Users/Okul/AppData/Local/Temp/FretFlow3D-visual-prototype-20261021`. No dependency upgrades were made, and the user's @expo/ngrok package/lockfile changes were retained.
+The primary synchronized-workspace export attempt failed with Metro `EINVAL readlink`. Successful web exports and WebGL review ran from a short local checkout outside the synchronization root. No dependency upgrades were made, and the existing @expo/ngrok package/lockfile changes were retained.
 
 ## Graphify
 

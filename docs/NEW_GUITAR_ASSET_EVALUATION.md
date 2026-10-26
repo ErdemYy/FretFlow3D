@@ -64,7 +64,7 @@ The 4K EXR becomes a linear 1024×512 HDR, **1,608,057 bytes (1.53 MiB)**. HDRLo
 
 ## Development isolation and URL
 
-Open **http://localhost:8081/performance-lab** while Metro is running. The verified server uses the existing normal local copy at `C:/Users/Okul/AppData/Local/Temp/FretFlow3D-visual-prototype-20261021`. OneDrive caused a Metro `EINVAL readlink` error in the primary checkout.
+Open **http://localhost:8081/performance-lab** while Metro is running. The verified server used a short local checkout outside the synchronized workspace because the primary checkout produced a Metro `EINVAL readlink` error.
 
 Registration remains in `modelRegistry.ts`, with separate candidate calibration in `modelCalibration.ts`. Production entries were not replaced. Candidate binaries are local/ignored and served from a fixed-file `/__prototype-assets/` development middleware endpoint. Only the two derived GLBs and derived HDR are accessible there; no arbitrary paths or intake originals are served. Rebuild candidates in fresh checkouts before opening the lab.
 
